@@ -102,10 +102,10 @@ def test_calcular_inicio_regras_de_janela() -> None:
     dez_dias_atras = hoje - timedelta(days=10)
     assert calcular_inicio(dez_dias_atras, hoje) == dez_dias_atras
 
-    # Nunca antes de hoje - 59 (janela de 60 dias).
-    limite_janela = hoje - timedelta(days=59)
+    # Nunca antes do começo da janela.
+    limite_janela = hoje - timedelta(days=JANELA_DIAS - 1)
     assert calcular_inicio(limite_janela, hoje) == limite_janela
-    assert calcular_inicio(hoje - timedelta(days=60), hoje) == limite_janela
+    assert calcular_inicio(hoje - timedelta(days=JANELA_DIAS), hoje) == limite_janela
     assert calcular_inicio(hoje - timedelta(days=120), hoje) == limite_janela
 
 
@@ -178,7 +178,7 @@ def test_fatia_e_cidades_do_dia(url_banco_teste: str) -> None:
 
 def test_periodo_retroativo_famup_blocos_janela_e_reinicio() -> None:
     blocos = (JANELA_DIAS - MINIMO_DIAS) // DIAS_RETROATIVO_FAMUP
-    assert blocos == 8
+    assert blocos == 12
 
     afastamentos_fim: list[int] = []
     for deslocamento in range(blocos * 2 + 2):
@@ -189,12 +189,12 @@ def test_periodo_retroativo_famup_blocos_janela_e_reinicio() -> None:
         assert (fim - inicio).days + 1 == 7
         # Sempre terminando no máximo em hoje - 3.
         assert fim <= hoje - timedelta(days=3)
-        # Nunca antes de hoje - 59.
-        assert inicio >= hoje - timedelta(days=59)
+        # Nunca antes do começo da janela.
+        assert inicio >= hoje - timedelta(days=JANELA_DIAS - 1)
 
         afastamentos_fim.append((hoje - fim).days)
 
-    # Nos primeiros `blocos` dias, avança de 7 em 7 dias para trás (3, 10, 17, ..., 52).
+    # Nos primeiros `blocos` dias, avança de 7 em 7 dias para trás (3, 10, 17, ...).
     assert afastamentos_fim[:blocos] == [3 + 7 * k for k in range(blocos)]
     # Após cobrir a janela inteira, recomeça em hoje - 3.
     assert afastamentos_fim[blocos : 2 * blocos] == afastamentos_fim[:blocos]
@@ -557,7 +557,7 @@ def test_main_continua_apos_falha_retorna_codigo_e_oculta_urls(
     monkeypatch.setenv("PRODUCAO_DATABASE_URL", url_producao)
     monkeypatch.setenv("DATABASE_URL", url_local)
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(resumo_gh))
-    monkeypatch.setattr(remota, "indexar_pendentes", lambda _conn: 0)
+    monkeypatch.setattr(remota, "indexar_pendentes", lambda _conn, **_kw: 0)
 
     # Caso 1: uma fonte falha, as seguintes continuam e `main` retorna 1.
     chamadas_parcial: list[str] = []
@@ -722,3 +722,34 @@ def test_coletar_fonte_sem_rede_trata_dou_sem_login_e_rotacao(
     assert not res_waf.ok
     assert res_waf.erro == "bloqueio do INLABS (fonte desativada até revisão)"
     assert "segredo-inlabs" not in (res_waf.erro or "")
+
+
+def test_tempo_esgotado_grava_so_diarios_prontos_e_completa_vetores(
+    url_banco_teste: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    aplicar_migracoes(url_banco_teste)
+    monkeypatch.setattr(
+        remota.embeddings, "gerar_documentos", lambda ts, dimensoes=None: [[1.0] + [0.0] * 255] * len(ts)
+    )
+    with obter_conexao(url_banco_teste, registrar_vetor=False) as conexao:
+        conexao.execute(
+            "INSERT INTO municipios (codigo_ibge, nome, uf) VALUES ('2704302', 'Maceió', 'AL') "
+            "ON CONFLICT DO NOTHING"
+        )
+        diario = conexao.execute(
+            "INSERT INTO diarios (territorio_id, municipio, uf, fonte, data, url, hash, situacao) VALUES "
+            "('2704302', 'Maceió', 'AL', 't', '2026-12-20', 'https://e.org/d.pdf', 'h', 'processado') "
+            "RETURNING id"
+        ).fetchone()[0]
+        pagina = conexao.execute(
+            "INSERT INTO paginas (diario_id, numero, texto) VALUES (%s, 1, 'x') RETURNING id", (diario,)
+        ).fetchone()[0]
+        conexao.execute(
+            "INSERT INTO trechos (pagina_id, ordem, texto) VALUES (%s, 0, 'edital')", (pagina,)
+        )
+        # Prazo já vencido: nada é indexado e o diário fica de fora da gravação.
+        assert remota.indexar_pendentes(conexao, parar_em=0.0) == 0
+        assert remota.diarios_sem_vetor(conexao) == {diario}
+    assert remota.completar_vetores_producao(url_banco_teste, float("inf")) == 1
+    with obter_conexao(url_banco_teste, registrar_vetor=False) as conexao:
+        assert remota.diarios_sem_vetor(conexao) == frozenset()

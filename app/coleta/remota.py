@@ -27,6 +27,7 @@ from typing import Any
 
 import psycopg
 
+from app.busca import embeddings
 from app.busca.indexar import indexar_pendentes
 from app.coleta.diaria import executar_coleta_diaria, hoje_fortaleza
 from app.coleta.fontes import dou_inlabs
@@ -37,10 +38,16 @@ from app.db import obter_conexao
 logger = logging.getLogger(__name__)
 
 ORIGEM = "github-actions"
-FONTES = ("querido_diario", "rotacao", "sigpub", "famup_retroativo", "dom_sc",
-          "joao_pessoa", "dou")
+FONTES = ("querido_diario", "maceio_historico", "rotacao", "sigpub", "famup_retroativo",
+          "dom_sc", "joao_pessoa", "dou")
+MACEIO = "2704302"
 MINIMO_DIAS = 3
-JANELA_DIAS = 60
+JANELA_DIAS = 90
+# Lotes grandes deixam o modelo juntar textos de tamanho parecido, o que é bem mais rápido.
+LOTE_EMBEDDINGS = 256
+# Minutos para gerar vetores. O que não couber fica para a próxima execução, e o que já ficou
+# pronto é gravado. Antes, estourar o tempo do job perdia a coleta inteira.
+MINUTOS_EMBEDDINGS = 200
 # Acima disto não grava: o plano grátis do Neon bloqueia escritas ao passar de 1 GB.
 LIMITE_BYTES_PADRAO = 900 * 1024 * 1024
 
@@ -311,6 +318,19 @@ def coletar_fonte(fonte: str, inicio: date, fim: date, url_local: str) -> Result
                 res.ok, res.erro = False, f"{r.falhas} falha(s) e nenhum diário novo"
             return res
 
+        if fonte == "maceio_historico":
+            # Completa a janela de Maceió, a cidade das perguntas de avaliação.
+            from app.coleta.diaria import ResultadoFonte, _coletar_qd_por_territorios
+
+            r = ResultadoFonte(fonte=fonte)
+            _coletar_qd_por_territorios(
+                [MACEIO], inicio, fim, database_url=url_local, simular=False, resultado=r
+            )
+            res.novos_coletados, res.falhas = r.novos, r.falhas
+            if r.falhas and not r.novos:
+                res.ok, res.erro = False, f"{r.falhas} falha(s) e nenhum diário novo"
+            return res
+
         if fonte == "famup_retroativo":
             from app.coleta.fontes import sigpub
 
@@ -374,9 +394,46 @@ def _fonte_do_id(id_local: int, faixas: list[tuple[str, int]]) -> str | None:
     return None
 
 
+def diarios_sem_vetor(local: psycopg.Connection) -> frozenset[int]:
+    """Diários locais com algum trecho ainda sem vetor (a busca não os acharia por completo)."""
+    linhas = local.execute(
+        "SELECT DISTINCT p.diario_id FROM trechos t JOIN paginas p ON p.id = t.pagina_id "
+        "WHERE t.embedding_256 IS NULL"
+    ).fetchall()
+    return frozenset(int(x[0]) for x in linhas)
+
+
+def completar_vetores_producao(url_producao: str, parar_em: float) -> int:
+    """Gera os vetores que faltam em trechos já gravados, com o banco aberto só para ler e gravar."""
+    nome_modelo = embeddings.MODELO
+    with psycopg.connect(url_producao, connect_timeout=30) as prod:
+        pendentes = prod.execute(
+            "SELECT id, texto FROM trechos WHERE embedding_256 IS NULL ORDER BY id LIMIT 5000"
+        ).fetchall()
+    prontos: list[tuple[str, str, int]] = []
+    for i in range(0, len(pendentes), LOTE_EMBEDDINGS):
+        if time.monotonic() > parar_em:
+            break
+        lote = pendentes[i : i + LOTE_EMBEDDINGS]
+        vetores = embeddings.gerar_documentos([t for _id, t in lote], dimensoes=256)
+        prontos += [
+            ("[" + ",".join(map(str, v)) + "]", nome_modelo, id_trecho)
+            for v, (id_trecho, _t) in zip(vetores, lote, strict=True)
+        ]
+    if prontos:
+        with psycopg.connect(url_producao, connect_timeout=30) as prod, prod.cursor() as cur:
+            cur.executemany(
+                "UPDATE trechos SET embedding_256 = %s::halfvec(256), modelo_embedding = %s "
+                "WHERE id = %s",
+                prontos,
+            )
+    return len(prontos)
+
+
 def copiar_novos(url_local: str, url_producao: str, max_id_marcador: int,
                  resultados: dict[str, ResultadoRemoto], limite_bytes: int,
-                 faixas: list[tuple[str, int]] | None = None) -> dict[str, Any]:
+                 faixas: list[tuple[str, int]] | None = None,
+                 incompletos: frozenset[int] = frozenset()) -> dict[str, Any]:
     resumo: dict[str, Any] = {}
     with psycopg.connect(url_local) as local, \
             psycopg.connect(url_producao, connect_timeout=30) as prod:
@@ -398,8 +455,9 @@ def copiar_novos(url_local: str, url_producao: str, max_id_marcador: int,
         ins_t = _insert_sql("trechos", [("pagina_id", "bigint")] + col_t)
 
         novos = local.execute(
-            f"SELECT id, fonte, {_select_texto(col_d)} FROM diarios WHERE id > %s ORDER BY id",
-            (max_id_marcador,),
+            f"SELECT id, fonte, {_select_texto(col_d)} FROM diarios WHERE id > %s "
+            "AND NOT (id = ANY(%s)) ORDER BY id",
+            (max_id_marcador, sorted(incompletos)),
         ).fetchall()
         for id_local, fonte, *valores in novos:
             res = resultados.get(_fonte_do_id(id_local, faixas or []) or fonte)
@@ -526,6 +584,8 @@ def main(argv: list[str] | None = None) -> int:
         fim = hoje
         if fonte == "rotacao":
             inicio = hoje - timedelta(days=DIAS_REVEZAMENTO - 1)
+        elif fonte == "maceio_historico":
+            inicio = inicio_minimo
         elif fonte == "famup_retroativo":
             inicio, fim = periodo_retroativo_famup(hoje)
         else:
@@ -537,21 +597,45 @@ def main(argv: list[str] | None = None) -> int:
                 "SELECT COALESCE(MAX(id), 0) FROM diarios").fetchone()[0])))
 
     with obter_conexao(url_local, timeout_segundos=10) as local:
-        indexados = indexar_pendentes(local)
+        total = int(local.execute("SELECT COUNT(*) FROM trechos").fetchone()[0])
+        logger.info("Gerando embeddings de %d trecho(s).", total)
+        minutos = int(os.environ.get("MINUTOS_EMBEDDINGS", MINUTOS_EMBEDDINGS))
+        indexados = indexar_pendentes(
+            local,
+            tamanho_lote=LOTE_EMBEDDINGS,
+            parar_em=time.monotonic() + minutos * 60,
+            ao_concluir_lote=lambda _n, feitos: (
+                logger.info("Embeddings: %d de %d.", feitos, total) if feitos % 2048 < 256 else None
+            ),
+        )
         local.commit()
+        incompletos = diarios_sem_vetor(local)
     logger.info("Embeddings gerados para %d trecho(s).", indexados)
+    for id_local in incompletos:
+        res = resultados.get(_fonte_do_id(id_local, faixas) or "")
+        if res:
+            # Não conta como coleta boa: a próxima execução volta a este período.
+            res.ok, res.erro = False, "faltou tempo para parte dos diários (ficam para a próxima)"
 
     erro_geral: str | None = None
     resumo: dict[str, Any] = {}
     t1 = time.monotonic()
     try:
         resumo = copiar_novos(url_local, url_producao, snap.max_id_marcador, resultados, limite,
-                              faixas)
+                              faixas, incompletos)
     except Exception as erro:  # noqa: BLE001
         # Erro de conexão pode trazer o endereço do banco: aí só o tipo é impresso.
         erro_geral = (type(erro).__name__ if isinstance(erro, psycopg.OperationalError)
                       else f"{type(erro).__name__}: {erro}")
         logger.error("Gravação na produção falhou: %s", erro_geral)
+    if not erro_geral and not incompletos:
+        try:
+            resumo["vetores_completados"] = completar_vetores_producao(
+                url_producao, time.monotonic() + 40 * 60
+            )
+            logger.info("Vetores completados na produção: %d.", resumo["vetores_completados"])
+        except Exception as erro:  # noqa: BLE001 - tenta de novo amanhã
+            logger.warning("Vetores pendentes não foram completados: %s", type(erro).__name__)
     resumo["segundos_gravando"] = round(time.monotonic() - t1, 1)
     try:
         registrar_execucao(url_producao, resultados, resumo, erro_geral)

@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import sys
+import time
 from collections.abc import Callable
 
 import psycopg
@@ -88,13 +89,15 @@ def indexar_pendentes(
     gerar_documentos: Callable[..., list[list[float]]] | None = None,
     ao_concluir_lote: Callable[[int, int], None] | None = None,
     dimensoes: int | None = None,
+    parar_em: float | None = None,
 ) -> int:
     """Gera e grava embeddings em lotes para trechos sem vetor ou de outro modelo.
 
     Usa a coluna `embedding` (vector(768)) quando `dimensoes=768` e
     `embedding_256` (halfvec(256)) quando `dimensoes=256` (gravando só ela para
     trechos novos e reaproveitando vetores 768d do mesmo modelo quando existirem).
-    Retorna o total de trechos atualizados nesta execução.
+    `parar_em` (relógio de `time.monotonic`) encerra entre um lote e outro; o que faltar fica
+    sem vetor. Retorna o total de trechos atualizados nesta execução.
     """
     if tamanho_lote <= 0:
         raise ValueError("O tamanho do lote deve ser maior que zero.")
@@ -127,7 +130,7 @@ def indexar_pendentes(
         WHERE id = %s
     """
 
-    while True:
+    while parar_em is None or time.monotonic() < parar_em:
         lote = conn.execute(consulta_select, (nome_modelo, tamanho_lote)).fetchall()
 
         if not lote:

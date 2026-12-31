@@ -25,7 +25,7 @@ concurrency:
 jobs:
   coletar:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 330
     environment: coleta
     services:
       postgres:
@@ -46,9 +46,10 @@ jobs:
       AMBIENTE: desenvolvimento
       LLM_PROVEDOR: falso
       EMBEDDING_DIMENSOES: "256"
-      JANELA_DIAS: "60"
-      # Fontes que bloquearam o GitHub ficam aqui (variável do repositório), separadas por vírgula.
-      FONTES_DESATIVADAS: ${{ vars.FONTES_DESATIVADAS }}
+      JANELA_DIAS: "90"
+      # Fontes que bloquearam o GitHub, separadas por vírgula. Em 31/12/2026: a prefeitura de João
+      # Pessoa (HTTP 403) e o INLABS/DOU (anti-robô). A variável do repositório vale mais que esta lista.
+      FONTES_DESATIVADAS: ${{ vars.FONTES_DESATIVADAS || 'joao_pessoa,dou' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
