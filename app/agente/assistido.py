@@ -26,12 +26,14 @@ from app.agente.lugar import NOMES_COM_ARTIGO, Lugar, juntar, resolver_lugar
 from app.agente.municipio import MunicipioInfo, normalizar_nome
 from app.agente.panorama import (
     PROMPT_PANORAMA,
+    TRECHOS_PARA_O_MODELO,
     PanoramaLLM,
     anuncia_inscricao_sem_prova,
     classificar,
     conferir_itens,
     escrever,
     raiz,
+    raizes_presentes,
 )
 from app.agente.privacidade import ocultar_cpfs, remover_links
 from app.agente.responder import (
@@ -57,7 +59,7 @@ CONSULTAS_PANORAMA = (
     "concurso público homologação resultado convocação dos aprovados",
     "convocação dos candidatos classificados no processo seletivo simplificado",
 )
-TRECHOS_PANORAMA = 16
+TRECHOS_PANORAMA = 28
 # A pessoa diz "salário"; o edital diz "remuneração inicial".
 _PALAVRAS_DO_EDITAL = (
     (re.compile(r"sal[aá]rio|ganha|quanto paga", re.IGNORECASE), "remuneração inicial vencimento básico"),
@@ -318,6 +320,10 @@ _LUGAR_DO_LINK = re.compile(
     r"(?:site|s[ií]tio|endere[cç]o(?:\s+eletr[oô]nico)?|link|p[aá]gina|portal)?\s*:?\s*\[link removido\]",
     re.IGNORECASE,
 )
+# Pergunta que se responde com sim ou não.
+_FECHADA = re.compile(
+    r"^(?!.*\b(?:qual|quais|quando|quant[oa]s?|como|onde|o que|oq|que horas|por ?que)\b).*\?", re.IGNORECASE | re.S
+)
 _PEDE_OPINIAO = re.compile(r"\b(?:acha|vale a pena|opini|compensa|recomenda|devo|melhor)", re.IGNORECASE)
 _FALA_DE_CONCURSO = re.compile(r"\b(?:concurs|seletiv|sele[cç]|vaga|prova|est[aá]gi)", re.IGNORECASE)
 _TEMA_PROXIMO = re.compile(
@@ -419,7 +425,7 @@ def apoio_no_trecho(perguntas: list[str], trechos: list[TrechoProtocol], lugar: 
             raiz(p) for p in normalizar_nome(pergunta).split() if p not in fora and not p.isdigit() and len(p) > 1
         }
         if raizes:
-            melhor = max(melhor, len(raizes & raizes_texto) / len(raizes))
+            melhor = max(melhor, raizes_presentes(raizes, raizes_texto) / len(raizes))
         elif pergunta is perguntas[0]:
             return 1.0
     return melhor
@@ -720,7 +726,7 @@ def _construir(
         assunto = _assunto(estado["consulta"] or estado["pergunta"], estado["lugar"])
         try:
             dados = chamar_llm(
-                PROMPT_PANORAMA, _prompt_usuario(estado["pergunta"], trechos, hoje), PanoramaLLM
+                PROMPT_PANORAMA, _prompt_usuario(estado["pergunta"], trechos[:TRECHOS_PARA_O_MODELO], hoje), PanoramaLLM
             )
         except ErroLLM as erro:
             # Resposta longa demais: tenta com metade dos trechos e, por fim, só com os editais.
@@ -728,7 +734,7 @@ def _construir(
             try:
                 dados = chamar_llm(
                     PROMPT_PANORAMA,
-                    _prompt_usuario(estado["pergunta"], trechos[: len(trechos) // 3 + 1], hoje),
+                    _prompt_usuario(estado["pergunta"], trechos[:4], hoje),
                     PanoramaLLM,
                 )
             except ErroLLM:
@@ -744,7 +750,7 @@ def _construir(
         return montar(estado, texto, usados, com_onde=False)
 
     def segunda_leitura(
-        estado: Estado, texto: str, usados: list[TrechoProtocol]
+        estado: Estado, texto: str, usados: list[TrechoProtocol], contexto: list[TrechoProtocol]
     ) -> tuple[str, str]:
         """Devolve (texto final, motivo da recusa). O modelo relê os trechos sem ver a resposta."""
         apoio = apoio_no_trecho([estado["pergunta"], estado["consulta"]], usados, estado["lugar"])
@@ -752,26 +758,31 @@ def _construir(
             return "", f"o trecho fala de outro assunto (apoio {apoio:.2f})"
         if valor_e_de_outra_coisa(estado["pergunta"], texto, usados):
             return "", "o valor é de outra coisa"
+        # A exceção costuma estar no parágrafo seguinte: relê a página, não só a frase citada.
+        paginas = {(t.link, t.pagina) for t in usados}
+        lidos = [*usados, *(t for t in contexto if t not in usados and (t.link, t.pagina) in paginas)][:5]
         try:
             leitura: ConferenciaLLM = chamar_llm(
-                PROMPT_CONFERIR, _prompt_usuario(estado["pergunta"], usados, hoje), ConferenciaLLM
+                PROMPT_CONFERIR, _prompt_usuario(estado["pergunta"], lidos, hoje), ConferenciaLLM
             )
         except ErroLLM as erro:
             return texto, f"erro no LLM: {erro.__class__.__name__}"
         decide = normalizar_nome(leitura.sim_ou_nao).replace(" ", "_")
         if not leitura.mesmo_dado or decide == "nao_diz":
             return "", "os trechos não trazem o dado pedido"
+        if not _FECHADA.search(estado["pergunta"]):
+            return texto, ""
         dito = polaridade(texto)
         if decide in ("sim", "nao") and not dito:
             # Resposta sem "sim" nem "não": usa a leitura que partiu da frase do diário.
             fala = _limpar_texto(leitura.significado)
-            existe = any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in usados)
-            if fala and existe and not numeros_sem_apoio(fala, [t.texto for t in usados]):
+            existe = any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in lidos)
+            if fala and existe and not numeros_sem_apoio(fala, [t.texto for t in lidos]):
                 fala = re.sub(r"^(?:sim|n[aã]o)[,.:;]\s*", "", fala, flags=re.IGNORECASE)
                 return f"{'Sim' if decide == 'sim' else 'Não'}. {fala[:1].upper()}{fala[1:]}", ""
         if decide in ("sim", "nao") and dito and dito != decide:
             # As duas leituras discordam: mostra a frase do diário em vez de arriscar.
-            if any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in usados):
+            if any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in lidos):
                 frase = _limpar_texto(re.sub(r"\s+", " ", leitura.frase))[:400]
                 return f"O diário diz assim: “{frase}”. Leia a página para confirmar o seu caso.", ""
             return "", "as duas leituras discordam"
@@ -816,7 +827,7 @@ def _construir(
             if anuncia_inscricao_sem_prova(texto, usados):
                 texto, motivo = "", "diz que há inscrição aberta sem prova"
             else:
-                texto, motivo = segunda_leitura(estado, texto, usados)
+                texto, motivo = segunda_leitura(estado, texto, usados, contexto)
             _registrar_passo(passos, "reler", t0, motivo or "confirmado")
             t0 = time.monotonic()
             if texto:

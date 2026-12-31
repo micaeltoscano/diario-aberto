@@ -20,7 +20,9 @@ from app.agente.municipio import normalizar_nome
 from app.agente.privacidade import ocultar_cpfs
 from app.agente.responder import TrechoProtocol
 
-MAXIMO_ITENS = 4
+MAXIMO_ITENS = 5
+# O modelo lê só os primeiros trechos; o código procura editais em todos.
+TRECHOS_PARA_O_MODELO = 12
 
 PROMPT_PANORAMA = (
     "Você separa o que saiu em diários oficiais sobre concursos públicos, processos seletivos e "
@@ -70,6 +72,11 @@ _E_OUTRA_COISA = re.compile(
     r"chamamento publico|pregao|concorrencia|licitante|licitacao|dispensa|proponente|credenciamento|"
     r"convidados institucionais|selecao de entidades|sociedade civil|conselho tutelar|"
     r"curso de|capacitacao|cotacao|termo de colaboracao|agricultura familiar"
+)
+# Seleção que não é emprego: feirante, entidade para conselho, remoção de quem já é servidor.
+_NAO_E_EMPREGO = re.compile(
+    r"\btendas?\b|ambulantes?\b|feirantes?\b|comerciantes?\b|quiosque|expositor|food truck|"
+    r"selecao de entidades|\bcpca\b|chamamento publico|(?:seletivo|edital|concurso) (?:interno )?de remocao"
 )
 _ABRE_INSCRICAO = re.compile(
     r"inscricoes (?!homologad|deferid|indeferid|nao |confirmad)|(?:abertura|reabertura|prorrogacao|periodo|prazo)(?: \w+){0,4} "
@@ -159,13 +166,20 @@ def raiz(palavra: str) -> str:
     return palavra.rstrip("s")[:5]
 
 
+def raizes_presentes(raizes: set[str], no_texto: set[str]) -> int:
+    """Quantas raízes estão no texto. Abreviação vale pelo começo: "prof" está em "profe(ssor)"."""
+    return sum(
+        r in no_texto or (3 <= len(r) < 5 and any(t.startswith(r) for t in no_texto)) for r in raizes
+    )
+
+
 def combina_com_assunto(palavras: Iterable[str], texto: str) -> bool:
     """Metade ou mais das palavras do assunto precisa estar no trecho (comparadas pela raiz)."""
     raizes = {raiz(p) for p in palavras}
     if not raizes:
         return True
     no_texto = {raiz(p) for p in normalizar_nome(texto).split()}
-    return 2 * len(raizes & no_texto) >= len(raizes)
+    return 2 * raizes_presentes(raizes, no_texto) >= len(raizes)
 
 
 def _data_escrita(texto: str) -> list[tuple[int, date]]:
@@ -216,6 +230,8 @@ def classificar(ato: str, citacao: str, texto: str) -> str:
     """Confere pelo próprio texto se é concurso e se abre inscrição; '' descarta o item."""
     perto = _ao_redor(citacao, texto)
     inteiro = normalizar_nome(texto)
+    if _NAO_E_EMPREGO.search(_ao_redor(citacao, texto, 250)):
+        return ""
     if not _E_CONCURSO.search(perto) and (_E_OUTRA_COISA.search(perto) or not (
         _E_CONCURSO.search(inteiro) or _CHAMA_APROVADO.search(inteiro)
         or re.search(r"classificacao|candidat|\bvagas\b", inteiro)
@@ -256,7 +272,8 @@ def _campo(valor: str, texto: str, limite: int) -> str:
     presentes = sum(raiz(p) in no_texto for p in palavras)
     if presentes < 0.75 * len(palavras) or numeros_sem_apoio(valor, [texto]):
         return ""
-    valor = re.sub(r"\b[ÉEN] ?(?=\d)", "nº ", valor)
+    # O modelo troca o "º" por outro símbolo: "Edital É 01", "Concurso § 001".
+    valor = re.sub(r"\s(?:[^\w\s(\-–]|[À-ÿEN])\s?(?=\d)", " nº ", valor)
     letras = [c for c in valor if c.isalpha()]
     if sum(c.isupper() for c in letras) > 0.6 * len(letras):
         valor = valor.capitalize()
@@ -300,7 +317,7 @@ def editais_esquecidos(trechos: list[TrechoProtocol], palavras: list[str], itens
         for texto in t.texto.split("\n---\n"):
             limpo = normalizar_nome(texto)
             abre = _TORNA_PUBLICO.search(limpo)
-            if not abre or _LISTA_DE_INSCRITOS.search(limpo) or not combina_com_assunto(palavras, texto):
+            if not abre or _NAO_E_EMPREGO.search(limpo) or _LISTA_DE_INSCRITOS.search(limpo) or not combina_com_assunto(palavras, texto):
                 continue
             novos.append(Item(t, "inscricoes", _nome_da_selecao(texto), "", ler_prazo("", texto), texto))
     return novos
@@ -354,6 +371,8 @@ def conferir_itens(
             ler_prazo(bruto.inscricoes_ate, texto) if ato == "inscricoes" else None,
             texto,
         )
+        if _NAO_E_EMPREGO.search(normalizar_nome(f"{item.selecao} {item.cargos}")):
+            continue
         chave = (trecho.municipio, ato, normalizar_nome(item.selecao) or str(trecho.id))
         if chave not in vistos:
             vistos.add(chave)
@@ -368,7 +387,7 @@ def conferir_itens(
         # Quem pediu resultado ou convocação vê isso primeiro.
         itens.sort(key=lambda i: (i.ato not in pedidos, -i.trecho.data.toordinal()))
         return itens[:MAXIMO_ITENS]
-    itens.sort(key=lambda i: (not i.aberto(hoje), i.ato != "inscricoes", -i.trecho.data.toordinal()))
+    itens.sort(key=lambda i: (not i.aberto(hoje), i.ate is None, i.ato != "inscricoes", -i.trecho.data.toordinal()))
     return itens[:MAXIMO_ITENS]
 
 

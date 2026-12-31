@@ -480,3 +480,19 @@ def test_resposta_sem_sim_ou_nao_usa_a_releitura(banco: psycopg.Connection) -> N
     })
     r, _ = _perguntar(banco, "professor pode se inscrever em maceio?", llm, [_Trecho()])
     assert r.resposta == "Sim. Pode se inscrever como professor."
+
+
+def test_sim_ou_nao_so_em_pergunta_fechada(banco: psycopg.Connection) -> None:
+    leitura = {"sim_ou_nao": "sim", "frase": "Ficam abertas as inscrições para 12 vagas de professor",
+               "significado": "há vagas."}
+    resposta = {**BOA, "resposta": "São 12 vagas de professor."}
+    r, _ = _perguntar(banco, "qual cargo de professor abriu em maceio?", _llm(resposta=resposta, conferencia=leitura),
+                      [_Trecho()])
+    assert r.resposta == "São 12 vagas de professor."
+
+
+def test_tenda_de_evento_e_remocao_nao_sao_vaga() -> None:
+    for texto in ("Processo seletivo de tendas. Torna pública a abertura de processo seletivo para tendas",
+                  "Torna pública a abertura do processo seletivo de remoção nº 16/2026"):
+        assert conferir_itens(PanoramaLLM(), [_Trecho(texto=texto)], [], HOJE) == []
+    assert combina_com_assunto(["prof"], EDITAL)
