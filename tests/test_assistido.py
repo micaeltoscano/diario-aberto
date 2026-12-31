@@ -569,3 +569,15 @@ def test_muitas_perguntas_juntas_viram_lista(banco: psycopg.Connection) -> None:
     llm = _llm(itens=[_item("inscricoes")])
     r, _ = _perguntar(banco, "quando é a prova de professor em maceio? quanto paga?", llm, [_Trecho()])
     assert r.encontrou and "inscrição até 15/01/2027" in r.resposta
+
+
+def test_sem_ia_lista_pelo_codigo_e_avisa(banco: psycopg.Connection) -> None:
+    from app.llm.base import SemIA
+
+    saiu = _Trecho(texto="A Secretaria convoca os aprovados no concurso público para professor da rede municipal.")
+    r, _ = _perguntar(banco, "concurso de professor em maceio", SemIA(), [saiu])
+    assert r.encontrou and "limite de IA de hoje acabou" in r.resposta and "• " in r.resposta
+    r, _ = _perguntar(banco, "concurso de astronauta em maceio", SemIA(), [saiu])
+    assert not r.encontrou and "não quer dizer que não saiu" in r.resposta
+    r, _ = _perguntar(banco, "receita de bolo em maceio", SemIA(), [saiu])
+    assert not r.encontrou and "Só respondo" in (r.titulo or "")

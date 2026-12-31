@@ -34,3 +34,10 @@ class LLM(Protocol):
     ) -> RespostaLLM[T]:
         """Envia instruções e texto ao modelo e valida a saída contra o esquema Pydantic."""
         ...
+
+
+class SemIA:
+    """Ocupa o lugar do modelo quando o teto diário acaba: recusa toda chamada, sem gastar nada."""
+
+    def gerar_json(self, sistema: str, usuario: str, esquema: type[T]) -> RespostaLLM[T]:
+        raise ErroLLM("Teto diário de gasto com o LLM atingido.")

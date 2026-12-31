@@ -53,7 +53,7 @@ from app.agente.responder import (
 from app.agente.vizinhos import montar_contexto_com_vizinhos
 from app.busca.buscar import editais_recentes
 from app.coleta.pedidos import registrar_pedido_municipio
-from app.llm.base import LLM, ErroLLM, RespostaLLM
+from app.llm.base import LLM, ErroLLM, RespostaLLM, SemIA
 
 TRECHOS_PARA_LLM = 8
 MAXIMO_FONTES = 4
@@ -551,6 +551,8 @@ def _construir(
         uso["custo_desconhecido"] |= retorno.custo is None
         return retorno.dados
 
+    sem_ia = isinstance(llm, SemIA)
+
     def encerrar(mensagem: tuple[str, str]) -> dict[str, Any]:
         return {"encontrou": False, "titulo": mensagem[0], "resposta": mensagem[1], "fontes": []}
 
@@ -636,7 +638,8 @@ def _construir(
             return {**base, **encerrar(mensagens.incompleta(lugar))}
         if inicio and fim and cobertura and (fim < cobertura[0] or inicio > cobertura[1]):
             return {**base, **encerrar(mensagens.fora_do_periodo(lugar, cobertura, (inicio, fim)))}
-        return {**base, "geral": _e_geral(estado, lugar)}
+        # Sem IA, a lista feita pelo código é a única resposta possível.
+        return {**base, "geral": sem_ia or _e_geral(estado, lugar)}
 
     def buscar(estado: Estado) -> dict[str, Any]:
         t0 = time.monotonic()
@@ -725,7 +728,7 @@ def _construir(
 
     def montar(estado: Estado, texto: str, usados: list[TrechoProtocol], com_onde: bool) -> dict[str, Any]:
         lugar = estado["lugar"]
-        notas = list(lugar.notas)
+        notas = [mensagens.NOTA_SEM_IA, *lugar.notas] if sem_ia else list(lugar.notas)
         if not lugar.informado:
             onde = list(dict.fromkeys(_nome_do_lugar(t) for t in usados))
             notas.append(
@@ -753,6 +756,16 @@ def _construir(
         t0 = time.monotonic()
         trechos = estado["trechos"]
         assunto = _assunto(estado["consulta"] or estado["pergunta"], estado["lugar"])
+        if sem_ia:
+            if not _FALA_DE_CONCURSO.search(estado["pergunta"]) and not _TEMA_PROXIMO.search(estado["pergunta"]):
+                return encerrar(mensagens.fora_do_tema())
+            itens = conferir_itens(itens_pelo_texto(trechos), trechos, assunto, hoje, conexao, estado["pergunta"])
+            _registrar_passo(passos, "listar", t0, f"sem IA, {len(itens)} itens pelo texto")
+            if not itens:
+                return encerrar(mensagens.sem_ia())
+            usados = list({i.trecho.id: i.trecho for i in itens}.values())
+            quer_vaga = not _QUER_O_QUE_SAIU.search(estado["pergunta"])
+            return montar(estado, escrever(itens, estado["lugar"], hoje, quer_vaga=quer_vaga), usados, com_onde=False)
         pedido = estado["pergunta"]
         if estado["lugar"].informado:
             pedido += f"\nLugar já filtrado: diários {estado['lugar'].descrever()}."

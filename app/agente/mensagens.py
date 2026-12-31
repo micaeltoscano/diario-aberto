@@ -145,3 +145,14 @@ def nao_encontrei(
     else:
         partes.append("Diga a cidade e o cargo para eu procurar melhor.")
     return TITULO_NAO_ACHEI, " ".join(partes)
+
+
+NOTA_SEM_IA = "O limite de IA de hoje acabou, então mostro a lista do que saiu, sem interpretar a pergunta."
+
+
+def sem_ia() -> tuple[str, str]:
+    return (
+        "O limite de IA de hoje acabou",
+        "Sem ela só consigo listar concursos e seleções, e não achei nada na lista para essa pergunta. "
+        "Isso não quer dizer que não saiu no diário. O limite volta à meia-noite.",
+    )

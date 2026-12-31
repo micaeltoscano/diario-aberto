@@ -32,6 +32,7 @@ from app.api.limites import (
 from app.config import Configuracoes, carregar_configuracoes
 from app.db import obter_conexao
 from app.llm import LLM, criar_llm
+from app.llm.base import SemIA
 
 logger = logging.getLogger(__name__)
 
@@ -377,7 +378,12 @@ def fazer_pergunta(
                 conexao,
                 teto_usd=config.TETO_DIARIO_LLM_USD,
             )
-            if not dentro_teto:
+            sem_ia = not dentro_teto and config.AGENTE_MODO == "assistido"
+            if sem_ia:
+                # Teto atingido: segue sem nenhuma chamada paga, só com busca e listas do código.
+                logger.warning("Teto diário de LLM atingido: respondendo sem IA")
+                llm = SemIA()
+            elif not dentro_teto:
                 logger.warning("Pergunta bloqueada por teto diário de LLM: status=503")
                 return JSONResponse(
                     status_code=503,

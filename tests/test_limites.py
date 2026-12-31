@@ -14,6 +14,7 @@ from app.api.limites import gerar_hash_ip, verificar_limite_ip
 from app.api.main import app, obter_llm
 from app.db import obter_conexao
 from app.llm import LLMFalso
+from app.llm.base import SemIA
 from app.migrar import aplicar_migracoes
 
 
@@ -265,6 +266,7 @@ def test_teto_diario_bloqueia_com_503_antes_de_chamar_llm(
     monkeypatch.setenv("TETO_DIARIO_LLM_USD", "0.50")
     monkeypatch.setenv("LIMITE_PERGUNTAS_POR_IP_HORA", "10")
     monkeypatch.setenv("SAL_IP", "sal-teto")
+    monkeypatch.setenv("AGENTE_MODO", "grafo")
 
     agora_fortaleza = datetime.now(FUSO_FORTALEZA)
     ontem_fortaleza = agora_fortaleza - timedelta(days=1)
@@ -316,6 +318,36 @@ def test_teto_diario_bloqueia_com_503_antes_de_chamar_llm(
     with obter_conexao(url_banco_teste, registrar_vetor=False) as conexao:
         usos_ip = conexao.execute("SELECT COUNT(*) FROM uso_limite_ip").fetchone()[0]
     assert usos_ip == 0
+
+
+def test_teto_diario_no_modo_assistido_segue_sem_chamar_o_llm_pago(
+    url_banco_teste: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    aplicar_migracoes(url_banco_teste)
+    monkeypatch.setenv("DATABASE_URL", url_banco_teste)
+    monkeypatch.setenv("TETO_DIARIO_LLM_USD", "0.00")
+    monkeypatch.setenv("LIMITE_PERGUNTAS_POR_IP_HORA", "1")
+    monkeypatch.setenv("SAL_IP", "sal-sem-ia")
+    monkeypatch.setenv("AGENTE_MODO", "assistido")
+    recebidos: list[Any] = []
+
+    def _responder(_c: Any, _p: str, *, llm: Any, **_k: Any) -> ResultadoPergunta:
+        recebidos.append(llm)
+        return ResultadoPergunta(encontrou=False, resposta=MENSAGEM_NAO_ENCONTREI, fontes=[])
+
+    monkeypatch.setattr(modulo_agente, "responder", _responder)
+    app.dependency_overrides[obter_llm] = lambda: LLMFalso(responder=lambda *_a: {})
+    try:
+        cliente = TestClient(app)
+        primeira = cliente.post("/perguntas", json={"pergunta": "concurso em maceio"})
+        segunda = cliente.post("/perguntas", json={"pergunta": "concurso em maceio"})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert primeira.status_code == 200
+    assert [type(m) for m in recebidos] == [SemIA]
+    assert segunda.status_code == 429  # O limite por IP continua valendo.
 
 
 def test_teto_diario_permite_quando_gasto_e_apenas_de_ontem(
