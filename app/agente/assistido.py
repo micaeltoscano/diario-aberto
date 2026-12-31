@@ -810,7 +810,8 @@ def _construir(
             existe = any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in lidos)
             if fala and existe and not numeros_sem_apoio(fala, [t.texto for t in lidos]):
                 fala = re.sub(r"^(?:sim|n[aã]o)[,.:;]\s*", "", fala, flags=re.IGNORECASE)
-                return f"{'Sim' if decide == 'sim' else 'Não'}. {fala[:1].upper()}{fala[1:]}", ""
+                # As leituras não combinam no sim ou não: fica a explicação, sem o veredito.
+                return f"{fala[:1].upper()}{fala[1:]}", ""
         if decide in ("sim", "nao") and dito and dito != decide:
             # As duas leituras discordam: mostra a frase do diário em vez de arriscar.
             if any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in lidos):

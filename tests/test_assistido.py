@@ -480,7 +480,7 @@ def test_resposta_sem_sim_ou_nao_usa_a_releitura(banco: psycopg.Connection) -> N
         "significado": "pode se inscrever como professor.",
     })
     r, _ = _perguntar(banco, "professor pode se inscrever em maceio?", llm, [_Trecho()])
-    assert r.resposta == "Sim. Pode se inscrever como professor."
+    assert r.resposta == "Pode se inscrever como professor."
 
 
 def test_sim_ou_nao_so_em_pergunta_fechada(banco: psycopg.Connection) -> None:
