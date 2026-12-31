@@ -1,0 +1,98 @@
+{
+  "autopublicacoes": [
+    {
+      "codigo": 9000001,
+      "titulo": "EDITAL DE CONVOCAÇÃO - CONCURSO PÚBLICO Nº 01/2026",
+      "data": "2026-12-29 10:15:00",
+      "cod_registro_info_sfinge": null,
+      "municipio": "Florianópolis",
+      "entidade": "Prefeitura Municipal de Florianópolis",
+      "categoria": "Concursos",
+      "link": "https://diariomunicipal.sc.gov.br/?q=id:9000001",
+      "texto": "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head><meta name=\"Content-Type\" content=\"application/pdf\"/><title>&#0;</title></head><body><div class=\"page\"><p>Aviso administrativo geral de expediente de fim de ano.</p></div><div class=\"page\"><p>CONVOCAÇÃO do Concurso Público nº 01/2026 para o cargo de Analista de Sistemas.</p></div><div class=\"page\"><p>Verificação de assinatura eletrônica.</p></div></body></html>",
+      "url": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/exemplo_convocacao_extrato.pdf"
+    },
+    {
+      "codigo": 9000002,
+      "titulo": "EXTRATO DE CONTRATO DE LIMPEZA Nº 45/2026",
+      "data": "2026-12-29 11:00:00",
+      "cod_registro_info_sfinge": null,
+      "municipio": "Joinville",
+      "entidade": "Prefeitura Municipal de Joinville",
+      "categoria": "Contratos",
+      "link": "https://diariomunicipal.sc.gov.br/?q=id:9000002",
+      "texto": "<html><head><title>Contrato</title></head><body><div class=\"page\"><p>Extrato de contrato de prestação de serviços de manutenção predial.</p></div></body></html>",
+      "url": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/exemplo_contrato_extrato.pdf"
+    },
+    {
+      "codigo": 9000003,
+      "titulo": "EDITAL DE PROCESSO SELETIVO Nº 02/2026",
+      "data": "2026-12-29 11:30:00",
+      "cod_registro_info_sfinge": null,
+      "municipio": "",
+      "entidade": "Consórcio Intermunicipal Exemplo",
+      "categoria": "Concursos",
+      "link": "https://diariomunicipal.sc.gov.br/?q=id:9000003",
+      "texto": "<html><body><p>Processo seletivo simplificado de consórcio regional.</p></body></html>",
+      "url": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/exemplo_consorcio_extrato.pdf"
+    },
+    {
+      "codigo": 9000004,
+      "titulo": "EDITAL DE ABERTURA - PROCESSO SELETIVO Nº 05/2026",
+      "data": "2026-12-29 11:45:00",
+      "cod_registro_info_sfinge": null,
+      "municipio": "Lebon Regis",
+      "entidade": "Prefeitura Municipal de Lebon Régis",
+      "categoria": "Concursos",
+      "link": "https://diariomunicipal.sc.gov.br/?q=id:9000004",
+      "texto": "<html><body><body><p>Fica aberto o Processo Seletivo Simplificado nº 05/2026 para Técnico de Enfermagem.</p></body><div class=\"page\"><p/></div></body></html>",
+      "url": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/exemplo_docx_extrato.pdf"
+    }
+  ],
+  "edicao_ordinaria": {
+    "url": "http://edicao.dom.sc.gov.br/2026/12/1798558029_edicao_5329_assinada.pdf#page=399",
+    "data": "29/12/2026",
+    "atos": [
+      {
+        "codigo": 9100001,
+        "titulo": "HOMOLOGAÇÃO DO CONCURSO PÚBLICO Nº 03/2026",
+        "cod_registro_info_sfinge": null,
+        "municipio": "Chapecó",
+        "entidade": "Prefeitura Municipal de Chapecó",
+        "categoria": "Concursos",
+        "link": "https://diariomunicipal.sc.gov.br/?q=id:9100001",
+        "texto": "<html><body><p>Homologação do resultado final do Concurso Público nº 03/2026.</p></body></html>"
+      },
+      {
+        "codigo": 9100002,
+        "titulo": "CONVOCAÇÃO DO PROCESSO SELETIVO Nº 04/2026",
+        "cod_registro_info_sfinge": null,
+        "municipio": "Chapecó",
+        "entidade": "Secretaria Municipal de Educação de Chapecó",
+        "categoria": "Concursos",
+        "link": "https://diariomunicipal.sc.gov.br/?q=id:9100002",
+        "texto": "<html><body><p>Convocação de classificados no Processo Seletivo nº 04/2026 para Professor.</p></body></html>"
+      },
+      {
+        "codigo": 9100003,
+        "titulo": "PORTARIA DE FÉRIAS Nº 10/2026",
+        "cod_registro_info_sfinge": null,
+        "municipio": "Chapecó",
+        "entidade": "Prefeitura Municipal de Chapecó",
+        "categoria": "Portarias",
+        "link": "https://diariomunicipal.sc.gov.br/?q=id:9100003",
+        "texto": "<html><body><p>Concede férias regulamentares ao servidor municipal.</p></body></html>"
+      },
+      {
+        "codigo": 9100004,
+        "titulo": "DECRETO DE NOMEAÇÃO Nº 22/2026",
+        "cod_registro_info_sfinge": null,
+        "municipio": "Município Fictício",
+        "entidade": "Prefeitura de Município Fictício",
+        "categoria": "Decretos",
+        "link": "https://diariomunicipal.sc.gov.br/?q=id:9100004",
+        "texto": "<html><body><p>Nomeação para cargo efetivo de contador.</p></body></html>"
+      }
+    ]
+  }
+}

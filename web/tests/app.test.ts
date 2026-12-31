@@ -79,6 +79,7 @@ function prepararStubsJsdom(): void {
 
 function stubFetch(opcoes: {
   saude?: (url: string, init?: RequestInit) => Promise<Response>;
+  aquecer?: (url: string, init?: RequestInit) => Promise<Response>;
   perguntas?: (url: string, init?: RequestInit) => Promise<Response>;
   exemplos?: () => Promise<Response>;
 } = {}) {
@@ -89,6 +90,10 @@ function stubFetch(opcoes: {
           status: 200,
           headers: { "Content-Type": "application/json" },
         })),
+  );
+  const aquecerSpy = vi.fn(
+    opcoes.aquecer ??
+      (async () => new Response(JSON.stringify({ status: "ok" }), { status: 200 })),
   );
   const saudeSpy = vi.fn(
     opcoes.saude ??
@@ -110,12 +115,13 @@ function stubFetch(opcoes: {
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.endsWith("/saude")) return saudeSpy(url, init);
+    if (url.endsWith("/aquecer")) return aquecerSpy(url, init);
     if (url.endsWith("/perguntas")) return perguntasSpy(url, init);
     if (url.endsWith("exemplos.json")) return exemplosSpy();
     return Promise.reject(new Error(`URL inesperada no teste: ${url}`));
   });
   vi.stubGlobal("fetch", fetchMock);
-  return { fetchMock, perguntasSpy, saudeSpy, exemplosSpy };
+  return { fetchMock, perguntasSpy, saudeSpy, exemplosSpy, aquecerSpy };
 }
 
 async function montarApp(): Promise<void> {
@@ -185,9 +191,9 @@ describe("Diário Aberto — tela A página voa", () => {
     expect(registro).toContain("Usa só dados públicos de diários oficiais.");
     expect(registro).not.toContain("Querido Diário");
     expect(botoesExemplos).toEqual([
-      "Teve seleção para professor em Maceió?",
-      "Quais concursos saíram em Itaporanga/PB?",
-      "Teve convocação em Forquilhinha?",
+      "Saiu resultado da seleção de cuidadores em João Pessoa?",
+      "Abriu processo seletivo para professor em Itaporanga/PB?",
+      "Qual o prazo de posse dos aprovados na Câmara de Maceió?",
     ]);
     expect(pegar("reserva").hidden).toBe(true);
     expect(pegar("plano").querySelectorAll(".coluna")).toHaveLength(5);
@@ -541,6 +547,36 @@ describe("Diário Aberto — tela A página voa", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(pegar("status").textContent).toBe("");
     expect(pegar("app").dataset.estado).toBe("inicio");
+  });
+
+  it("aquece o servidor depois de /saude e a primeira pergunta espera o aquecimento", async () => {
+    let liberarAquecer!: (res: Response) => void;
+    const { aquecerSpy, perguntasSpy } = stubFetch({
+      aquecer: () =>
+        new Promise<Response>((resolve) => {
+          liberarAquecer = resolve;
+        }),
+    });
+    await montarApp();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(aquecerSpy).toHaveBeenCalledTimes(1);
+
+    submeter("Teve concurso em Maceió?");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(perguntasSpy).not.toHaveBeenCalled();
+
+    liberarAquecer(new Response(JSON.stringify({ status: "ok" }), { status: 200 }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(perguntasSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("não chama /aquecer se /saude falhar", async () => {
+    const { aquecerSpy } = stubFetch({
+      saude: async () => new Response("{}", { status: 503 }),
+    });
+    await montarApp();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(aquecerSpy).not.toHaveBeenCalled();
   });
 
   it("entra no modo de reserva se /saude passar de 20 s", async () => {

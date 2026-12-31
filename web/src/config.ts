@@ -2,6 +2,7 @@ export interface ConfigTela {
   /** Endereço base da API sem barra no final. Vazio = mesmo domínio (proxy do Vite/nginx). */
   apiUrl: string;
   urlSaude: string;
+  urlAquecer: string;
   urlPerguntas: string;
   /** URL pública do vídeo de demonstração (http/https). Vazio = exibe "Vídeo em breve". */
   videoUrl: string;
@@ -56,6 +57,7 @@ export function lerConfig(env: {
   return {
     apiUrl,
     urlSaude: apiUrl ? `${apiUrl}/saude` : '/saude',
+    urlAquecer: apiUrl ? `${apiUrl}/aquecer` : '/aquecer',
     urlPerguntas: apiUrl ? `${apiUrl}/perguntas` : '/perguntas',
     videoUrl,
     codigoUrl,

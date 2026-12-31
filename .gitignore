@@ -12,6 +12,7 @@ __pycache__/
 
 # Dados baixados (diários em PDF/texto)
 dados/
+!tests/dados/
 *.pdf
 
 # Sistema operacional e editor

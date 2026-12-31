@@ -8,6 +8,7 @@ describe("configuração, CSP e exemplos", () => {
     const dev = lerConfig({ BASE_URL: "/" });
     expect(dev.apiUrl).toBe("");
     expect(dev.urlSaude).toBe("/saude");
+    expect(dev.urlAquecer).toBe("/aquecer");
     expect(dev.urlPerguntas).toBe("/perguntas");
     expect(dev.videoUrl).toBe("");
     expect(dev.codigoUrl).toBe(CODIGO_URL_PADRAO);
@@ -21,6 +22,7 @@ describe("configuração, CSP e exemplos", () => {
     });
     expect(prod.apiUrl).toBe("https://api.exemplo.org");
     expect(prod.urlSaude).toBe("https://api.exemplo.org/saude");
+    expect(prod.urlAquecer).toBe("https://api.exemplo.org/aquecer");
     expect(prod.urlPerguntas).toBe("https://api.exemplo.org/perguntas");
     expect(prod.videoUrl).toBe("https://www.youtube.com/embed/abc123");
     expect(prod.codigoUrl).toBe("https://github.com/micaeltoscano/diario-aberto");

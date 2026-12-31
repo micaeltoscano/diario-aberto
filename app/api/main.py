@@ -37,6 +37,7 @@ logger = logging.getLogger(__name__)
 # Rotas /interno/* nunca recebem cabeçalhos CORS.
 ROTAS_CORS_PUBLICAS: dict[str, tuple[str, ...]] = {
     "/saude": ("GET", "OPTIONS"),
+    "/aquecer": ("GET", "OPTIONS"),
     "/perguntas": ("POST", "OPTIONS"),
 }
 CABECALHOS_CORS_PERMITIDOS = frozenset({"content-type"})
@@ -67,7 +68,7 @@ def _adicionar_vary(headers: MutableHeaders, *valores: str) -> None:
 
 
 class _MiddlewareCORS:
-    """Aplica CORS somente em GET /saude e POST /perguntas, expondo Retry-After.
+    """Aplica CORS somente em GET /saude, GET /aquecer e POST /perguntas, expondo Retry-After.
 
     Feito explicitamente (em vez de CORSMiddleware global) para:
     - manter /interno/* totalmente sem CORS;
@@ -257,6 +258,45 @@ def verificar_saude() -> JSONResponse:
     return JSONResponse(
         status_code=200,
         content={"status": "ok", "banco": "ok"},
+    )
+
+
+def _aquecer_modelo_embeddings() -> None:
+    """Carrega o modelo de embeddings e gera um vetor curto, sem chamar o LLM."""
+    from app.busca import embeddings
+
+    embeddings.gerar_pergunta("aquecimento")
+
+
+@app.get("/aquecer")
+def aquecer() -> JSONResponse:
+    """Acorda o servidor: abre o banco e carrega o modelo de embeddings.
+
+    A tela chama esta rota ao abrir, para a primeira pergunta não pagar o carregamento
+    do modelo. Não chama o LLM, não grava nada e não conta no limite por IP.
+    """
+    inicio = time.monotonic()
+    try:
+        with obter_conexao(registrar_vetor=False, timeout_segundos=10) as conexao:
+            conexao.execute("SELECT 1").fetchone()
+    except (psycopg.Error, OSError) as erro:
+        logger.warning("Aquecimento: banco indisponível (%s)", erro.__class__.__name__)
+        return JSONResponse(status_code=503, content={"status": "erro", "banco": "indisponivel"})
+
+    try:
+        _aquecer_modelo_embeddings()
+    except Exception as erro:  # noqa: BLE001 — o aquecimento nunca derruba a API
+        logger.warning("Aquecimento: falha ao carregar o modelo (%s)", erro.__class__.__name__)
+        return JSONResponse(status_code=503, content={"status": "erro", "modelo": "indisponivel"})
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "ok",
+            "banco": "ok",
+            "modelo": "carregado",
+            "tempo_ms": int((time.monotonic() - inicio) * 1000),
+        },
     )
 
 

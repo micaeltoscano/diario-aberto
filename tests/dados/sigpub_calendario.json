@@ -1,0 +1,13 @@
+{
+  "edicao": [
+    {
+      "id": 99001,
+      "numero_edicao": "4280",
+      "link_diario": "publicado_99001_2026-12-29_v1p1",
+      "data_circulacao": "2026-12-30",
+      "url_arquivo": "https://www-storage.exemplo.test/?m=sigpub.publicacao&f=334&i="
+    }
+  ],
+  "url_arquivos": "https://www-storage.exemplo.test/?m=sigpub.publicacao&f=334&i=",
+  "data_controle": "2026-12-30"
+}

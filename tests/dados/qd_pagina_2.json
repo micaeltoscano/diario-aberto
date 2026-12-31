@@ -1,0 +1,15 @@
+{
+  "total_gazettes": 3,
+  "gazettes": [
+    {
+      "territory_id": "4106902",
+      "territory_name": "Curitiba",
+      "state_code": "PR",
+      "date": "2026-12-27",
+      "edition": null,
+      "is_extra_edition": false,
+      "url": "https://exemplo.org/pr-2026-12-27.pdf",
+      "excerpts": ["Homologação de edital de abertura."]
+    }
+  ]
+}

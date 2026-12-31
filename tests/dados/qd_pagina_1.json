@@ -1,0 +1,25 @@
+{
+  "total_gazettes": 3,
+  "gazettes": [
+    {
+      "territory_id": "3550308",
+      "territory_name": "São Paulo",
+      "state_code": "SP",
+      "date": "2026-12-29",
+      "edition": "1200",
+      "is_extra_edition": false,
+      "url": "https://exemplo.org/sp-2026-12-29.pdf",
+      "excerpts": ["Concurso público para cargos administrativos."]
+    },
+    {
+      "territory_id": "3304557",
+      "territory_name": "Rio de Janeiro",
+      "state_code": "RJ",
+      "date": "2026-12-28",
+      "edition": "450",
+      "is_extra_edition": true,
+      "url": "https://exemplo.org/rj-2026-12-28.pdf",
+      "excerpts": ["Processo seletivo simplificado."]
+    }
+  ]
+}

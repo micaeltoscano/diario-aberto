@@ -12,13 +12,15 @@ const TEMPO_MINIMO = 1400; // a parede precisa de tempo para acelerar antes de a
 const TEMPO_MAXIMO = 60_000;
 const TEMPO_ACORDANDO = 2_000;
 const TEMPO_SAUDE_MAXIMO = 20_000;
+// Espera máxima pelo aquecimento (carga do modelo) antes de enviar a primeira pergunta.
+const TEMPO_AQUECER_MAXIMO = 40_000;
 const ACELERACAO = 32; // 70 s por volta parada, cerca de 2,2 s procurando
 const ARQUIVO_VIDEO_DIRETO = /\.(mp4|webm|ogg)(\?|#|$)/i;
 const ICONE_EXTERNO = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 3H3v12h12v-4M10 3h5v5M15 3L8 10"/></svg>';
 const EXEMPLOS = [
-  'Teve seleção para professor em Maceió?',
-  'Quais concursos saíram em Itaporanga/PB?',
-  'Teve convocação em Forquilhinha?',
+  'Saiu resultado da seleção de cuidadores em João Pessoa?',
+  'Abriu processo seletivo para professor em Itaporanga/PB?',
+  'Qual o prazo de posse dos aprovados na Câmara de Maceió?',
 ];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AVISO_LEGAL = 'Versão em testes. As respostas podem conter erros, confira sempre a fonte.';
@@ -48,6 +50,23 @@ let voltouDeExemplo = false;
 let exemplosCache: ExemploGravado[] | null = null;
 let promessaExemplos: Promise<ExemploGravado[]> | null = null;
 let saudeConcluida = false;
+// Aquecimento em andamento: a primeira pergunta espera por ele para cair no mesmo servidor
+// já aquecido, em vez de acordar outro do zero.
+let aquecimento: Promise<void> = Promise.resolve();
+let aquecendo = false;
+
+function aquecerServidor(): void {
+  const controlador = new AbortController();
+  const timer = window.setTimeout(() => controlador.abort(), TEMPO_AQUECER_MAXIMO);
+  aquecendo = true;
+  aquecimento = fetch(CONFIG.urlAquecer, { method: 'GET', signal: controlador.signal })
+    .then(() => undefined)
+    .catch(() => undefined)
+    .finally(() => {
+      clearTimeout(timer);
+      aquecendo = false;
+    });
+}
 let timerAcordando: number | undefined;
 
 /** Cria um elemento. Texto da API entra sempre por textContent, nunca por innerHTML. */
@@ -377,6 +396,7 @@ async function verificarSaude(): Promise<void> {
     });
     if (!res.ok) throw new Error('saude_indisponivel');
     saudeConcluida = true;
+    aquecerServidor();
     clearTimeout(timerAcordando);
     if (app.dataset.estado === 'inicio' && status.textContent === 'Acordando o servidor…') {
       status.textContent = '';
@@ -410,6 +430,7 @@ async function perguntar(bruta: string): Promise<void> {
   mostrarBusca();
   const minimo = new Promise((ok) => setTimeout(ok, TEMPO_MINIMO));
   try {
+    if (aquecendo) await aquecimento;
     const res = await fetch(CONFIG.urlPerguntas, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

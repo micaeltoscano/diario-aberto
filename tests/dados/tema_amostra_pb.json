@@ -1,0 +1,314 @@
+[
+  {
+    "id": "pb_pos_01",
+    "rotulo": true,
+    "categoria": "concurso_edital_abertura",
+    "texto": "PREFEITURA MUNICIPAL — CONCURSO PÚBLICO DE PROVAS E TÍTULOS — EDITAL 001/2026. Extrato de edital de abertura das inscrições para provimento de cargos efetivos do quadro permanente."
+  },
+  {
+    "id": "pb_pos_02",
+    "rotulo": true,
+    "categoria": "concurso_nomeacao_pagina_mista_licitacao",
+    "texto": "ADJUDICAÇÃO E RATIFICAÇÃO - DISPENSA DE LICITAÇÃO Nº 047/2026, fundamentada na Lei 14.133/2021. PORTARIA Nº 112/2026: tendo em vista aprovação em concurso público, resolve nomear candidato aprovado para o cargo efetivo de professor."
+  },
+  {
+    "id": "pb_pos_03",
+    "rotulo": true,
+    "categoria": "concurso_convocacao_pagina_mista_pregao",
+    "texto": "HOMOLOGAÇÃO - PREGÃO ELETRÔNICO Nº 038/2026. EDITAL DE CONVOCAÇÃO Nº 003/2026 — CONCURSO PÚBLICO Nº 001/2024: ficam convocados os candidatos aprovados para posse e entrega de documentos."
+  },
+  {
+    "id": "pb_pos_04",
+    "rotulo": true,
+    "categoria": "pss_edital_abertura",
+    "texto": "SECRETARIA DE EDUCAÇÃO. EDITAL Nº 01/2026 — PROCESSO SELETIVO SIMPLIFICADO (PSS) para contratação temporária de docentes e formação de cadastro de reserva."
+  },
+  {
+    "id": "pb_pos_05",
+    "rotulo": true,
+    "categoria": "processo_seletivo_homologacao",
+    "texto": "DECRETO MUNICIPAL: fica homologado o resultado final do Processo Seletivo nº 002/2026, regido pelo edital de abertura publicado no diário oficial."
+  },
+  {
+    "id": "pb_pos_06",
+    "rotulo": true,
+    "categoria": "selecao_publica_simplificada",
+    "texto": "AVISO DE SELEÇÃO PÚBLICA SIMPLIFICADA para provimento de vagas temporárias na Secretaria Municipal de Saúde. Inscrições abertas conforme cronograma."
+  },
+  {
+    "id": "pb_pos_07",
+    "rotulo": true,
+    "categoria": "selecao_resultado",
+    "texto": "COMISSÃO ORGANIZADORA. Divulga o resultado preliminar da seleção simplificada para professores substitutos da rede municipal de ensino."
+  },
+  {
+    "id": "pb_pos_08",
+    "rotulo": true,
+    "categoria": "pss_sigla_convocacao",
+    "texto": "SECRETARIA DE SAÚDE. Convocação do PSS nº 004/2026 para apresentação de documentos e lotação imediata nas unidades básicas."
+  },
+  {
+    "id": "pb_pos_09",
+    "rotulo": true,
+    "categoria": "posse_aprovados",
+    "texto": "TERMO DE POSSE DE APROVADOS. Compareceram os candidatos classificados para tomar posse nos respectivos cargos efetivos da administração municipal."
+  },
+  {
+    "id": "pb_pos_10",
+    "rotulo": true,
+    "categoria": "concurso_perda_s",
+    "texto": "AVISO DE CONCUR O PUBLICO MUNICIPAL nº 02/2026 para preenchimento de vaga efetiva de enfermeiro e tecnico de laboratorio."
+  },
+  {
+    "id": "pb_pos_11",
+    "rotulo": true,
+    "categoria": "processo_seletivo_perda_s",
+    "texto": "Fica aberto o PROCE O ELETIVO da secretaria municipal de educacao para contratacao temporaria de monitores."
+  },
+  {
+    "id": "pb_pos_12",
+    "rotulo": true,
+    "categoria": "edital_abertura_inscricoes",
+    "texto": "Publicação do edital de abertura das inscrições para preenchimento de vagas no quadro de pessoal da prefeitura."
+  },
+  {
+    "id": "pb_pos_13",
+    "rotulo": true,
+    "categoria": "estagio_remunerado",
+    "texto": "PROGRAMA DE ESTÁGIO remunerado destinado a estudantes de nível técnico ou superior nas áreas de administração e saúde."
+  },
+  {
+    "id": "pb_pos_14",
+    "rotulo": true,
+    "categoria": "estagio_perda_s",
+    "texto": "Edital de vaga de e tagio na secretaria municipal de financas com bolsa auxilio mensal."
+  },
+  {
+    "id": "pb_pos_15",
+    "rotulo": true,
+    "categoria": "residencia_medica",
+    "texto": "EDITAL Nº 05/2026. Processo seletivo para programa de residência médica em medicina de família e comunidade na rede municipal."
+  },
+  {
+    "id": "pb_pos_16",
+    "rotulo": true,
+    "categoria": "residencia_multiprofissional",
+    "texto": "Inscrições abertas para residência multiprofissional em saúde coletiva, com bolsas financiadas pelo município."
+  },
+  {
+    "id": "pb_pos_17",
+    "rotulo": true,
+    "categoria": "concurso_prorrogacao",
+    "texto": "DECRETO MUNICIPAL: prorroga, por um ano, o prazo de validade do concurso público municipal homologado no exercício anterior."
+  },
+  {
+    "id": "pb_pos_18",
+    "rotulo": true,
+    "categoria": "processo_seletivo_pagina_mista",
+    "texto": "AVISO DE LICITAÇÃO - CONCORRÊNCIA ELETRÔNICA Nº 018/2026. SECRETARIA DE EDUCAÇÃO: comunicado sobre a interposição de recursos do processo seletivo para professores."
+  },
+  {
+    "id": "pb_pos_19",
+    "rotulo": true,
+    "categoria": "cadastro_reserva_concurso",
+    "texto": "Homologação final e formação de cadastro de reserva de candidatos aprovados para eventual provimento no quadro efetivo municipal."
+  },
+  {
+    "id": "pb_pos_20",
+    "rotulo": true,
+    "categoria": "convocacao_candidatos_fraco_ctx",
+    "texto": "COMISSÃO ESPECIAL. Edital de convocação para apresentação de documentos pelos candidatos habilitados às cinco vagas ofertadas, observada a ordem de classificação."
+  },
+  {
+    "id": "pb_pos_21",
+    "rotulo": true,
+    "categoria": "homologacao_inscricoes_fraco_ctx",
+    "texto": "O conselho municipal publicará a homologação das inscrições e a relação dos candidatos aptos a realizar a prova objetiva de conhecimentos."
+  },
+  {
+    "id": "pb_pos_22",
+    "rotulo": true,
+    "categoria": "nomeacao_cargo_efetivo_fraco_ctx",
+    "texto": "Cancelamento da respectiva portaria de nomeação para o cargo efetivo, conforme previsto nos itens do edital nº 01/2026 da secretaria de educação."
+  },
+  {
+    "id": "pb_pos_23",
+    "rotulo": true,
+    "categoria": "convocacao_cargo_efetivo_fraco_ctx",
+    "texto": "Processo administrativo decorrente de convocação para assumir cargo efetivo inacumulável com o atualmente exercido neste poder executivo."
+  },
+  {
+    "id": "pb_pos_24",
+    "rotulo": true,
+    "categoria": "concurso_com_comprovante_residencia",
+    "texto": "EDITAL DE CONCURSO PÚBLICO Nº 01/2026. Para efetivar a posse, o candidato aprovado deverá apresentar documento de identidade e comprovante de residência atualizado."
+  },
+  {
+    "id": "pb_pos_25",
+    "rotulo": true,
+    "categoria": "selecao_com_dispensa_taxa",
+    "texto": "SELEÇÃO PÚBLICA SIMPLIFICADA para técnicos de enfermagem. Será assegurada dispensa de pagamento da taxa de inscrição ao candidato de baixa renda."
+  },
+  {
+    "id": "pb_pos_26",
+    "rotulo": true,
+    "categoria": "selecao_simplificada_endemias",
+    "texto": "SECRETARIA DE SAÚDE. Edital de seleção simplificada para contratação temporária de agentes de combate às endemias e cadastro de reserva."
+  },
+  {
+    "id": "pb_neg_01",
+    "rotulo": false,
+    "categoria": "licitacao_pregao_homologacao",
+    "texto": "TERMO DE HOMOLOGAÇÃO — PREGÃO ELETRÔNICO Nº 013/2026. Homologa a adjudicação do objeto referente à aquisição de combustíveis nos termos da Lei nº 14.133/2021."
+  },
+  {
+    "id": "pb_neg_02",
+    "rotulo": false,
+    "categoria": "licitacao_concorrencia_homologacao",
+    "texto": "ADJUDICAÇÃO E HOMOLOGAÇÃO — CONCORRÊNCIA ELETRÔNICA Nº 004/2026. Contratação de empresa de engenharia para pavimentação em paralelepípedo."
+  },
+  {
+    "id": "pb_neg_03",
+    "rotulo": false,
+    "categoria": "licitacao_dispensa_homologacao",
+    "texto": "TERMO DE HOMOLOGAÇÃO — DISPENSA DE LICITAÇÃO Nº 019/2026. Contratação direta para fornecimento de material gráfico, conforme art. 75 da Lei 14.133/2021."
+  },
+  {
+    "id": "pb_neg_04",
+    "rotulo": false,
+    "categoria": "licitacao_inexigibilidade",
+    "texto": "RATIFICAÇÃO E HOMOLOGAÇÃO — INEXIGIBILIDADE DE LICITAÇÃO Nº 008/2026. Contratação de serviços técnicos especializados de assessoria contábil."
+  },
+  {
+    "id": "pb_neg_05",
+    "rotulo": false,
+    "categoria": "licitacao_credenciamento",
+    "texto": "HOMOLOGAÇÃO DE CREDENCIAMENTO Nº 002/2026. Torna pública a homologação de empresas credenciadas para prestação de serviços laboratoriais sob a Lei 14.133/2021."
+  },
+  {
+    "id": "pb_neg_06",
+    "rotulo": false,
+    "categoria": "arp_cadastro_reserva_licitantes",
+    "texto": "ATA DE REGISTRO DE PREÇOS. Após a homologação da licitação, fica facultado convocar os licitantes remanescentes do cadastro de reserva, na ordem de classificação, nos termos da Lei 14.133/2021."
+  },
+  {
+    "id": "pb_neg_07",
+    "rotulo": false,
+    "categoria": "arp_cadastro_reserva_signatario",
+    "texto": "O registro de preços tem por objetivo a formação de cadastro de reserva para o caso de impossibilidade de atendimento pelo signatário da ata."
+  },
+  {
+    "id": "pb_neg_08",
+    "rotulo": false,
+    "categoria": "licitacao_convocacao_remanescentes",
+    "texto": "AVISO DE CONVOCAÇÃO. Convoca os licitantes remanescentes do pregão eletrônico para sessão pública de negociação de preços, nos termos da Lei 14.133/2021."
+  },
+  {
+    "id": "pb_neg_09",
+    "rotulo": false,
+    "categoria": "nomeacao_fiscal_contrato",
+    "texto": "PORTARIA Nº 045/2026. Dispõe sobre a nomeação de fiscal de contrato e gestor de contrato administrativo referente à execução da obra de reforma da creche."
+  },
+  {
+    "id": "pb_neg_10",
+    "rotulo": false,
+    "categoria": "nomeacao_cargo_comissao",
+    "texto": "PORTARIA Nº 089/2026. Dispõe sobre a nomeação para o cargo em comissão de secretário municipal de cultura e dá outras providências."
+  },
+  {
+    "id": "pb_neg_11",
+    "rotulo": false,
+    "categoria": "exoneracao_nomeacao_comissionados",
+    "texto": "DECRETO MUNICIPAL. Ficam exonerados todos os ocupantes de cargos em comissão de livre nomeação e exoneração no âmbito do poder executivo."
+  },
+  {
+    "id": "pb_neg_12",
+    "rotulo": false,
+    "categoria": "nomeacao_cargo_comissionado_mesa",
+    "texto": "Diretorias, coordenadorias e demais cargos comissionados de livre escolha e nomeação pela mesa diretora da câmara municipal."
+  },
+  {
+    "id": "pb_neg_13",
+    "rotulo": false,
+    "categoria": "nomeacao_agente_contratacao",
+    "texto": "PORTARIA Nº 012/2026. Dispõe sobre a nomeação do agente de contratação e equipe de apoio para condução dos processos de licitação sob a Lei 14.133/2021."
+  },
+  {
+    "id": "pb_neg_14",
+    "rotulo": false,
+    "categoria": "licitacao_edital_anexos",
+    "texto": "AVISO DE LICITAÇÃO. Especificações técnicas, planilha orçamentária e demais anexos deste edital encontram-se disponíveis para consulta pelos fornecedores."
+  },
+  {
+    "id": "pb_neg_15",
+    "rotulo": false,
+    "categoria": "estagio_probatorio",
+    "texto": "PORTARIA Nº 077/2026. Constitui comissão de avaliação especial de desempenho do estágio probatório dos servidores municipais efetivos."
+  },
+  {
+    "id": "pb_neg_16",
+    "rotulo": false,
+    "categoria": "estagio_equipamento",
+    "texto": "ESPECIFICAÇÃO TÉCNICA DE ITEM LICITADO: nobreak com estabilizador interno de 4 estágios de regulação, bateria interna e proteção contra sobrecarga."
+  },
+  {
+    "id": "pb_neg_17",
+    "rotulo": false,
+    "categoria": "comprovante_residencia_habitacao",
+    "texto": "CADASTRO HABITACIONAL MUNICIPAL. Os interessados deverão comparecer ao centro de referência portando documento pessoal e comprovante de residência."
+  },
+  {
+    "id": "pb_neg_18",
+    "rotulo": false,
+    "categoria": "estagio_obra",
+    "texto": "RELATÓRIO DE ENGENHARIA. Para comprovar o estágio atual da obra e a lentidão na execução do serviço contratado, foi realizada vistoria técnica."
+  },
+  {
+    "id": "pb_neg_19",
+    "rotulo": false,
+    "categoria": "assembleia_associados",
+    "texto": "EDITAL DE CONVOCAÇÃO DA ASSEMBLEIA GERAL ORDINÁRIA. Em segunda convocação, com qualquer número de associados, será realizada a eleição da diretoria."
+  },
+  {
+    "id": "pb_neg_20",
+    "rotulo": false,
+    "categoria": "reuniao_conselho_saude",
+    "texto": "Fica emitida convocação aos membros do conselho municipal de saúde para reunião extraordinária destinada à análise do relatório quadrimestral."
+  },
+  {
+    "id": "pb_neg_21",
+    "rotulo": false,
+    "categoria": "eleicao_mesa_diretora_camara",
+    "texto": "ATA DA SESSÃO SOLENE. Foi feita a leitura do edital de convocação nº 001/2026 para eleição da mesa diretora da câmara municipal para o biênio 2027/2028."
+  },
+  {
+    "id": "pb_neg_22",
+    "rotulo": false,
+    "categoria": "licitacao_tomada_precos",
+    "texto": "TERMO DE HOMOLOGAÇÃO — TOMADA DE PREÇOS Nº 005/2026. Homologa o resultado da licitação para reforma da escola municipal."
+  },
+  {
+    "id": "pb_neg_23",
+    "rotulo": false,
+    "categoria": "extrato_contrato_merenda",
+    "texto": "Extrato de contrato de fornecimento de gêneros alimentícios destinados à merenda escolar das escolas municipais."
+  },
+  {
+    "id": "pb_neg_24",
+    "rotulo": false,
+    "categoria": "concurso_fotografia",
+    "texto": "Concurso de fotografia promovido pela secretaria municipal de cultura com premiação em certificado."
+  },
+  {
+    "id": "pb_neg_25",
+    "rotulo": false,
+    "categoria": "chamamento_publico_fornecedores",
+    "texto": "AVISO DE HOMOLOGAÇÃO — CHAMAMENTO PÚBLICO Nº 003/2026. Homologação de habilitação de fornecedores para fornecimento de hortifrutigranjeiros, Lei 14.133/2021."
+  },
+  {
+    "id": "pb_neg_26",
+    "rotulo": false,
+    "categoria": "processo_eletivo_conselho",
+    "texto": "Credenciamento para participar do processo eletivo destinado ao preenchimento de assentos reservados às entidades da sociedade civil no conselho."
+  }
+]
