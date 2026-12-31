@@ -14,8 +14,8 @@ from app.agente import responder
 from app.agente.assistido import ConferenciaLLM, EntendimentoLLM, RespostaAssistidaLLM
 from app.agente.citacoes import citacao_confere, numeros_sem_apoio
 from app.agente.datas import entender_periodo
-from app.agente.lugar import resolver_lugar
-from app.agente.panorama import PanoramaLLM, classificar, combina_com_assunto, conferir_itens, ler_prazo
+from app.agente.lugar import Lugar, resolver_lugar
+from app.agente.panorama import PanoramaLLM, classificar, combina_com_assunto, conferir_itens, escrever, ler_prazo
 from app.db import obter_conexao
 from app.llm import ErroLLM, LLMFalso
 from app.migrar import aplicar_migracoes
@@ -396,3 +396,20 @@ def test_prazo_vem_das_paginas_seguintes(banco: psycopg.Connection) -> None:
     item = {"trecho_id": ids[0], "citacao": "torna pública a realização do PROCESSO SELETIVO", "ato": "preparacao"}
     itens = conferir_itens(PanoramaLLM(itens=[item]), [trecho], [], HOJE, banco)
     assert itens[0].ato == "inscricoes" and itens[0].ate == date(2027, 1, 8)
+
+
+def test_lista_edital_que_o_modelo_ignorou() -> None:
+    texto = (
+        "Órgão: Banco Central do Brasil / Área de Administração\nEDITAL Nº 2/2026\ntorna pública a realização "
+        "do Concurso Público para Técnico. As inscrições ficam abertas até 04/02/2027 e o boleto até 05/02/2027."
+    )
+    trecho = _Trecho(texto=texto, municipio="União", uf="BR")
+    itens = conferir_itens(PanoramaLLM(), [trecho], ["tecnico"], HOJE)
+    linha = escrever(itens, Lugar(federal=True), HOJE).splitlines()[1]
+    assert linha == "• 20/12/2026: inscrição até 04/02/2027. Banco Central do Brasil, Edital nº 2/2026."
+    assert conferir_itens(PanoramaLLM(), [trecho], ["enfermeiro"], HOJE) == []
+
+
+def test_clausula_do_edital_nao_e_resultado() -> None:
+    texto = "PROCESSO SELETIVO 10.2. Os candidatos aprovados serão admitidos obedecendo-se a classificação."
+    assert classificar("resultado", "Os candidatos aprovados serão admitidos", texto) == "regras"

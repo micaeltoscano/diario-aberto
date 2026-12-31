@@ -50,6 +50,7 @@ _NOMES_DOS_ATOS = {
     "cancelamento": "cancelamento ou suspensão",
     "preparacao": "preparação do concurso, ainda sem inscrição",
     "validade": "prorrogação da validade",
+    "regras": "regras do edital, veja o prazo na página",
 }
 _RAIZES_DOS_ATOS = (
     ("resultado", r"resultad|homolog|classifica"), ("convocacao", r"convoca|chama"),
@@ -116,6 +117,9 @@ def completar_prazos(conexao: psycopg.Connection, itens: list[Item]) -> list[Ite
                 ):
                     break  # já é outro edital
                 prazo = ler_prazo("", texto)
+                dono = re.search(r"PREFEITURA MUNICIPAL DE", texto)
+                if dono and normalizar_nome(item.trecho.municipio) not in normalizar_nome(texto):
+                    break  # diário com várias cidades: já é o edital da vizinha
                 if prazo:
                     item = replace(item, ate=prazo)
                     break
@@ -166,21 +170,20 @@ def _data_escrita(texto: str) -> list[tuple[int, date]]:
 
 
 def ler_prazo(valor: str, texto: str) -> date | None:
-    """Fim da inscrição: o prazo do modelo se estiver perto de "inscrição", ou o que o trecho diz."""
+    """Fim da inscrição: o "até" escrito perto de "inscrição"; senão, o do modelo, se existir ali."""
     limpo = normalizar_nome(texto)
     inscricoes = [m.start() for m in re.finditer(r"\binscric", limpo)]
     perto = [
         (pos, dia) for pos, dia in _data_escrita(limpo) if any(-60 <= pos - i <= 260 for i in inscricoes)
     ]
+    escolhido = None
     achado = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", valor)
     if achado:
         dia, mes, ano = map(int, achado.groups())
-        for _pos, data_escrita in perto:
-            if (data_escrita.day, data_escrita.month, data_escrita.year) == (dia, mes, ano):
-                return data_escrita
+        escolhido = next((d for _p, d in perto if (d.day, d.month, d.year) == (dia, mes, ano)), None)
     ate = re.compile(r"\bate(?: \w+){0,5} $|\ba $")
     fins = [dia for pos, dia in perto if ate.search(limpo[max(0, pos - 45) : pos])]
-    return max(fins) if fins else None
+    return fins[0] if fins else escolhido
 
 
 def _ao_redor(citacao: str, texto: str, margem: int = 600) -> str:
@@ -203,6 +206,10 @@ def classificar(ato: str, citacao: str, texto: str) -> str:
         return ""
     if ato == "inscricoes" and not _ABRE_INSCRICAO.search(perto):
         return "convocacao" if _CHAMA_APROVADO.search(perto) else ""
+    if ato in ("resultado", "convocacao", "nomeacao", "prova") and re.search(
+        r"\b(?:sera|serao|podera|poderao|devera|deverao)\b", normalizar_nome(citacao)
+    ) and not re.search(r"\bconvoca\b|\bno dia\b|\b20\d\d\b", normalizar_nome(citacao)):
+        return "regras"  # cláusula do edital, não o resultado
     if ato == "preparacao":
         if not _E_CONCURSO.search(perto):
             return ""
@@ -231,6 +238,37 @@ def _campo(valor: str, texto: str, limite: int) -> str:
         valor = re.sub(r"\b[a-z]{2,4}(?=/[a-z]{2}\b)", lambda m: m.group().upper(), valor)
         valor = re.sub(r"(?<=[/-])[a-z]{2,4}\b|\b(?:i{1,3}|iv|v|vi)\b", lambda m: m.group().upper(), valor)
     return valor
+
+
+_NOME_DA_SELECAO = re.compile(
+    r"(?:concurso p[úu]blico|processo seletivo(?: p[úu]blico)?(?: simplificado)?|edital)"
+    r"(?: (?:de abertura|normativo|de (?:processo seletivo|concurso p[úu]blico)))?[^\n\d]{0,25}\d{1,4}\s?[/.]\s?20\d\d",
+    re.IGNORECASE,
+)
+
+
+def _nome_da_selecao(texto: str) -> str:
+    achado = _NOME_DA_SELECAO.search(texto)
+    if achado:
+        return _campo(achado.group(), texto, 140)
+    achado = re.search(r"concurso p[úu]blico|processo seletivo(?: simplificado)?", texto, re.IGNORECASE)
+    return achado.group().capitalize() if achado else ""
+
+
+def editais_esquecidos(trechos: list[TrechoProtocol], palavras: list[str], itens: list[Item]) -> list[Item]:
+    """Edital de abertura que a busca trouxe e o modelo não listou."""
+    listados = {i.trecho.id for i in itens if i.ato == "inscricoes"}
+    novos = []
+    for t in trechos:
+        limpo = normalizar_nome(t.texto)
+        abre = re.search(
+            r"torna(?:m|r)? public\w+(?: \w+){0,8} (?:realizacao|abertura)(?: \w+){0,6} "
+            r"(?:concurso|processo seletivo|selecao publica)", limpo
+        )
+        if t.id in listados or not abre or not combina_com_assunto(palavras, t.texto):
+            continue
+        novos.append(Item(t, "inscricoes", _nome_da_selecao(t.texto), "", ler_prazo("", t.texto)))
+    return novos
 
 
 def _sem_repetidos(itens: list[Item]) -> list[Item]:
@@ -283,6 +321,8 @@ def conferir_itens(
         if chave not in vistos:
             vistos.add(chave)
             itens.append(item)
+    itens += editais_esquecidos(trechos, palavras, itens)
+    itens = [i if i.selecao else replace(i, selecao=_nome_da_selecao(i.trecho.texto)) for i in itens]
     itens = _sem_repetidos(itens)
     if conexao is not None:
         itens = completar_prazos(conexao, itens)
@@ -293,6 +333,15 @@ def conferir_itens(
         return itens[:MAXIMO_ITENS]
     itens.sort(key=lambda i: (not i.aberto(hoje), i.ato != "inscricoes", -i.trecho.data.toordinal()))
     return itens[:MAXIMO_ITENS]
+
+
+def _orgao_federal(texto: str) -> str:
+    """O DOU começa o ato com "Órgão: Ministério X / Instituto Y / ...": interessa quem contrata."""
+    achado = re.match(r"\s*Órgão:\s*([^\n]+)", texto)
+    if not achado:
+        return ""
+    partes = [p.strip() for p in achado.group(1).split("/")]
+    return partes[1] if len(partes) > 1 and partes[0].startswith("Ministério") else partes[0]
 
 
 def _linha(item: Item, hoje: date, com_lugar: bool) -> str:
@@ -307,7 +356,9 @@ def _linha(item: Item, hoje: date, com_lugar: bool) -> str:
             ato = f"inscrição {verbo} {item.ate.strftime('%d/%m/%Y')}"
         else:
             ato += ", veja o prazo na página"
-    detalhes = [d for d in (item.selecao, f"para {item.cargos}" if item.cargos else "") if d]
+    detalhes = [d for d in (
+        _orgao_federal(t.texto) if uf == "BR" else "",
+        item.selecao, f"para {item.cargos}" if item.cargos else "") if d]
     fim = f". {detalhes[0][0].upper()}{", ".join(detalhes)[1:]}" if detalhes else ""
     return f"• {cabeca}: {ato}{fim}."
 
