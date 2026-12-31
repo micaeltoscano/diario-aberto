@@ -753,3 +753,22 @@ def test_tempo_esgotado_grava_so_diarios_prontos_e_completa_vetores(
     assert remota.completar_vetores_producao(url_banco_teste, float("inf")) == 1
     with obter_conexao(url_banco_teste, registrar_vetor=False) as conexao:
         assert remota.diarios_sem_vetor(conexao) == frozenset()
+
+
+def test_historico_anda_para_tras_ate_completar_a_janela() -> None:
+    hoje = date(2026, 12, 31)
+    assert remota.bloco_historico(None, hoje) == (date(2026, 12, 24), date(2026, 12, 28))
+    desde, blocos = None, 0
+    while (bloco := remota.bloco_historico(desde, hoje)) is not None:
+        desde, blocos = bloco[0], blocos + 1
+    assert desde == hoje - timedelta(days=remota.JANELA_DIAS - 1) and blocos == 18
+
+
+def test_execucao_agendada_faz_a_diaria_uma_vez_e_depois_o_historico() -> None:
+    hoje = date(2026, 12, 31)
+    assert remota.fontes_da_vez(remota.Snapshot(), hoje) == list(remota.FONTES)
+    assert remota.fontes_da_vez(remota.Snapshot(diaria_feita=True), hoje) == ["historico"]
+    cheio = remota.Snapshot(diaria_feita=True, tamanho_bytes=remota.LIMITE_BYTES_HISTORICO)
+    assert remota.fontes_da_vez(cheio, hoje) == []
+    completo = remota.Snapshot(diaria_feita=True, historico_desde=hoje - timedelta(days=89))
+    assert remota.fontes_da_vez(completo, hoje) == []

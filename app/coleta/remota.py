@@ -44,7 +44,12 @@ MACEIO = "2704302"
 MINIMO_DIAS = 3
 DIAS_POR_FATIA = 10
 # Completam o banco aos poucos: se falharem hoje, aparecem na tabela e amanhã tentam de novo.
-FONTES_DE_REFORCO = frozenset({"maceio_historico", "rotacao", "famup_retroativo"})
+FONTES_DE_REFORCO = frozenset({"maceio_historico", "rotacao", "famup_retroativo", "historico"})
+# "historico" traz os dias passados das redes estaduais, do mais novo para o mais antigo, um
+# bloco por execução, até completar a janela. Roda sozinho, nas execuções extras do dia.
+DIAS_POR_BLOCO_HISTORICO = 5
+# Sobra espaço para a coleta diária: acima disto o histórico para de crescer.
+LIMITE_BYTES_HISTORICO = 650 * 1024 * 1024
 JANELA_DIAS = 90
 # Lotes grandes deixam o modelo juntar textos de tamanho parecido, o que é bem mais rápido.
 LOTE_EMBEDDINGS = 256
@@ -145,6 +150,9 @@ class ResultadoRemoto:
 class Snapshot:
     ultima_boa: dict[str, date] = field(default_factory=dict)
     max_id_marcador: int = 0
+    tamanho_bytes: int = 0
+    historico_desde: date | None = None
+    diaria_feita: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -258,6 +266,19 @@ def ler_producao(url_producao: str, url_local: str, inicio_minimo: date) -> Snap
             (ORIGEM,),
         ).fetchall():
             snap.ultima_boa[fonte] = ate
+        snap.diaria_feita = snap.ultima_boa.get("sigpub") == hoje_fortaleza()
+        snap.historico_desde = prod.execute(
+            """
+            SELECT MIN((relatorio->'fontes'->'historico'->>'desde')::date)
+            FROM execucoes_coleta
+            WHERE relatorio->>'origem' = %s AND erro IS NULL
+              AND (relatorio->'fontes'->'historico'->>'ok')::boolean
+            """,
+            (ORIGEM,),
+        ).fetchone()[0]
+        snap.tamanho_bytes = int(
+            prod.execute("SELECT pg_database_size(current_database())").fetchone()[0]
+        )
         local.commit()
     logger.info(
         "Produção lida: %d marcador(es) de diários, %d pedido(s) pendente(s).",
@@ -277,6 +298,24 @@ def periodo_retroativo_famup(hoje: date) -> tuple[date, date]:
     k = max((hoje - INICIO_REVEZAMENTO).days, 0) % blocos
     fim = hoje - timedelta(days=MINIMO_DIAS + k * DIAS_RETROATIVO_FAMUP)
     return fim - timedelta(days=DIAS_RETROATIVO_FAMUP - 1), fim
+
+
+def bloco_historico(desde: date | None, hoje: date) -> tuple[date, date] | None:
+    """Próximo bloco de dias antes do mais antigo já coletado; None quando a janela está completa."""
+    limite = hoje - timedelta(days=JANELA_DIAS - 1)
+    fim = (desde or hoje - timedelta(days=MINIMO_DIAS - 1)) - timedelta(days=1)
+    if fim < limite:
+        return None
+    return max(fim - timedelta(days=DIAS_POR_BLOCO_HISTORICO - 1), limite), fim
+
+
+def fontes_da_vez(snap: Snapshot, hoje: date) -> list[str]:
+    """Execução agendada: a diária, se hoje ainda não rodou; senão, um bloco do histórico."""
+    if not snap.diaria_feita:
+        return list(FONTES)
+    if bloco_historico(snap.historico_desde, hoje) and snap.tamanho_bytes < LIMITE_BYTES_HISTORICO:
+        return ["historico"]
+    return []
 
 
 def cidades_do_dia(url_local: str, hoje: date) -> list[str]:
@@ -370,7 +409,7 @@ def coletar_fonte(fonte: str, inicio: date, fim: date, url_local: str) -> Result
         rel = executar_coleta_diaria(
             data_inicio=inicio,
             data_fim=fim,
-            fontes=[fonte],
+            fontes=["sigpub", "dom_sc"] if fonte == "historico" else [fonte],
             portais=PORTAIS_SIGPUB,
             janela_dias=JANELA_DIAS,
             database_url=url_local,
@@ -378,6 +417,13 @@ def coletar_fonte(fonte: str, inicio: date, fim: date, url_local: str) -> Result
             registrar_execucao=False,
             executar_indexacao=False,
         )
+        if fonte == "historico":
+            res.novos_coletados = sum(r.novos for r in rel.resultados_fontes)
+            res.falhas = sum(r.falhas for r in rel.resultados_fontes)
+            erros = [r.erro_fatal for r in rel.resultados_fontes if r.erro_fatal]
+            if erros or (res.falhas and not res.novos_coletados):
+                res.ok, res.erro = False, erros[0] if erros else f"{res.falhas} falha(s) e nenhum diário novo"
+            return res
         r = rel.resultados_fontes[0]
         res.novos_coletados, res.falhas = r.novos, r.falhas
         if r.erro_fatal:
@@ -560,6 +606,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fontes", default=",".join(FONTES))
     parser.add_argument("--desativadas", default=os.environ.get("FONTES_DESATIVADAS", ""),
                         help="Fontes a pular (ex.: uma que bloqueou o GitHub).")
+    parser.add_argument("--agendada", action="store_true",
+                        help="Escolhe sozinha: a coleta do dia, se faltar; senão, um bloco do histórico.")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -586,6 +634,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     logger.info("Leitura da produção levou %.1f s.", time.monotonic() - t0)
 
+    if args.agendada:
+        fontes = [f for f in fontes_da_vez(snap, hoje) if f not in desativadas]
+        if not fontes:
+            print("A coleta de hoje já foi feita e o histórico está completo. Nada a fazer.")
+            return 0
+    if "historico" in fontes and (
+        not bloco_historico(snap.historico_desde, hoje) or snap.tamanho_bytes >= LIMITE_BYTES_HISTORICO
+    ):
+        print("Histórico completo ou sem espaço reservado para ele.")
+        fontes.remove("historico")
+        if not fontes:
+            return 0
+
     resultados: dict[str, ResultadoRemoto] = {}
     faixas: list[tuple[str, int]] = []  # diários novos de cada fonte, pela faixa de ids locais
     for fonte in fontes:
@@ -596,6 +657,8 @@ def main(argv: list[str] | None = None) -> int:
             inicio = inicio_minimo
         elif fonte == "famup_retroativo":
             inicio, fim = periodo_retroativo_famup(hoje)
+        elif fonte == "historico":
+            inicio, fim = bloco_historico(snap.historico_desde, hoje) or (hoje, hoje)
         else:
             inicio = calcular_inicio(snap.ultima_boa.get(fonte), hoje)
         logger.info("Fonte %s: %s a %s.", fonte, inicio, fim)
