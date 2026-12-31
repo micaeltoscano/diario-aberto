@@ -16,7 +16,6 @@ from datetime import date
 from typing import Any, TypedDict
 
 import psycopg
-from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field, field_validator
 
 from app.agente import mensagens
@@ -272,6 +271,9 @@ def _construir(
     passos: list[dict[str, Any]],
     uso: dict[str, Any],
 ) -> Any:
+    # Import dentro da função: o LangGraph demora a carregar, e a API abre a porta antes dele.
+    from langgraph.graph import END, START, StateGraph
+
     def chamar_llm(sistema: str, usuario: str, esquema: type[BaseModel]) -> Any:
         retorno: RespostaLLM[Any] = llm.gerar_json(sistema, usuario, esquema)
         uso["modelo"] = retorno.modelo

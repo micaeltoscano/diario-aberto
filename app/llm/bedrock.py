@@ -1,5 +1,6 @@
 """Provedor Amazon Nova Lite via AWS Bedrock Runtime (API Converse)."""
 
+import functools
 import json
 import re
 from typing import Any, TypeVar
@@ -34,6 +35,32 @@ def calcular_custo_estimado(
     return round(custo_entrada + custo_saida, 6)
 
 
+@functools.lru_cache(maxsize=2)
+def _criar_cliente(regiao: str | None, timeout_segundos: int) -> Any:
+    """Um cliente por processo: criar custa centenas de ms e a conexão é reaproveitada."""
+    try:
+        import boto3
+        from botocore.config import Config
+    except ImportError as erro:
+        raise ErroLLM(
+            "O pacote boto3 não está instalado. Instale-o para usar o provedor Bedrock."
+        ) from erro
+
+    kwargs: dict[str, Any] = {
+        "config": Config(
+            connect_timeout=5,
+            read_timeout=timeout_segundos,
+            retries={"max_attempts": 2},
+        )
+    }
+    if regiao:
+        kwargs["region_name"] = regiao
+
+    # Sem chaves no código: boto3 resolve credenciais pela cadeia padrão da AWS
+    # (variáveis AWS_*, perfil local ou função IAM no servidor).
+    return boto3.client("bedrock-runtime", **kwargs)
+
+
 class LLMBedrock:
     """Chama Amazon Nova Lite via boto3 Converse usando apenas a cadeia padrão da AWS."""
 
@@ -55,27 +82,7 @@ class LLMBedrock:
         if self._cliente is not None:
             return self._cliente
 
-        try:
-            import boto3
-            from botocore.config import Config
-        except ImportError as erro:
-            raise ErroLLM(
-                "O pacote boto3 não está instalado. Instale-o para usar o provedor Bedrock."
-            ) from erro
-
-        kwargs: dict[str, Any] = {
-            "config": Config(
-                connect_timeout=5,
-                read_timeout=self._timeout_segundos,
-                retries={"max_attempts": 2},
-            )
-        }
-        if self._regiao:
-            kwargs["region_name"] = self._regiao
-
-        # Sem chaves no código: boto3 resolve credenciais pela cadeia padrão da AWS
-        # (variáveis AWS_*, perfil local ou função IAM no servidor).
-        self._cliente = boto3.client("bedrock-runtime", **kwargs)
+        self._cliente = _criar_cliente(self._regiao, self._timeout_segundos)
         return self._cliente
 
     def gerar_json(

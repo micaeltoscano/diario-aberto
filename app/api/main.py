@@ -195,10 +195,16 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 def _carregar_na_subida() -> None:
+    """Deixa prontos o modelo, o LangGraph e o cliente do Bedrock, sem fazer nenhuma chamada."""
     try:
-        _aquecer_modelo_embeddings()
+        threading.Thread(target=_aquecer_modelo_embeddings, daemon=True).start()
+        import langgraph.graph  # noqa: F401
+
+        llm = criar_llm(obter_configuracoes())
+        if hasattr(llm, "_obter_cliente"):
+            llm._obter_cliente()
     except Exception as erro:  # noqa: BLE001 — a primeira pergunta tenta de novo
-        logger.warning("Carga do modelo na subida falhou (%s)", erro.__class__.__name__)
+        logger.warning("Preparo na subida falhou (%s)", erro.__class__.__name__)
 
 
 app = FastAPI(

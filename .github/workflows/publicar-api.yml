@@ -40,3 +40,12 @@ jobs:
         run: |
           aws lambda update-function-code --function-name diario-aberto-api --image-uri "$IMAGEM" --query LastUpdateStatus
           aws lambda wait function-updated-v2 --function-name diario-aberto-api
+      # A primeira carga da imagem nova passa de um minuto; aqui quem espera é o fluxo.
+      - name: Acordar a versão nova
+        run: |
+          API="${VAR_API_URL:-$(sed -n 's/^VITE_API_URL=//p' web/.env.production)}"
+          for vez in 1 2 3; do
+            curl -sS --max-time 200 -o /dev/null -w 'status %{http_code} em %{time_total}s\n' "${API%/}/aquecer" || true
+          done
+        env:
+          VAR_API_URL: ${{ vars.VITE_API_URL }}

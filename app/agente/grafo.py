@@ -6,7 +6,6 @@ from datetime import date
 from typing import Any, TypedDict
 
 import psycopg
-from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel
 
 from app.agente.datas import interpretar_periodo
@@ -124,6 +123,9 @@ def _construir_grafo(
     buscador: FuncaoBusca,
     data_referencia: date | None,
 ) -> Any:
+    # Import dentro da função: o LangGraph demora a carregar, e a API abre a porta antes dele.
+    from langgraph.graph import END, START, StateGraph
+
     def interpretar(estado: EstadoAgente) -> dict[str, Any]:
         t0 = time.monotonic()
         passos = list(estado["passos"])
