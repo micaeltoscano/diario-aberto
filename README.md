@@ -137,7 +137,7 @@ uv sync
 
 ## Cobertura e coleta
 
-O Diário Aberto deixou de coletar apenas Maceió e passou a cobrir municípios de todo o Brasil a partir de quatro fontes municipais oficiais/abertas, além do Diário Oficial da União. A coleta diária roda no **GitHub Actions** (`.github/workflows/coleta-diaria.yml`, às 6h17 de Fortaleza), nunca no AWS Lambda. Os sites da Prefeitura de João Pessoa e da Imprensa Nacional recusam acessos do GitHub, então essas duas fontes ficam desativadas ali (`FONTES_DESATIVADAS`): o que existe delas no banco veio de coletas locais.
+O Diário Aberto deixou de coletar apenas Maceió e passou a cobrir municípios de todo o Brasil a partir de quatro fontes municipais oficiais/abertas, além do Diário Oficial da União. A coleta diária roda no **GitHub Actions** (`.github/workflows/coleta-diaria.yml`, com várias tentativas por dia a partir das 6h17 de Fortaleza; a primeira faz a coleta do dia e as outras trazem dias antigos até completar 90), nunca no AWS Lambda. Os sites da Prefeitura de João Pessoa e da Imprensa Nacional recusam acessos do GitHub, então essas duas fontes ficam desativadas ali (`FONTES_DESATIVADAS`): o que existe delas no banco veio de coletas locais.
 
 ### Fontes integradas e cobertura medida (30/12/2026)
 
@@ -382,4 +382,4 @@ A tela estática fica fixa no **GitHub Pages** (`https://micaeltoscano.github.io
 - Adicionar OCR para diários marcados como `sem_texto`.
 - Ampliar a cobertura para mais municípios e **outros estados** brasileiros.
 - Incluir confirmação de cadastro e link de cancelamento antes de abrir alertas por e-mail para terceiros.
-- Agendar na AWS a chamada de aquecimento a cada 5 minutos, porque o agendamento do GitHub não é pontual.
+- Medir as respostas com um conjunto novo de perguntas, fora das 30 usadas para melhorar.

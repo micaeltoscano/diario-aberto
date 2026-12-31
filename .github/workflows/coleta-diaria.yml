@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       fontes:
-        description: "Fontes, separadas por vírgula (vazio = todas)"
+        description: "Fontes, separadas por vírgula (vazio = todas; agendada = a do dia, se faltar, ou um bloco do histórico)"
         required: false
         default: ""
 
@@ -99,10 +99,10 @@ jobs:
           FONTES_ESCOLHIDAS: ${{ inputs.fontes }}
           EVENTO: ${{ github.event_name }}
         run: |
-          if [ -n "$FONTES_ESCOLHIDAS" ]; then
-            uv run --no-sync python -m app.coleta.remota --fontes "$FONTES_ESCOLHIDAS"
-          elif [ "$EVENTO" = "schedule" ]; then
+          if [ "$EVENTO" = "schedule" ] || [ "$FONTES_ESCOLHIDAS" = "agendada" ]; then
             uv run --no-sync python -m app.coleta.remota --agendada
+          elif [ -n "$FONTES_ESCOLHIDAS" ]; then
+            uv run --no-sync python -m app.coleta.remota --fontes "$FONTES_ESCOLHIDAS"
           else
             uv run --no-sync python -m app.coleta.remota
           fi
