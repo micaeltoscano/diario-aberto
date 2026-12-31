@@ -16,6 +16,7 @@ from app.agente.citacoes import citacao_confere, numeros_sem_apoio
 from app.agente.datas import entender_periodo
 from app.agente.lugar import Lugar, resolver_lugar
 from app.agente.panorama import PanoramaLLM, classificar, combina_com_assunto, conferir_itens, escrever, ler_prazo
+from app.agente.vizinhos import buscar_vizinhos, montar_contexto
 from app.busca.buscar import editais_recentes
 from app.db import obter_conexao
 from app.llm import ErroLLM, LLMFalso
@@ -539,3 +540,20 @@ def test_lista_vazia_do_modelo_usa_o_texto(banco: psycopg.Connection) -> None:
     llm = _llm({"pergunta_geral": True})
     r, _ = _perguntar(banco, "tem concurso?", llm, [_Trecho(texto=texto)], municipio="2704302")
     assert "convocação de aprovados. Processo seletivo nº 002/2026." in r.resposta
+
+
+def test_vizinho_atravessa_a_pagina_e_vem_antes_dos_ultimos(banco: psycopg.Connection) -> None:
+    diario = banco.execute("SELECT id FROM diarios WHERE territorio_id='2704302' LIMIT 1").fetchone()[0]
+    ids = []
+    for numero, ordem in ((4, 0), (4, 1), (5, 0), (7, 0)):
+        pagina = banco.execute(
+            "INSERT INTO paginas (diario_id, numero, texto) VALUES (%s, %s, 'x') "
+            "ON CONFLICT (diario_id, numero) DO UPDATE SET texto='x' RETURNING id", (diario, numero)
+        ).fetchone()[0]
+        ids.append(banco.execute(
+            "INSERT INTO trechos (pagina_id, ordem, texto) VALUES (%s, %s, 'y') RETURNING id", (pagina, ordem)
+        ).fetchone()[0])
+    vizinhos = buscar_vizinhos(banco, [ids[1], ids[3]])
+    assert [(v.pagina, v.uf) for v in vizinhos[ids[1]]] == [(5, "AL"), (4, "AL")] and ids[3] not in vizinhos
+    escolhidos = [_Trecho(id=i) for i in (ids[1], 901, 902, 903)]
+    assert [t.id for t in montar_contexto(escolhidos, vizinhos)] == [ids[1], 901, 902, ids[2], ids[0], 903]

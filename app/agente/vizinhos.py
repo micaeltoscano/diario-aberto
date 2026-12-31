@@ -1,6 +1,7 @@
-"""Monta o contexto enviado ao LLM: os trechos escolhidos e seus vizinhos na mesma página.
+"""Monta o contexto enviado ao LLM: os trechos escolhidos e seus vizinhos.
 
-Vizinho é o trecho da mesma página com `ordem` uma posição antes ou depois.
+Vizinho é o trecho logo antes ou logo depois no mesmo diário, mesmo que mude de página: a
+resposta às vezes continua na página seguinte.
 """
 
 from dataclasses import dataclass
@@ -10,7 +11,9 @@ from typing import Any
 import psycopg
 
 # Teto de caracteres somados nos textos dos trechos enviados ao LLM.
-TETO_CONTEXTO_CARACTERES = 12_000
+TETO_CONTEXTO_CARACTERES = 20_000
+# Os vizinhos dos melhores trechos valem mais que os últimos escolhidos.
+TRECHOS_COM_PRIORIDADE = 3
 
 
 @dataclass(frozen=True)
@@ -24,6 +27,7 @@ class TrechoVizinho:
     pagina: int
     link: str
     similaridade: float = 0.0
+    uf: str = ""
 
 
 def buscar_vizinhos(
@@ -42,23 +46,33 @@ def buscar_vizinhos(
             t.texto,
             d.municipio,
             d.data,
-            p.numero AS pagina,
-            d.url AS link
+            t.numero AS pagina,
+            d.url AS link,
+            COALESCE(d.uf, '')
         FROM trechos AS v
-        JOIN trechos AS t
-            ON t.pagina_id = v.pagina_id
-            AND t.id <> v.id
-            AND t.ordem BETWEEN v.ordem - 1 AND v.ordem + 1
-        JOIN paginas AS p ON p.id = t.pagina_id
-        JOIN diarios AS d ON d.id = p.diario_id
+        JOIN paginas AS pv ON pv.id = v.pagina_id
+        CROSS JOIN LATERAL (
+            (SELECT t2.id, t2.texto, t2.ordem, p2.numero, p2.diario_id
+             FROM trechos t2 JOIN paginas p2 ON p2.id = t2.pagina_id
+             WHERE p2.diario_id = pv.diario_id AND p2.numero BETWEEN pv.numero AND pv.numero + 1
+               AND (p2.numero, t2.ordem) > (pv.numero, v.ordem)
+             ORDER BY p2.numero, t2.ordem LIMIT 1)
+            UNION ALL
+            (SELECT t2.id, t2.texto, t2.ordem, p2.numero, p2.diario_id
+             FROM trechos t2 JOIN paginas p2 ON p2.id = t2.pagina_id
+             WHERE p2.diario_id = pv.diario_id AND p2.numero BETWEEN pv.numero - 1 AND pv.numero
+               AND (p2.numero, t2.ordem) < (pv.numero, v.ordem)
+             ORDER BY p2.numero DESC, t2.ordem DESC LIMIT 1)
+        ) AS t
+        JOIN diarios AS d ON d.id = t.diario_id
         WHERE v.id = ANY(%s)
-        ORDER BY v.id, t.ordem
+        ORDER BY v.id, t.numero DESC, t.ordem DESC
         """,
         (ids_escolhidos,),
     ).fetchall()
 
     vizinhos: dict[int, list[TrechoVizinho]] = {}
-    for origem_id, trecho_id, texto, municipio, data, pagina, link in linhas:
+    for origem_id, trecho_id, texto, municipio, data, pagina, link, uf in linhas:
         vizinho = TrechoVizinho(
             id=trecho_id,
             texto=texto,
@@ -66,6 +80,7 @@ def buscar_vizinhos(
             data=data,
             pagina=pagina,
             link=link,
+            uf=uf,
         )
         vizinhos.setdefault(origem_id, []).append(vizinho)
     return vizinhos
@@ -78,21 +93,26 @@ def montar_contexto(
 ) -> list[Any]:
     """Junta trechos escolhidos e vizinhos, sem repetir, respeitando o teto de caracteres.
 
-    Prioridade: primeiro todos os escolhidos (na ordem de similaridade); depois os vizinhos
-    de cada escolhido. Quando o teto estoura, corta os de menor prioridade, do fim da lista.
+    Prioridade: os três melhores e seus vizinhos; depois os outros escolhidos; por fim os
+    vizinhos deles. Quando o teto estoura, corta os de menor prioridade, do fim da lista.
     O primeiro trecho entra sempre, mesmo que passe do teto sozinho.
     """
     candidatos: list[Any] = []
     vistos: set[int] = set()
+
+    def incluir(trechos: list[Any]) -> None:
+        for t in trechos:
+            if t.id not in vistos:
+                vistos.add(t.id)
+                candidatos.append(t)
+
+    melhores = escolhidos[:TRECHOS_COM_PRIORIDADE]
+    incluir(melhores)
+    for trecho in melhores:
+        incluir(vizinhos_por_id.get(trecho.id, []))
+    incluir(escolhidos)
     for trecho in escolhidos:
-        if trecho.id not in vistos:
-            vistos.add(trecho.id)
-            candidatos.append(trecho)
-    for trecho in escolhidos:
-        for vizinho in vizinhos_por_id.get(trecho.id, []):
-            if vizinho.id not in vistos:
-                vistos.add(vizinho.id)
-                candidatos.append(vizinho)
+        incluir(vizinhos_por_id.get(trecho.id, []))
 
     contexto: list[Any] = []
     total = 0
