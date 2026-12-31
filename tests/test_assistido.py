@@ -15,6 +15,7 @@ from app.agente.assistido import ConferenciaLLM, EntendimentoLLM, RespostaAssist
 from app.agente.citacoes import citacao_confere, numeros_sem_apoio
 from app.agente.datas import entender_periodo
 from app.agente.lugar import resolver_lugar
+from app.agente.panorama import PanoramaLLM, combina_com_assunto, ler_prazo
 from app.db import obter_conexao
 from app.llm import ErroLLM, LLMFalso
 from app.migrar import aplicar_migracoes
@@ -65,12 +66,15 @@ def _llm(
     entendimento: dict[str, Any] | None = None,
     resposta: dict[str, Any] | None = None,
     conferencia: dict[str, Any] | None = None,
+    itens: list[dict[str, Any]] | None = None,
 ) -> LLMFalso:
     def gerar(_s: str, _u: str, esquema: type[Any]) -> dict[str, Any]:
         if esquema is EntendimentoLLM:
             return entendimento or {}
         if esquema is ConferenciaLLM:
             return conferencia or {}
+        if esquema is PanoramaLLM:
+            return {"itens": itens or []}
         assert esquema is RespostaAssistidaLLM
         return resposta or {}
 
@@ -263,23 +267,46 @@ def test_llm_fora_do_ar_ao_entender_ainda_busca(banco: psycopg.Connection) -> No
     assert r.encontrou and len(buscas) == 1
 
 
-def _com_ato(ato: str, **extra: Any) -> dict[str, Any]:
-    return {**BOA, "evidencias": [{**BOA["evidencias"][0], "ato": ato}], **extra}
+def _com_ato(ato: str) -> dict[str, Any]:
+    return {**BOA, "evidencias": [{**BOA["evidencias"][0], "ato": ato}]}
+
+
+def _item(ato: str, **extra: Any) -> dict[str, Any]:
+    return {"trecho_id": 1, "citacao": "inscrições para 12 vagas de professor", "ato": ato,
+            "cargos": "professor", **extra}
 
 
 @pytest.mark.parametrize(
-    ("resposta", "comeco"),
+    ("item", "resposta"),
     [
-        (_com_ato("inscricoes", inscricoes_ate="15/01/2027"), "Sim. Maceió abriu"),
-        (_com_ato("inscricoes", inscricoes_ate="10/12/2026"), "As inscrições que achei já terminaram."),
-        (_com_ato("convocacao"), "Não achei inscrição aberta nos diários de Maceió/AL. O que saiu"),
+        (_item("inscricoes", inscricoes_ate="15/01/2027"),
+         "Achei inscrição aberta nos diários de Maceió/AL:\n"
+         "• 20/12/2026: inscrição até 15/01/2027. Para professor."),
+        (_item("convocacao", selecao="Concurso inventado 77/2020"),
+         "Não achei inscrição aberta nos diários de Maceió/AL. O que saiu foi:\n"
+         "• 20/12/2026: convocação de aprovados. Para professor."),
     ],
 )
-def test_vaga_aberta_so_quando_ha_inscricao(banco: psycopg.Connection, resposta: Any, comeco: str) -> None:
-    llm = _llm({"quer_inscricao_aberta": True, "cidades": ["Maceió"]}, resposta)
+def test_pergunta_geral_lista_o_que_saiu(banco: psycopg.Connection, item: Any, resposta: str) -> None:
+    llm = _llm({"pergunta_geral": True, "cidades": ["Maceió"], "consulta": "concurso professor"}, itens=[item])
     r, buscas = _perguntar(banco, "tem concurso de professor em maceio?", llm, [_Trecho()])
-    assert r.encontrou and r.resposta.startswith(comeco)
-    assert buscas[-1]["consulta"].startswith("abertura de inscrições")
+    assert r.encontrou and r.resposta == resposta
+    assert any(b["consulta"].startswith("abertura de inscrições") for b in buscas)
+
+
+def test_lista_so_aceita_o_cargo_pedido_e_ato_de_concurso(banco: psycopg.Connection) -> None:
+    for consulta, ato in (("médico pediatra residência", "inscricoes"), ("professor", "curso")):
+        llm = _llm({"pergunta_geral": True, "cidades": ["Maceió"], "consulta": consulta}, itens=[_item(ato)])
+        r, _ = _perguntar(banco, "tem seleção em maceio?", llm, [_Trecho()])
+        assert not r.encontrou
+
+
+def test_prazo_e_assunto_precisam_estar_no_trecho() -> None:
+    assert ler_prazo("15/01/2027", EDITAL) == date(2027, 1, 15)
+    assert ler_prazo("03/01/2027", "até 03 de janeiro de 2027") == date(2027, 1, 3)
+    assert ler_prazo("16/01/2027", EDITAL) is None and ler_prazo("", EDITAL) is None
+    assert combina_com_assunto(["professores"], EDITAL) and combina_com_assunto([], EDITAL)
+    assert not combina_com_assunto(["agente", "transito", "dmtt"], EDITAL)
 
 
 def test_curso_e_estagio_probatorio_nao_viram_concurso(banco: psycopg.Connection) -> None:
@@ -288,11 +315,29 @@ def test_curso_e_estagio_probatorio_nao_viram_concurso(banco: psycopg.Connection
         assert not r.encontrou
 
 
-def test_segunda_leitura_barra_dado_trocado(banco: psycopg.Connection) -> None:
-    for reprovada in ({"mesmo_dado": False}, {"resposta_fiel": False}):
+def test_segunda_leitura_barra_dado_trocado_e_tenta_outro_trecho(banco: psycopg.Connection) -> None:
+    for reprovada in ({"mesmo_dado": False}, {"sim_ou_nao": "nao_diz"}):
         llm = _llm(resposta=BOA, conferencia=reprovada)
-        r, _ = _perguntar(banco, "qual a bolsa do estagio em maceio?", llm, [_Trecho()])
+        r, _ = _perguntar(banco, "tem professor em maceio?", llm, [_Trecho(), _Trecho(id=2)])
         assert not r.encontrou
+
+
+def test_leituras_contrarias_mostram_a_frase_do_diario(banco: psycopg.Connection) -> None:
+    frase = "Ficam abertas as inscrições para 12 vagas de professor"
+    llm = _llm(resposta={**BOA, "resposta": "Não, professor não tem vaga."},
+               conferencia={"sim_ou_nao": "sim", "frase": frase})
+    r, _ = _perguntar(banco, "professor tem vaga em maceio?", llm, [_Trecho()])
+    assert r.resposta.startswith(f"O diário diz assim: “{frase}”")
+
+
+def test_valor_da_taxa_nao_responde_bolsa(banco: psycopg.Connection) -> None:
+    trecho = _Trecho(texto="mantendo-se a taxa de administração de R$ 10,93 por estagiário da prefeitura")
+    resposta = {"evidencias": [{"trecho_id": 1, "citacao": "taxa de administração de R$ 10,93"}],
+                "situacao": "respondida", "resposta": "É de R$ 10,93."}
+    for pergunta, esperado in (("valor da bolsa de estágio em maceió?", False),
+                               ("valor da taxa do estágio em maceió?", True)):
+        r, _ = _perguntar(banco, pergunta, _llm(resposta=resposta), [trecho])
+        assert r.encontrou is esperado
 
 
 def test_sem_cidade_diz_de_onde_e_e_link_some(banco: psycopg.Connection) -> None:
