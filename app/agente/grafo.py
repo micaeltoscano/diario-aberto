@@ -18,7 +18,6 @@ from app.agente.municipio import (
 from app.agente.privacidade import ocultar_cpfs, remover_links
 from app.agente.responder import (
     AVISO_NAO_SUBSTITUI,
-    LIMITE_TRECHOS,
     MENSAGEM_NAO_ENCONTREI,
     SISTEMA_PROMPT,
     ErroLLMComTrechos,
@@ -28,13 +27,15 @@ from app.agente.responder import (
     ResultadoPergunta,
     TrechoProtocol,
     _buscar_padrao,
-    _filtrar_ids_validos,
+    _conferir_afirmacoes,
     _formatar_detalhe_interpretar,
+    _limite_trechos,
     _montar_fontes,
     _montar_prompt_usuario,
     _registrar_consulta,
     _registrar_passo,
 )
+from app.agente.vizinhos import montar_contexto_com_vizinhos
 from app.coleta.pedidos import registrar_pedido_municipio
 from app.llm.base import LLM, ErroLLM, RespostaLLM
 
@@ -84,6 +85,7 @@ class EstadoAgente(TypedDict):
     municipio_sem_dados: MunicipioInfo | None
     trechos: list[TrechoProtocol]
     trechos_uteis: list[TrechoProtocol]
+    trechos_contexto: list[TrechoProtocol]
     tentativas_busca: int
     tentativas_reescrita: int
     reescrita_descartada: bool
@@ -123,6 +125,7 @@ def _construir_grafo(
     limiar_similaridade: float,
     buscador: FuncaoBusca,
     data_referencia: date | None,
+    limite_trechos: int,
 ) -> Any:
     def interpretar(estado: EstadoAgente) -> dict[str, Any]:
         t0 = time.monotonic()
@@ -177,7 +180,7 @@ def _construir_grafo(
             estado["consulta_busca"],
             data_inicio=estado["data_inicio"],
             data_fim=estado["data_fim"],
-            limite=LIMITE_TRECHOS,
+            limite=limite_trechos,
             territorio_ids=estado["territorio_ids"],
             uf=estado["uf_filtro"],
         )
@@ -264,9 +267,10 @@ def _construir_grafo(
     def responder(estado: EstadoAgente) -> dict[str, Any]:
         t0 = time.monotonic()
         passos = list(estado["passos"])
+        contexto = montar_contexto_com_vizinhos(conexao, estado["trechos_uteis"])
         usuario_prompt = _montar_prompt_usuario(
             estado["pergunta_limpa"],
-            estado["trechos_uteis"],
+            contexto,
         )
         try:
             retorno = llm.gerar_json(
@@ -282,10 +286,11 @@ def _construir_grafo(
             }
 
         uso = _somar_uso_llm(estado, retorno)
-        _registrar_passo(passos, "responder", t0, "resposta gerada")
+        _registrar_passo(passos, "responder", t0, f"resposta gerada com {len(contexto)} trecho(s)")
         return {
             **uso,
             "resposta_llm": retorno.dados,
+            "trechos_contexto": contexto,
             "passos": passos,
         }
 
@@ -304,12 +309,13 @@ def _construir_grafo(
                 "passos": passos,
             }
 
-        mapa_trechos = {t.id: t for t in trechos_uteis}
-        ids_validos = _filtrar_ids_validos(resposta_llm.trechos_ids, mapa_trechos)
-        resposta_texto = remover_links(ocultar_cpfs(resposta_llm.resposta.strip()))
+        textos, usados, descartadas = _conferir_afirmacoes(
+            resposta_llm.afirmacoes,
+            estado["trechos_contexto"],
+        )
 
-        if not ids_validos or not resposta_texto:
-            _registrar_passo(passos, "conferir", t0, "nenhum id válido")
+        if not textos:
+            _registrar_passo(passos, "conferir", t0, f"nenhuma citação válida ({descartadas} descartada(s))")
             return {
                 "encontrou": False,
                 "resposta_final": MENSAGEM_NAO_ENCONTREI,
@@ -317,11 +323,16 @@ def _construir_grafo(
                 "passos": passos,
             }
 
-        fontes = _montar_fontes([mapa_trechos[tid] for tid in ids_validos])
-        _registrar_passo(passos, "conferir", t0, f"{len(ids_validos)} fonte(s) válida(s)")
+        fontes = _montar_fontes(usados)
+        _registrar_passo(
+            passos,
+            "conferir",
+            t0,
+            f"{len(textos)} afirmação(ões) válida(s), {descartadas} descartada(s), {len(fontes)} fonte(s)",
+        )
         return {
             "encontrou": True,
-            "resposta_final": resposta_texto,
+            "resposta_final": " ".join(textos),
             "fontes": fontes,
             "passos": passos,
         }
@@ -415,6 +426,7 @@ def responder_com_grafo(
         "municipio_sem_dados": None,
         "trechos": [],
         "trechos_uteis": [],
+        "trechos_contexto": [],
         "tentativas_busca": 0,
         "tentativas_reescrita": 0,
         "reescrita_descartada": False,
@@ -437,6 +449,7 @@ def responder_com_grafo(
         limiar_similaridade=limiar_similaridade,
         buscador=buscador,
         data_referencia=data_referencia,
+        limite_trechos=_limite_trechos(),
     )
     estado_final = grafo.invoke(estado_inicial)
 

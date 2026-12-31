@@ -432,7 +432,7 @@ def test_coleta_repetida_nao_duplica_e_grava_trechos_sem_embedding(
         total_paginas = conexao.execute("SELECT COUNT(*) FROM paginas").fetchone()[0]
         total_trechos = conexao.execute("SELECT COUNT(*) FROM trechos").fetchone()[0]
         com_embedding = conexao.execute(
-            "SELECT COUNT(*) FROM trechos WHERE embedding IS NOT NULL"
+            "SELECT COUNT(*) FROM trechos WHERE embedding_256 IS NOT NULL"
         ).fetchone()[0]
         numeros_d1 = [
             linha[0]

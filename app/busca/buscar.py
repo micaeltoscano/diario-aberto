@@ -1,14 +1,13 @@
-"""Busca híbrida padrão (vetorial exata + textual PostgreSQL via RRF) nos trechos indexados.
+"""Busca híbrida padrão (vetorial HNSW + textual PostgreSQL via RRF) nos trechos indexados.
 
-Não cria nem exige índice HNSW: no tamanho inicial do projeto, a busca vetorial
-exata no pgvector é simples e precisa. O modo híbrido padrão (`BUSCA_MODO=hibrida`)
-combina a ordem vetorial com a busca textual do PostgreSQL na coluna gerada
-`texto_tsv` (índice GIN de `migracoes/007_tsvector_trechos.sql`) usando
-Reciprocal Rank Fusion (RRF). O modo `vetorial` continua disponível por configuração.
+O modo híbrido padrão (`BUSCA_MODO=hibrida`) combina a ordem vetorial sobre
+`embedding_256` (`halfvec(256)` com índice HNSW `halfvec_cosine_ops` da migração
+`011_espaco.sql`) com a busca textual do PostgreSQL via índice GIN de expressão
+`to_tsvector('portuguese', texto)` usando Reciprocal Rank Fusion (RRF). O modo
+`vetorial` continua disponível por configuração.
 
-Suporta vetores de 768 dimensões (`embedding vector(768)`) e 256 dimensões
-(`embedding_256 halfvec(256)`), selecionados por `EMBEDDING_DIMENSOES` ou pelo
-parâmetro `dimensoes`. Também aceita filtros por `territorio_ids` e `uf`.
+Aceita somente vetores de 256 dimensões (`embedding_256 halfvec(256)`).
+Também aceita filtros por `territorio_ids` e `uf`.
 
 Uso:
     python -m app.busca.buscar "edital de enfermagem"
@@ -35,9 +34,14 @@ MODO_HIBRIDA = "hibrida"
 MODOS_VALIDOS = (MODO_VETORIAL, MODO_HIBRIDA)
 # Constante padrão do Reciprocal Rank Fusion (Cormack et al., 2009).
 RRF_K = 60
+# Parâmetros locais da busca HNSW (pgvector 1.0): ef_search alto para a lista vetorial
+# bater com a busca exata nas posições da cauda (medido nas 30 perguntas: com 100, 400
+# ainda mudavam o top-10 de 2 perguntas; com 800, nenhuma; o máximo do pgvector é 1000)
+# e iterative_scan='strict_order' para manter filtros por território/UF/período corretos.
+HNSW_EF_SEARCH = 800
+HNSW_ITERATIVE_SCAN = "strict_order"
 
 _COLUNAS_EMBEDDING: dict[int, tuple[str, str]] = {
-    768: ("embedding", "vector"),
     256: ("embedding_256", "halfvec(256)"),
 }
 
@@ -118,9 +122,8 @@ def _montar_consulta_vetorial(where: str, coluna: str, tipo_sql: str) -> str:
 def _montar_consulta_hibrida(where: str, coluna: str, tipo_sql: str) -> str:
     # Converte o AND padrão de plainto_tsquery em OR (|) porque perguntas em
     # linguagem natural raramente trazem todas as palavras exatas no mesmo trecho.
-    # As CTEs vetorial e textual consultam `trechos` diretamente (sem CTE
-    # materializada) para permitir o uso do índice GIN em `t.texto_tsv`
-    # (coluna gerada armazenada, evitando recomputar to_tsvector em ts_rank).
+    # Usa exatamente `to_tsvector('portuguese', t.texto)` para combinar com o
+    # índice GIN de expressão `idx_trechos_texto_tsv` (migração 011).
     return f"""
         WITH consulta_textual AS (
             SELECT NULLIF(
@@ -142,24 +145,28 @@ def _montar_consulta_hibrida(where: str, coluna: str, tipo_sql: str) -> str:
             LIMIT %(candidatos)s
         ),
         textual AS (
+            -- ts_rank é calculado uma única vez por candidato (coluna `r`); depois a
+            -- ordem e a posição usam essa coluna, sem recalcular o tsvector.
             SELECT
-                t.id,
+                brutos.id,
                 ROW_NUMBER() OVER (
-                    ORDER BY ts_rank(t.texto_tsv, c.q) DESC,
-                             t.{coluna} <=> %(vetor)s::{tipo_sql} ASC,
-                             t.id ASC
+                    ORDER BY brutos.r DESC, brutos.distancia ASC, brutos.id ASC
                 ) AS pos_textual
-            FROM trechos AS t
-            JOIN paginas AS p ON p.id = t.pagina_id
-            JOIN diarios AS d ON d.id = p.diario_id
-            CROSS JOIN consulta_textual AS c
-            WHERE {where}
-              AND c.q IS NOT NULL
-              AND t.texto_tsv @@ c.q
-            ORDER BY ts_rank(t.texto_tsv, c.q) DESC,
-                     t.{coluna} <=> %(vetor)s::{tipo_sql} ASC,
-                     t.id ASC
-            LIMIT %(candidatos)s
+            FROM (
+                SELECT
+                    t.id,
+                    ts_rank(to_tsvector('portuguese', t.texto), c.q) AS r,
+                    t.{coluna} <=> %(vetor)s::{tipo_sql} AS distancia
+                FROM trechos AS t
+                JOIN paginas AS p ON p.id = t.pagina_id
+                JOIN diarios AS d ON d.id = p.diario_id
+                CROSS JOIN consulta_textual AS c
+                WHERE {where}
+                  AND c.q IS NOT NULL
+                  AND to_tsvector('portuguese', t.texto) @@ c.q
+                ORDER BY r DESC, distancia ASC, t.id ASC
+                LIMIT %(candidatos)s
+            ) AS brutos
         ),
         fundidos AS (
             SELECT
@@ -207,12 +214,12 @@ def buscar(
     opcionais de data (inclusive nas pontas), municípios (`territorio_ids`) e
     unidade federativa (`uf`).
 
-    No modo 'hibrida' (padrão), combina a ordem vetorial com busca textual do
-    PostgreSQL (coluna `texto_tsv` + termos de `plainto_tsquery` em OR, em
-    português) via Reciprocal Rank Fusion (RRF). O campo `similaridade`
-    continua sendo a similaridade vetorial para que o limiar siga funcionando
-    da mesma forma. No modo 'vetorial', ordena apenas pela similaridade de
-    cosseno exata.
+    No modo 'hibrida' (padrão), combina a ordem vetorial (índice HNSW em
+    `embedding_256`) com busca textual do PostgreSQL (índice GIN de expressão
+    `to_tsvector('portuguese', texto)` + termos de `plainto_tsquery` em OR) via
+    Reciprocal Rank Fusion (RRF). O campo `similaridade` continua sendo a
+    similaridade vetorial para que o limiar siga funcionando da mesma forma.
+    No modo 'vetorial', ordena apenas pela similaridade de cosseno.
     """
     if limite <= 0:
         raise ValueError("O limite deve ser maior que zero.")
@@ -273,7 +280,10 @@ def buscar(
     else:
         consulta = _montar_consulta_vetorial(where, coluna, tipo_sql)
 
-    linhas = conn.execute(consulta, parametros).fetchall()
+    with conn.transaction():
+        conn.execute(f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}")
+        conn.execute(f"SET LOCAL hnsw.iterative_scan = '{HNSW_ITERATIVE_SCAN}'")
+        linhas = conn.execute(consulta, parametros).fetchall()
     return [
         Trecho(
             id=int(linha[0]),
@@ -330,9 +340,8 @@ def _ler_argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--dimensoes",
         type=int,
-        choices=embeddings.DIMENSOES_SUPORTADAS,
         default=None,
-        help="Dimensão do embedding: 768 ou 256 (padrão: EMBEDDING_DIMENSOES).",
+        help="Dimensão do embedding: somente 256 (padrão: EMBEDDING_DIMENSOES).",
     )
     parser.add_argument(
         "--limite",

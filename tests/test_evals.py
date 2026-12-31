@@ -92,13 +92,21 @@ def _preparar_banco(url_banco_teste: str) -> tuple[int, int]:
             RETURNING id
             """
         ).fetchone()[0]
+        p1 = conn.execute(
+            "INSERT INTO paginas (diario_id, numero) VALUES (%s, %s) RETURNING id",
+            (diario_1, 3),
+        ).fetchone()[0]
+        p2 = conn.execute(
+            "INSERT INTO paginas (diario_id, numero) VALUES (%s, %s) RETURNING id",
+            (diario_2, 7),
+        ).fetchone()[0]
         conn.execute(
-            "INSERT INTO paginas (diario_id, numero, texto) VALUES (%s, %s, %s)",
-            (diario_1, 3, "O edital define   prazo\nmáximo de 30   dias para posse."),
+            "INSERT INTO trechos (pagina_id, ordem, texto) VALUES (%s, 0, %s)",
+            (p1, "O edital define   prazo\nmáximo de 30   dias para posse."),
         )
         conn.execute(
-            "INSERT INTO paginas (diario_id, numero, texto) VALUES (%s, %s, %s)",
-            (diario_2, 7, "Republicação com prazo máximo de 30 dias."),
+            "INSERT INTO trechos (pagina_id, ordem, texto) VALUES (%s, 0, %s)",
+            (p2, "Republicação com prazo máximo de 30 dias."),
         )
         conn.commit()
     return int(diario_1), int(diario_2)
@@ -169,9 +177,13 @@ def test_validar_evidencia_com_hifenizacao_quebra_linha(url_banco_teste: str) ->
             RETURNING id
             """
         ).fetchone()[0]
+        pagina_id = conn.execute(
+            "INSERT INTO paginas (diario_id, numero) VALUES (%s, %s) RETURNING id",
+            (diario_id, 1),
+        ).fetchone()[0]
         conn.execute(
-            "INSERT INTO paginas (diario_id, numero, texto) VALUES (%s, %s, %s)",
-            (diario_id, 1, "O candidato poderá comparecer por procu-\nrador habilitado."),
+            "INSERT INTO trechos (pagina_id, ordem, texto) VALUES (%s, 0, %s)",
+            (pagina_id, "O candidato poderá comparecer por procu-\nrador habilitado."),
         )
         conn.commit()
 

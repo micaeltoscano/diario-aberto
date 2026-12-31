@@ -13,7 +13,7 @@ from app.agente import (
     ReescritaConsultaLLM,
     responder,
 )
-from app.agente.responder import RespostaEstruturadaLLM
+from app.agente.responder import AfirmacaoLLM, RespostaEstruturadaLLM
 from app.db import obter_conexao
 from app.llm import ErroLLM, LLMFalso
 from app.llm.base import RespostaLLM
@@ -82,8 +82,13 @@ def test_grafo_responde_na_primeira_busca_sem_reescrever(url_banco_teste: str) -
         tokens_saida=40,
         custo=0.0012,
         responder=lambda _s, _u, _e: {
-            "resposta": "Há 12 vagas para enfermagem.",
-            "trechos_ids": [10],
+            "afirmacoes": [
+                {
+                    "texto": "Há 12 vagas para enfermagem.",
+                    "trecho_id": 10,
+                    "citacao": "Fica aberto processo seletivo para enfermagem com 12 vagas",
+                }
+            ]
         },
     )
 
@@ -152,8 +157,13 @@ def test_grafo_reescreve_uma_vez_preserva_periodo_e_soma_custo(url_banco_teste: 
             ),
             RespostaLLM(
                 dados=RespostaEstruturadaLLM(
-                    resposta="Saiu seleção CPF 123.456.789-00 em https://link-falso.com.",
-                    trechos_ids=[20],
+                    afirmacoes=[
+                        AfirmacaoLLM(
+                            texto="Saiu seleção CPF 123.456.789-00 em https://link-falso.com.",
+                            trecho_id=20,
+                            citacao="Edital de seleção simplificada CPF [CPF ocultado].",
+                        )
+                    ],
                 ),
                 modelo="falso-seq",
                 tokens_entrada=120,
@@ -300,8 +310,13 @@ def test_grafo_descarta_id_inventado(url_banco_teste: str) -> None:
         tokens_saida=20,
         custo=0.0008,
         responder=lambda _s, _u, _e: {
-            "resposta": "Achei um concurso inventado.",
-            "trechos_ids": [999],
+            "afirmacoes": [
+                {
+                    "texto": "Achei um concurso inventado.",
+                    "trecho_id": 999,
+                    "citacao": "concurso inventado",
+                }
+            ]
         },
     )
 
@@ -493,7 +508,15 @@ def test_grafo_custo_desconhecido_preserva_tokens(url_banco_teste: str) -> None:
     llm = _LLMSequencial(
         [
             RespostaLLM(
-                dados=RespostaEstruturadaLLM(resposta="Resposta válida.", trechos_ids=[10]),
+                dados=RespostaEstruturadaLLM(
+                    afirmacoes=[
+                        AfirmacaoLLM(
+                            texto="Resposta válida.",
+                            trecho_id=10,
+                            citacao="Fica aberto processo seletivo",
+                        )
+                    ]
+                ),
                 modelo="falso-sem-custo",
                 tokens_entrada=90,
                 tokens_saida=30,
@@ -524,8 +547,13 @@ def test_responder_modo_simples_e_invalido(url_banco_teste: str) -> None:
         tokens_saida=20,
         custo=0.0006,
         responder=lambda _s, _u, _e: {
-            "resposta": "Concurso encontrado.",
-            "trechos_ids": [10],
+            "afirmacoes": [
+                {
+                    "texto": "Concurso encontrado.",
+                    "trecho_id": 10,
+                    "citacao": "Fica aberto processo seletivo",
+                }
+            ]
         },
     )
 

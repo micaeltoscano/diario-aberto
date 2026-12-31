@@ -271,7 +271,7 @@ def test_coleta_nacional_grava_filtra_tema_registra_municipio_e_pula_antes_de_ba
             ).fetchall()
         ]
         com_embedding = conexao.execute(
-            "SELECT COUNT(*) FROM trechos WHERE embedding IS NOT NULL"
+            "SELECT COUNT(*) FROM trechos WHERE embedding_256 IS NOT NULL"
         ).fetchone()[0]
 
     assert diarios == [

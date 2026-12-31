@@ -139,8 +139,18 @@ def test_responder_monta_link_do_banco_e_prompt_trata_diario_como_dado(
     )
     llm = LLMFalso(
         responder=lambda _s, _u, _e: {
-            "resposta": "Aprovado CPF 123.456.789-00. Veja https://link-inventado.com/x",
-            "trechos_ids": [10, 999, 10],
+            "afirmacoes": [
+                {
+                    "texto": "Aprovado CPF 123.456.789-00. Veja https://link-inventado.com/x",
+                    "trecho_id": 10,
+                    "citacao": "[CPF ocultado] aprovado",
+                },
+                {
+                    "texto": "Outra aprovação inventada.",
+                    "trecho_id": 999,
+                    "citacao": "aprovado",
+                },
+            ]
         }
     )
 

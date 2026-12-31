@@ -151,8 +151,8 @@ def test_interno_coleta_indexa_gera_alerta_e_enviado_idempotente(
             ).fetchone()[0]
             pagina_id = conn.execute(
                 """
-                INSERT INTO paginas (diario_id, numero, texto)
-                VALUES (%s, 7, 'Concurso público aberto CPF 123.456.789-00')
+                INSERT INTO paginas (diario_id, numero)
+                VALUES (%s, 7)
                 ON CONFLICT (diario_id, numero) DO NOTHING
                 RETURNING id
                 """,
@@ -199,11 +199,11 @@ def test_interno_coleta_indexa_gera_alerta_e_enviado_idempotente(
 
     def _indexar_falso(conn: psycopg.Connection) -> int:
         linhas = conn.execute(
-            "SELECT id FROM trechos WHERE embedding IS NULL"
+            "SELECT id FROM trechos WHERE embedding_256 IS NULL"
         ).fetchall()
         for (trecho_id,) in linhas:
             conn.execute(
-                "UPDATE trechos SET embedding = %s::vector, modelo_embedding = %s WHERE id = %s",
+                "UPDATE trechos SET embedding_256 = %s::halfvec(256), modelo_embedding = %s WHERE id = %s",
                 (_formatar_vetor(_vetor(1.0, 0.0)), embeddings.MODELO, trecho_id),
             )
         conn.commit()
@@ -364,7 +364,7 @@ def test_interno_enviado_rejeita_alerta_descartado_com_409(
             """
         ).fetchone()[0]
         pagina_id = conn.execute(
-            "INSERT INTO paginas (diario_id, numero, texto) VALUES (%s, 1, 'foto') RETURNING id",
+            "INSERT INTO paginas (diario_id, numero) VALUES (%s, 1) RETURNING id",
             (diario_id,),
         ).fetchone()[0]
         trecho_id = conn.execute(

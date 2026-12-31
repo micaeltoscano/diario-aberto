@@ -22,7 +22,6 @@ from app.config import carregar_configuracoes
 from app.db import obter_conexao
 
 _COLUNAS_EMBEDDING: dict[int, tuple[str, str]] = {
-    768: ("embedding", "vector"),
     256: ("embedding_256", "halfvec(256)"),
 }
 
@@ -58,28 +57,6 @@ def _chamar_gerar_documentos(
     return funcao(textos)
 
 
-def _preencher_256_de_768(conn: psycopg.Connection, nome_modelo: str) -> int:
-    """Reaproveita vetores 768d já gravados do mesmo modelo para preencher halfvec(256).
-
-    Para o EmbeddingGemma 300M (Matryoshka), truncar em 256 e renormalizar em L2
-    equivale a encode_document(truncate_dim=256, normalize_embeddings=True).
-    """
-    with conn.transaction():
-        cursor = conn.execute(
-            """
-            UPDATE trechos
-            SET embedding_256 = l2_normalize(subvector(embedding, 1, 256))::halfvec(256)
-            WHERE embedding_256 IS NULL
-              AND embedding IS NOT NULL
-              AND modelo_embedding = %s
-            """,
-            (nome_modelo,),
-        )
-        atualizados = int(cursor.rowcount or 0)
-    conn.commit()
-    return atualizados
-
-
 def indexar_pendentes(
     conn: psycopg.Connection,
     *,
@@ -91,9 +68,8 @@ def indexar_pendentes(
 ) -> int:
     """Gera e grava embeddings em lotes para trechos sem vetor ou de outro modelo.
 
-    Usa a coluna `embedding` (vector(768)) quando `dimensoes=768` e
-    `embedding_256` (halfvec(256)) quando `dimensoes=256` (gravando só ela para
-    trechos novos e reaproveitando vetores 768d do mesmo modelo quando existirem).
+    Usa exclusivamente a coluna `embedding_256` (halfvec(256)); a coluna legada de
+    768 dimensões foi removida na migração 011.
     Retorna o total de trechos atualizados nesta execução.
     """
     if tamanho_lote <= 0:
@@ -104,13 +80,6 @@ def indexar_pendentes(
     nome_modelo = modelo or embeddings.MODELO
     funcao_embeddings = gerar_documentos or embeddings.gerar_documentos
     total_atualizados = 0
-
-    if dimensoes_alvo == 256:
-        aproveitados = _preencher_256_de_768(conn, nome_modelo)
-        if aproveitados > 0:
-            total_atualizados += aproveitados
-            if ao_concluir_lote is not None:
-                ao_concluir_lote(aproveitados, total_atualizados)
 
     consulta_select = f"""
         SELECT id, texto
@@ -181,9 +150,8 @@ def _ler_argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--dimensoes",
         type=int,
-        choices=embeddings.DIMENSOES_SUPORTADAS,
         default=None,
-        help="Dimensão do embedding a preencher: 768 ou 256 (padrão: EMBEDDING_DIMENSOES).",
+        help="Dimensão do embedding: somente 256 (padrão: EMBEDDING_DIMENSOES).",
     )
     return parser.parse_args(argv)
 
@@ -194,8 +162,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Erro: --lote deve ser maior que zero.", file=sys.stderr)
         return 1
 
-    dimensoes_alvo = _resolver_dimensoes(args.dimensoes)
     try:
+        dimensoes_alvo = _resolver_dimensoes(args.dimensoes)
         with obter_conexao() as conn:
             total = indexar_pendentes(
                 conn,

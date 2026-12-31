@@ -240,9 +240,12 @@ def test_coletar_dom_sc_grava_apenas_tema_preserva_pagina_e_eh_idempotente(
         # Florianópolis (autopublicacao 3 páginas): só a página 2 é do tema!
         pag_floripa = conn.execute(
             """
-            SELECT p.numero, p.texto
-            FROM paginas p JOIN diarios d ON d.id = p.diario_id
+            SELECT p.numero, string_agg(t.texto, E'\\n' ORDER BY t.ordem)
+            FROM paginas p
+            JOIN diarios d ON d.id = p.diario_id
+            JOIN trechos t ON t.pagina_id = p.id
             WHERE d.territorio_id = '4205407'
+            GROUP BY p.numero
             """
         ).fetchall()
         assert [p[0] for p in pag_floripa] == [2]
@@ -251,9 +254,12 @@ def test_coletar_dom_sc_grava_apenas_tema_preserva_pagina_e_eh_idempotente(
         # Chapecó (edicao_ordinaria): 2 atos do tema agrupados na página 399, portaria descartada.
         pag_chapeco = conn.execute(
             """
-            SELECT p.numero, p.texto
-            FROM paginas p JOIN diarios d ON d.id = p.diario_id
+            SELECT p.numero, string_agg(t.texto, E'\\n' ORDER BY t.ordem)
+            FROM paginas p
+            JOIN diarios d ON d.id = p.diario_id
+            JOIN trechos t ON t.pagina_id = p.id
             WHERE d.territorio_id = '4204202'
+            GROUP BY p.numero
             """
         ).fetchall()
         assert [p[0] for p in pag_chapeco] == [399]

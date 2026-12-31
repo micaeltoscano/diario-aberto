@@ -1,5 +1,6 @@
 """Gravação idempotente de um diário oficial, suas páginas e seus trechos."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
@@ -22,6 +23,36 @@ class ResultadoGravacao:
     novo: bool
     paginas_gravadas: int
     trechos_gravados: int
+
+
+def reconstruir_texto_pagina(
+    trechos: Sequence[str],
+    *,
+    sobreposicao_max: int = SOBREPOSICAO_PADRAO,
+) -> str:
+    """Reconstrói o texto da página a partir dos seus trechos ordenados por `ordem`.
+
+    Remove a sobreposição exata entre o fim do texto acumulado e o início do
+    próximo trecho (limitada a `sobreposicao_max`, para não colapsar cabeçalhos
+    ou rodapés repetidos no meio da página). Se não houver sobreposição, junta
+    os trechos com quebra de linha.
+    """
+    if not trechos:
+        return ""
+
+    resultado = trechos[0]
+    for proximo in trechos[1:]:
+        limite = min(len(resultado), len(proximo), sobreposicao_max)
+        sobreposicao = 0
+        for tamanho in range(limite, 0, -1):
+            if resultado.endswith(proximo[:tamanho]):
+                sobreposicao = tamanho
+                break
+        if sobreposicao > 0:
+            resultado = resultado + proximo[sobreposicao:]
+        else:
+            resultado = resultado + "\n" + proximo
+    return resultado
 
 
 def gravar_diario(
@@ -114,12 +145,12 @@ def gravar_diario(
         for pagina in paginas_para_gravar:
             linha_pagina = conexao.execute(
                 """
-                INSERT INTO paginas (diario_id, numero, texto)
-                VALUES (%s, %s, %s)
+                INSERT INTO paginas (diario_id, numero)
+                VALUES (%s, %s)
                 ON CONFLICT (diario_id, numero) DO NOTHING
                 RETURNING id
                 """,
-                (diario_id, pagina.numero, pagina.texto),
+                (diario_id, pagina.numero),
             ).fetchone()
             if linha_pagina is None:
                 continue

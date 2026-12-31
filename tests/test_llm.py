@@ -67,16 +67,18 @@ def test_fabrica_rejeita_provedor_desconhecido() -> None:
 
 
 def test_llm_falso_e_deterministico_e_registra_chamadas() -> None:
+    from app.agente.responder import RespostaEstruturadaLLM
+
     llm = LLMFalso()
     usuario = "Pergunta: concurso\n[id=42 | municipio=Maceió | data=2026-01-15 | pagina=10]\nEdital"
 
-    retorno = llm.gerar_json("sistema", usuario, _EsquemaSimples)
+    retorno = llm.gerar_json("sistema", usuario, RespostaEstruturadaLLM)
 
     assert retorno.modelo == "falso"
-    assert retorno.dados.trechos_ids == [42]
+    assert [a.trecho_id for a in retorno.dados.afirmacoes] == [42]
     assert retorno.custo == 0.0
     assert len(llm.chamadas) == 1
-    assert llm.chamadas[0] == ("sistema", usuario, _EsquemaSimples)
+    assert llm.chamadas[0] == ("sistema", usuario, RespostaEstruturadaLLM)
 
 
 def test_llm_falso_simula_erro_quando_configurado() -> None:
@@ -97,11 +99,12 @@ def test_llm_falso_padrao_cobre_todos_os_esquemas_reais_do_projeto() -> None:
         "Pergunta: concurso\n[id=15 | municipio=Maceió | data=2026-01-15 | pagina=3]\nEdital"
     )
     resp_com = llm.gerar_json("sys", usuario_com_trecho, RespostaEstruturadaLLM)
-    assert resp_com.dados.trechos_ids == [15]
-    assert "15" in resp_com.dados.resposta
+    assert [a.trecho_id for a in resp_com.dados.afirmacoes] == [15]
+    assert resp_com.dados.afirmacoes[0].citacao == "Edital"
+    assert "15" in resp_com.dados.afirmacoes[0].texto
 
     resp_sem = llm.gerar_json("sys", "Pergunta: nada aqui", RespostaEstruturadaLLM)
-    assert resp_sem.dados.trechos_ids == []
+    assert resp_sem.dados.afirmacoes == []
 
     # 2. ReescritaConsultaLLM (formato do grafo e texto simples).
     prompt_reescrita = (

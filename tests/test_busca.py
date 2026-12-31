@@ -14,7 +14,7 @@ from app.migrar import aplicar_migracoes
 
 
 def _vetor_unitario(indice: int, peso_secundario: float = 0.0, indice_secundario: int = 1) -> list[float]:
-    """Cria um vetor de 768 dimensões normalizado para testes determinísticos de cosseno."""
+    """Cria um vetor de 256 dimensões normalizado para testes determinísticos de cosseno."""
     vetor = [0.0] * embeddings.DIMENSOES
     vetor[indice] = 1.0
     if peso_secundario:
@@ -45,8 +45,8 @@ def _inserir_diario_e_pagina(
 
     pagina_id = conn.execute(
         """
-        INSERT INTO paginas (diario_id, numero, texto)
-        VALUES (%s, %s, 'Texto da página.')
+        INSERT INTO paginas (diario_id, numero)
+        VALUES (%s, %s)
         RETURNING id
         """,
         (diario_id, pagina),
@@ -64,17 +64,15 @@ def _inserir_trecho(
     embedding_256: list[float] | None = None,
     modelo_embedding: str | None = None,
 ) -> int:
-    vetor_sql = None if embedding is None else "[" + ",".join(str(v) for v in embedding) + "]"
-    vetor_256_sql = (
-        None if embedding_256 is None else "[" + ",".join(str(v) for v in embedding_256) + "]"
-    )
+    vetor_256 = embedding_256 if embedding_256 is not None else embedding
+    vetor_256_sql = None if vetor_256 is None else "[" + ",".join(str(v) for v in vetor_256) + "]"
     trecho_id = conn.execute(
         """
-        INSERT INTO trechos (pagina_id, ordem, texto, embedding, embedding_256, modelo_embedding)
-        VALUES (%s, %s, %s, %s::vector, %s::halfvec(256), %s)
+        INSERT INTO trechos (pagina_id, ordem, texto, embedding_256, modelo_embedding)
+        VALUES (%s, %s, %s, %s::halfvec(256), %s)
         RETURNING id
         """,
-        (pagina_id, ordem, texto, vetor_sql, vetor_256_sql, modelo_embedding),
+        (pagina_id, ordem, texto, vetor_256_sql, modelo_embedding),
     ).fetchone()[0]
     return int(trecho_id)
 
@@ -102,13 +100,13 @@ def test_indexar_preenche_em_lotes_grava_modelo_e_retoma(url_banco_teste: str) -
             indexar.indexar_pendentes(
                 conn,
                 tamanho_lote=2,
-                dimensoes=768,
+                dimensoes=256,
                 gerar_documentos=fake_com_falha,
             )
 
         # Primeiro lote já ficou salvo no banco; os demais seguem pendentes.
         salvos = conn.execute(
-            "SELECT id, embedding IS NOT NULL, modelo_embedding FROM trechos ORDER BY id"
+            "SELECT id, embedding_256 IS NOT NULL, modelo_embedding FROM trechos ORDER BY id"
         ).fetchall()
         assert salvos[:2] == [
             (ids[0], True, embeddings.MODELO),
@@ -129,7 +127,7 @@ def test_indexar_preenche_em_lotes_grava_modelo_e_retoma(url_banco_teste: str) -
         atualizados = indexar.indexar_pendentes(
             conn,
             tamanho_lote=2,
-            dimensoes=768,
+            dimensoes=256,
             gerar_documentos=fake_ok,
         )
         assert atualizados == 3
@@ -139,7 +137,7 @@ def test_indexar_preenche_em_lotes_grava_modelo_e_retoma(url_banco_teste: str) -
         segunda_execucao = indexar.indexar_pendentes(
             conn,
             tamanho_lote=2,
-            dimensoes=768,
+            dimensoes=256,
             gerar_documentos=lambda _: pytest.fail("Não deveria chamar embeddings novamente"),
         )
         assert segunda_execucao == 0
@@ -174,7 +172,7 @@ def test_indexar_recalcula_trechos_de_modelo_antigo(url_banco_teste: str) -> Non
             processados.extend(textos)
             return [_vetor_unitario(0) for _ in textos]
 
-        total = indexar.indexar_pendentes(conn, tamanho_lote=10, dimensoes=768, gerar_documentos=fake_docs)
+        total = indexar.indexar_pendentes(conn, tamanho_lote=10, dimensoes=256, gerar_documentos=fake_docs)
         assert total == 1
         assert processados == ["Trecho modelo antigo"]
 
@@ -264,11 +262,11 @@ def test_buscar_ordena_por_cosseno_filtra_datas_modelo_e_limite(
         monkeypatch.setattr(embeddings, "gerar_pergunta", lambda _: _vetor_unitario(0))
 
         # Ordem por similaridade de cosseno + exclusão de outro modelo e nulos.
-        todos = modulo_buscar.buscar(conn, "enfermagem", limite=10, dimensoes=768)
+        todos = modulo_buscar.buscar(conn, "enfermagem", limite=10, dimensoes=256)
         assert [t.id for t in todos] == [id_perfeito, id_medio, id_baixo]
-        assert todos[0].similaridade == pytest.approx(1.0, abs=1e-5)
-        assert todos[1].similaridade == pytest.approx(1 / math.sqrt(2), abs=1e-5)
-        assert todos[2].similaridade == pytest.approx(0.0, abs=1e-5)
+        assert todos[0].similaridade == pytest.approx(1.0, abs=1e-3)
+        assert todos[1].similaridade == pytest.approx(1 / math.sqrt(2), abs=1e-3)
+        assert todos[2].similaridade == pytest.approx(0.0, abs=1e-3)
         assert todos[0] == modulo_buscar.Trecho(
             id=id_perfeito,
             texto="Edital de enfermagem com 12 vagas.",
@@ -281,7 +279,7 @@ def test_buscar_ordena_por_cosseno_filtra_datas_modelo_e_limite(
         )
 
         # Limite.
-        limitado = modulo_buscar.buscar(conn, "enfermagem", limite=2, dimensoes=768)
+        limitado = modulo_buscar.buscar(conn, "enfermagem", limite=2, dimensoes=256)
         assert [t.id for t in limitado] == [id_perfeito, id_medio]
 
         # Filtro de datas (inclusive nas pontas).
@@ -291,7 +289,7 @@ def test_buscar_ordena_por_cosseno_filtra_datas_modelo_e_limite(
             data_inicio=date(2026, 2, 15),
             data_fim=date(2026, 2, 15),
             limite=10,
-            dimensoes=768,
+            dimensoes=256,
         )
         assert [t.id for t in so_fev] == [id_perfeito]
 
@@ -300,7 +298,7 @@ def test_buscar_ordena_por_cosseno_filtra_datas_modelo_e_limite(
             "enfermagem",
             data_inicio=date(2026, 2, 1),
             limite=10,
-            dimensoes=768,
+            dimensoes=256,
         )
         assert [t.id for t in fev_e_mar] == [id_perfeito, id_baixo]
 
@@ -309,7 +307,7 @@ def test_buscar_ordena_por_cosseno_filtra_datas_modelo_e_limite(
             "enfermagem",
             data_fim=date(2026, 2, 28),
             limite=10,
-            dimensoes=768,
+            dimensoes=256,
         )
         assert [t.id for t in jan_e_fev] == [id_perfeito, id_medio]
 
@@ -331,13 +329,29 @@ def test_embeddings_usa_encode_query_document_float32_e_lazy(
         def __init__(self, nome: str, *, model_kwargs: dict, local_files_only: bool = False) -> None:
             registros.append(("init", (nome, model_kwargs, local_files_only)))
 
-        def encode_document(self, textos, convert_to_numpy=True, show_progress_bar=False):
+        def encode_document(
+            self,
+            textos,
+            convert_to_numpy=True,
+            show_progress_bar=False,
+            truncate_dim=None,
+            normalize_embeddings=False,
+        ):
             registros.append(("doc", list(textos)))
-            return np.zeros((len(textos), embeddings.DIMENSOES), dtype=np.float32)
+            dim = truncate_dim or embeddings.DIMENSOES
+            return np.zeros((len(textos), dim), dtype=np.float32)
 
-        def encode_query(self, texto, convert_to_numpy=True, show_progress_bar=False):
+        def encode_query(
+            self,
+            texto,
+            convert_to_numpy=True,
+            show_progress_bar=False,
+            truncate_dim=None,
+            normalize_embeddings=False,
+        ):
             registros.append(("query", texto))
-            return np.ones((embeddings.DIMENSOES,), dtype=np.float32)
+            dim = truncate_dim or embeddings.DIMENSOES
+            return np.ones((dim,), dtype=np.float32)
 
     import sentence_transformers
 
@@ -352,8 +366,8 @@ def test_embeddings_usa_encode_query_document_float32_e_lazy(
     docs = embeddings.gerar_documentos(["a", "b"])
     perg = embeddings.gerar_pergunta("  pergunta teste  ")
 
-    assert len(docs) == 2 and len(docs[0]) == 768
-    assert len(perg) == 768
+    assert len(docs) == 2 and len(docs[0]) == 256
+    assert len(perg) == 256
     assert registros[0] == ("init", (embeddings.MODELO, {"dtype": torch.float32}, True))
     assert registros[1] == ("doc", ["a", "b"])
     assert registros[2] == ("query", "pergunta teste")
@@ -405,7 +419,7 @@ def test_hf_token_config_e_repasse_ao_carregamento_sem_vazamento(
             if local_files_only:
                 raise OSError("not found in cached files")
 
-        def encode_query(self, texto, convert_to_numpy=True, show_progress_bar=False):
+        def encode_query(self, texto, convert_to_numpy=True, show_progress_bar=False, **kwargs):
             return np.ones((embeddings.DIMENSOES,), dtype=np.float32)
 
     monkeypatch.setattr(embeddings, "carregar_configuracoes", lambda: Configuracoes(_env_file=None))
@@ -476,7 +490,7 @@ def test_embeddings_cache_presente_e_ausente_sem_token(
         def __init__(self, nome: str, **kwargs) -> None:
             chamadas_cache_ok.append({"nome": nome, **kwargs})
 
-        def encode_query(self, texto, convert_to_numpy=True, show_progress_bar=False):
+        def encode_query(self, texto, convert_to_numpy=True, show_progress_bar=False, **kwargs):
             return np.ones((embeddings.DIMENSOES,), dtype=np.float32)
 
     monkeypatch.setattr(sentence_transformers, "SentenceTransformer", ModeloNoCache)
@@ -590,7 +604,7 @@ def test_cli_buscar_exibe_similaridade_data_pagina_link_e_trecho(
 
     monkeypatch.setattr(embeddings, "gerar_pergunta", lambda _: _vetor_unitario(0))
 
-    codigo = modulo_buscar.main(["convocação", "--limite", "3", "--dimensoes", "768"])
+    codigo = modulo_buscar.main(["convocação", "--limite", "3", "--dimensoes", "256"])
     saida = capsys.readouterr()
     assert codigo == 0
     assert "similaridade=1.0000" in saida.out
@@ -664,16 +678,16 @@ def test_buscar_filtra_por_territorio_ids_e_uf(
         monkeypatch.setattr(embeddings, "gerar_pergunta", lambda _: _vetor_unitario(0))
 
         # Sem filtro: todos com campo uf preenchido.
-        todos = modulo_buscar.buscar(conn, "concurso", limite=10, modo="vetorial", dimensoes=768)
+        todos = modulo_buscar.buscar(conn, "concurso", limite=10, modo="vetorial", dimensoes=256)
         assert [(t.id, t.uf) for t in todos] == [(id_maceio, "AL"), (id_jp, "PB"), (id_cg, "PB")]
 
         # Filtro por UF (aceita minúscula e espaços).
-        so_pb = modulo_buscar.buscar(conn, "concurso", limite=10, uf=" pb ", modo="vetorial", dimensoes=768)
+        so_pb = modulo_buscar.buscar(conn, "concurso", limite=10, uf=" pb ", modo="vetorial", dimensoes=256)
         assert [t.id for t in so_pb] == [id_jp, id_cg]
 
         # Filtro por um ou vários territorio_ids.
         so_jp = modulo_buscar.buscar(
-            conn, "concurso", limite=10, territorio_ids=["2507507"], modo="vetorial", dimensoes=768
+            conn, "concurso", limite=10, territorio_ids=["2507507"], modo="vetorial", dimensoes=256
         )
         assert [t.id for t in so_jp] == [id_jp]
 
@@ -683,7 +697,7 @@ def test_buscar_filtra_por_territorio_ids_e_uf(
             limite=10,
             territorio_ids=["2704302", "2504009"],
             modo="vetorial",
-            dimensoes=768,
+            dimensoes=256,
         )
         assert [t.id for t in dois] == [id_maceio, id_cg]
 
@@ -695,7 +709,7 @@ def test_buscar_filtra_por_territorio_ids_e_uf(
             territorio_ids=["2507507", "2704302"],
             uf="PB",
             modo="vetorial",
-            dimensoes=768,
+            dimensoes=256,
         )
         assert [t.id for t in combinado] == [id_jp]
 

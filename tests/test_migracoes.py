@@ -83,8 +83,8 @@ def test_restricoes_unicas_e_tipo_vector(url_banco_teste: str) -> None:
 
         pagina_id = conexao.execute(
             """
-            INSERT INTO paginas (diario_id, numero, texto)
-            VALUES (%s, 1, 'Texto de exemplo.')
+            INSERT INTO paginas (diario_id, numero)
+            VALUES (%s, 1)
             RETURNING id
             """,
             (diario_id,),
@@ -94,28 +94,39 @@ def test_restricoes_unicas_e_tipo_vector(url_banco_teste: str) -> None:
             with conexao.transaction():
                 conexao.execute(
                     """
-                    INSERT INTO paginas (diario_id, numero, texto)
-                    VALUES (%s, 1, 'Outro texto.')
+                    INSERT INTO paginas (diario_id, numero)
+                    VALUES (%s, 1)
                     """,
                     (diario_id,),
                 )
 
-        vetor = [0.0] * 768
+        vetor = [0.0] * 256
         vetor[0] = 0.25
         conexao.execute(
             """
-            INSERT INTO trechos (pagina_id, ordem, texto, embedding, modelo_embedding)
-            VALUES (%s, 0, 'Trecho de exemplo.', %s, 'teste')
+            INSERT INTO trechos (pagina_id, ordem, texto, embedding_256, modelo_embedding)
+            VALUES (%s, 0, 'Trecho de exemplo.', %s::halfvec(256), 'teste')
             """,
             (pagina_id, vetor),
         )
 
         embedding_lido = conexao.execute(
-            "SELECT embedding FROM trechos WHERE pagina_id = %s AND ordem = 0",
+            "SELECT embedding_256 FROM trechos WHERE pagina_id = %s AND ordem = 0",
             (pagina_id,),
         ).fetchone()[0]
-        assert embedding_lido.dimensions() == 768
+        assert embedding_lido.dimensions() == 256
         assert embedding_lido.to_list()[0] == pytest.approx(0.25)
+
+        colunas_removidas = conexao.execute(
+            """
+            SELECT table_name, column_name
+            FROM information_schema.columns
+            WHERE table_schema = 'public'
+              AND ((table_name = 'trechos' AND column_name IN ('embedding', 'texto_tsv'))
+                   OR (table_name = 'paginas' AND column_name = 'texto'))
+            """
+        ).fetchall()
+        assert colunas_removidas == []
 
         with pytest.raises(psycopg.errors.UniqueViolation):
             with conexao.transaction():

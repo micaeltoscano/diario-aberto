@@ -17,6 +17,7 @@ from typing import Any
 
 import psycopg
 
+from app.coleta.gravar import reconstruir_texto_pagina
 from app.config import carregar_configuracoes
 
 CAMINHO_PADRAO = Path("evals/perguntas.jsonl")
@@ -83,15 +84,25 @@ def _buscar_pagina_no_banco(
     link: str,
     pagina: int,
 ) -> tuple[int, date, str, str] | None:
-    return conn.execute(
+    linha = conn.execute(
         """
-        SELECT d.id, d.data, d.url, p.texto
+        SELECT d.id, d.data, d.url,
+               COALESCE(
+                   array_agg(t.texto ORDER BY t.ordem) FILTER (WHERE t.id IS NOT NULL),
+                   ARRAY[]::text[]
+               ) AS textos_trechos
         FROM paginas AS p
         JOIN diarios AS d ON d.id = p.diario_id
+        LEFT JOIN trechos AS t ON t.pagina_id = p.id
         WHERE d.data = %s AND d.url = %s AND p.numero = %s
+        GROUP BY d.id, d.data, d.url
         """,
         (data_str, link, pagina),
     ).fetchone()
+    if linha is None:
+        return None
+    id_db, data_db, url_db, textos_trechos = linha
+    return int(id_db), data_db, str(url_db), reconstruir_texto_pagina(textos_trechos or [])
 
 
 def validar_perguntas(

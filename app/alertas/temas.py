@@ -86,7 +86,7 @@ def cadastrar_tema(
             linha = conn.execute(
                 """
                 INSERT INTO temas (email, descricao, embedding, modelo_embedding, ativo)
-                VALUES (%s, %s, %s::vector, %s, TRUE)
+                VALUES (%s, %s, %s::halfvec(256), %s, TRUE)
                 RETURNING id, email, descricao, ativo, modelo_embedding, criado_em, desativado_em
                 """,
                 (email_limpo, descricao_limpa, vetor_sql, nome_modelo),
@@ -174,7 +174,7 @@ def garantir_embeddings_temas(
             conn.execute(
                 """
                 UPDATE temas
-                SET embedding = %s::vector,
+                SET embedding = %s::halfvec(256),
                     modelo_embedding = %s
                 WHERE id = %s
                 """,

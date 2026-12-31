@@ -63,15 +63,11 @@ def _popular_banco_teste(url_banco: str) -> None:
         ).fetchone()[0]
         pagina_1 = conexao.execute(
             """
-            INSERT INTO paginas (diario_id, numero, texto)
-            VALUES (%s, %s, %s)
+            INSERT INTO paginas (diario_id, numero)
+            VALUES (%s, %s)
             RETURNING id
             """,
-            (
-                diario_1,
-                14,
-                "Edital de concurso para enfermagem. Responsável CPF 123.456.789-00.",
-            ),
+            (diario_1, 14),
         ).fetchone()[0]
         conexao.execute(
             """
@@ -108,11 +104,11 @@ def _popular_banco_teste(url_banco: str) -> None:
         ).fetchone()[0]
         pagina_2 = conexao.execute(
             """
-            INSERT INTO paginas (diario_id, numero, texto)
-            VALUES (%s, %s, %s)
+            INSERT INTO paginas (diario_id, numero)
+            VALUES (%s, %s)
             RETURNING id
             """,
-            (diario_2, 5, "Aviso de pregão eletrônico para material de escritório."),
+            (diario_2, 5),
         ).fetchone()[0]
         conexao.execute(
             """
@@ -146,6 +142,13 @@ def _dados_tool(resultado: Any) -> dict[str, Any]:
     return json.loads(resultado.content[0].text)
 
 
+def _afirmacao_do_primeiro_trecho(usuario: str, texto: str) -> dict[str, Any]:
+    """Afirmação que cita a primeira linha do primeiro trecho do prompt (citação literal)."""
+    trecho_id = int(usuario.split("[id=")[1].split(" ")[0])
+    primeira_linha = usuario.split("[id=", 1)[1].split("\n", 1)[1].split("\n", 1)[0]
+    return {"texto": texto, "trecho_id": trecho_id, "citacao": primeira_linha}
+
+
 def test_mcp_em_memoria_lista_e_chama_duas_ferramentas(url_banco_teste: str) -> None:
     _popular_banco_teste(url_banco_teste)
     busca_injetada = partial(
@@ -155,8 +158,11 @@ def test_mcp_em_memoria_lista_e_chama_duas_ferramentas(url_banco_teste: str) -> 
     )
     llm = LLMFalso(
         responder=lambda _s, usuario, _e: {
-            "resposta": "Saiu edital de enfermagem (CPF 123.456.789-00).",
-            "trechos_ids": [int(usuario.split("[id=")[1].split(" ")[0])],
+            "afirmacoes": [
+                _afirmacao_do_primeiro_trecho(
+                    usuario, "Saiu edital de enfermagem (CPF 123.456.789-00)."
+                )
+            ],
         }
     )
     servidor = criar_servidor_mcp(
@@ -235,7 +241,7 @@ def test_mcp_perguntar_nao_encontrei_e_llm_indisponivel(url_banco_teste: str) ->
     def _responder_nao_encontrei(_s: str, _u: str, esquema: type[Any]) -> dict[str, Any]:
         if "consulta" in esquema.model_fields:
             return {"consulta": "assunto alternativo"}
-        return {"resposta": "ok", "trechos_ids": []}
+        return {"afirmacoes": []}
 
     servidor_nao_encontrei = criar_servidor_mcp(
         obter_config=lambda: _config_teste(url_banco_teste),
@@ -369,8 +375,11 @@ servidor = criar_servidor_mcp(
     ),
     obter_llm_fn=lambda _cfg: LLMFalso(
         responder=lambda _s, u, _e: {{
-            "resposta": "Enfermagem encontrada.",
-            "trechos_ids": [int(u.split("[id=")[1].split(" ")[0])],
+            "afirmacoes": [{{
+                "texto": "Enfermagem encontrada.",
+                "trecho_id": int(u.split("[id=")[1].split(" ")[0]),
+                "citacao": u.split("[id=")[1].split("\\n")[1],
+            }}],
         }}
     ),
     funcao_busca=partial(
@@ -439,8 +448,9 @@ def test_mcp_repassa_agente_modo_para_responder(
     )
     llm = LLMFalso(
         responder=lambda _s, usuario, _e: {
-            "resposta": "Saiu edital de enfermagem.",
-            "trechos_ids": [int(usuario.split("[id=")[1].split(" ")[0])],
+            "afirmacoes": [
+                _afirmacao_do_primeiro_trecho(usuario, "Saiu edital de enfermagem.")
+            ],
         }
     )
 

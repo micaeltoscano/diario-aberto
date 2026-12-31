@@ -16,8 +16,9 @@ from typing import Any
 from app.config import carregar_configuracoes
 
 MODELO = "google/embeddinggemma-300m"
-DIMENSOES = 768
-DIMENSOES_SUPORTADAS = (768, 256)
+DIMENSOES_NATIVAS_MODELO = 768
+DIMENSOES = 256
+DIMENSOES_SUPORTADAS = (256,)
 
 _modelo_carregado: Any | None = None
 
@@ -153,10 +154,15 @@ def _obter_modelo() -> Any:
 
 
 def validar_dimensoes(dimensoes: int) -> int:
-    """Valida que a dimensão solicitada é suportada pelo projeto (768 ou 256)."""
+    """Valida que a dimensão solicitada é suportada pelo projeto (somente 256)."""
+    if dimensoes == 768:
+        raise ValueError(
+            "Dimensão 768 não é mais suportada: a coluna embedding (768d) foi removida "
+            "na migração 011 para economizar espaço. Use 256 (halfvec(256))."
+        )
     if dimensoes not in DIMENSOES_SUPORTADAS:
         raise ValueError(
-            f"Dimensão inválida '{dimensoes}'. Use uma de: {DIMENSOES_SUPORTADAS}."
+            f"Dimensão inválida '{dimensoes}'. Use 256 (halfvec(256))."
         )
     return dimensoes
 
@@ -202,7 +208,7 @@ def gerar_documentos(
         "convert_to_numpy": True,
         "show_progress_bar": False,
     }
-    if alvo != DIMENSOES:
+    if alvo != DIMENSOES_NATIVAS_MODELO:
         opcoes["truncate_dim"] = alvo
         opcoes["normalize_embeddings"] = True
 
@@ -217,8 +223,8 @@ def gerar_pergunta(
 ) -> list[float]:
     """Gera o embedding de uma pergunta usando encode_query.
 
-    Quando `dimensoes=256`, usa o recurso Matryoshka do EmbeddingGemma
-    (`truncate_dim=256` e `normalize_embeddings=True`).
+    Usa o recurso Matryoshka do EmbeddingGemma (`truncate_dim=256` e
+    `normalize_embeddings=True`).
     """
     alvo = validar_dimensoes(DIMENSOES if dimensoes is None else dimensoes)
     pergunta = texto.strip()
@@ -230,7 +236,7 @@ def gerar_pergunta(
         "convert_to_numpy": True,
         "show_progress_bar": False,
     }
-    if alvo != DIMENSOES:
+    if alvo != DIMENSOES_NATIVAS_MODELO:
         opcoes["truncate_dim"] = alvo
         opcoes["normalize_embeddings"] = True
 

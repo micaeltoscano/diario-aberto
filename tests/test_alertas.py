@@ -52,17 +52,17 @@ def _inserir_trecho(
     ).fetchone()[0]
     pagina_id = conn.execute(
         """
-        INSERT INTO paginas (diario_id, numero, texto)
-        VALUES (%s, %s, %s)
-        ON CONFLICT (diario_id, numero) DO UPDATE SET texto = EXCLUDED.texto
+        INSERT INTO paginas (diario_id, numero)
+        VALUES (%s, %s)
+        ON CONFLICT (diario_id, numero) DO UPDATE SET numero = EXCLUDED.numero
         RETURNING id
         """,
-        (diario_id, pagina, texto),
+        (diario_id, pagina),
     ).fetchone()[0]
     trecho_id = conn.execute(
         """
-        INSERT INTO trechos (pagina_id, ordem, texto, embedding, modelo_embedding)
-        VALUES (%s, %s, %s, %s::vector, %s)
+        INSERT INTO trechos (pagina_id, ordem, texto, embedding_256, modelo_embedding)
+        VALUES (%s, %s, %s, %s::halfvec(256), %s)
         RETURNING id
         """,
         (pagina_id, ordem, texto, _formatar_vetor(vetor), embeddings.MODELO),

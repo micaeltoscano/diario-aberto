@@ -45,11 +45,13 @@ class Configuracoes(BaseSettings):
     JANELA_DIAS: int = Field(default=90, ge=1)
     # Roteiro do agente em POST /perguntas: "grafo" (padrão) ou "simples".
     AGENTE_MODO: Literal["grafo", "simples"] = "grafo"
+    # Quantos trechos a busca devolve para o agente (antes de filtrar pela nota mínima).
+    TRECHOS_PARA_LLM: int = Field(default=8, ge=1)
     # Modo de busca no banco: "hibrida" (padrão, vetorial + textual com RRF) ou "vetorial".
     BUSCA_MODO: Literal["vetorial", "hibrida"] = "hibrida"
-    # Dimensão dos embeddings: 256 em halfvec(256) (Matryoshka, padrão; empatou 19/20 com 768d
-    # e ocupa ~5,9x menos espaço) ou 768 em vector(768).
-    EMBEDDING_DIMENSOES: Literal[768, 256] = 256
+    # Dimensão dos embeddings: apenas 256 em halfvec(256) (Matryoshka; a coluna legada
+    # de 768 dimensões foi removida na migração 011 para caber no plano grátis do Neon).
+    EMBEDDING_DIMENSOES: Literal[256] = 256
     # Limites de proteção contra abuso e gasto excessivo em produção.
     LIMITE_PERGUNTAS_POR_IP_HORA: int = Field(default=10, ge=0)
     TETO_DIARIO_LLM_USD: Decimal = Field(default=Decimal("0.50"), ge=Decimal("0"))
@@ -75,8 +77,13 @@ class Configuracoes(BaseSettings):
     def _normalizar_embedding_dimensoes(cls, valor: object) -> object:
         if isinstance(valor, str):
             limpo = valor.strip()
-            if limpo.isdigit():
-                return int(limpo)
+            if limpo.lstrip("-").isdigit():
+                valor = int(limpo)
+        if valor == 768:
+            raise ValueError(
+                "EMBEDDING_DIMENSOES=768 não é mais suportado: a coluna embedding (768d) "
+                "foi removida na migração 011 para economizar espaço; use 256."
+            )
         return valor
 
     @field_validator(

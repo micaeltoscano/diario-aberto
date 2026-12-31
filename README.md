@@ -186,7 +186,8 @@ O plano gratuito do Neon oferece **1 GB**. Os números reais medidos no banco lo
 - **Maceió sem filtro (3 meses):** 98 diários, 10.735 trechos, **86 MB** só na tabela `trechos` — apenas **1.493 trechos (14%)** tratam de concursos/processos seletivos.
 - **Vetor `embedding vector(768)` × `embedding_256 halfvec(256)`:** **3.076 bytes/trecho** contra **520 bytes/trecho** (~**5,9× menor**).
 - **Médias medidas por trecho:** `texto` = **1.153 bytes**, `texto_tsv` = **1.721 bytes**, `embedding_256` = **520 bytes** (legado `embedding` 768d = **3.076 bytes**).
-- **Tamanho total do banco local em 30/12/2026 (com as 4 fontes + histórico Maceió + DOU em teste):** **155 MB** (`trechos`: 130 MB, sendo 33 MB tabela + 22 MB índices + TOAST com os vetores legados 768d; `paginas`: 15 MB; `diarios`: 776 kB; `municipios`: 608 kB). Sem a coluna legada 768d e sem o histórico sem filtro de Maceió, o custo por município fica bem menor.
+- **Tamanho total do banco local em 30/12/2026 (com as 4 fontes + histórico Maceió + DOU em teste):** **163 MB** (`trechos`: 136 MB; `paginas`: 16 MB; `diarios`: 0,8 MB; `municipios`: 0,6 MB).
+- **Migração 011 (espaço):** no banco cópia, o tamanho caiu para **72 MB** (−55%), com a busca igual (19/20, mesmas posições), mas a latência mediana da busca subiu de 187 ms para 480 ms. Por isso a 011 **não foi aplicada** ao `diario_aberto` ainda. Detalhes, números e opções em [`docs/medicoes-espaco.md`](docs/medicoes-espaco.md).
 
 ## Como perguntar pela API
 

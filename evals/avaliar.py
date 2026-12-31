@@ -622,9 +622,8 @@ def _ler_argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--dimensoes",
         type=int,
-        choices=embeddings.DIMENSOES_SUPORTADAS,
         default=None,
-        help="Dimensão do embedding na etapa busca: 768 ou 256 (padrão: EMBEDDING_DIMENSOES).",
+        help="Dimensão do embedding na etapa busca: somente 256 (padrão: EMBEDDING_DIMENSOES).",
     )
     parser.add_argument(
         "--arquivo",
@@ -670,9 +669,11 @@ def main(argv: list[str] | None = None) -> int:
     limiar = args.limiar if args.limiar is not None else config.LIMIAR_SIMILARIDADE
 
     try:
+        if args.dimensoes is not None:
+            embeddings.validar_dimensoes(args.dimensoes)
         perguntas = carregar_perguntas(args.arquivo)
     except (FileNotFoundError, ValueError) as erro:
-        print(f"Erro ao carregar perguntas: {erro}", file=sys.stderr)
+        print(f"Erro: {erro}", file=sys.stderr)
         return 1
 
     if args.etapa == "completa" and _eh_provedor_pago(config) and not args.confirmar_custo:

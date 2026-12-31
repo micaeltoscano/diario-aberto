@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 import psycopg
 
+from app.coleta.gravar import reconstruir_texto_pagina
 from app.coleta.tema import pagina_do_tema
 from app.config import carregar_configuracoes
 from app.db import obter_conexao, obter_url_banco_direta
@@ -127,11 +128,14 @@ def refiltrar_tema(
     with conexao.transaction():
         linhas = conexao.execute(
             f"""
-            SELECT p.id, p.diario_id, p.texto,
-                   (SELECT COUNT(*) FROM trechos t WHERE t.pagina_id = p.id) AS qtd_trechos
+            SELECT p.id, p.diario_id,
+                   COALESCE(array_agg(t.texto ORDER BY t.ordem) FILTER (WHERE t.id IS NOT NULL), ARRAY[]::text[]) AS textos_trechos,
+                   COUNT(t.id) AS qtd_trechos
             FROM paginas p
             JOIN diarios d ON d.id = p.diario_id
+            LEFT JOIN trechos t ON t.pagina_id = p.id
             WHERE {where_sql}
+            GROUP BY p.id, p.diario_id
             ORDER BY p.id
             """,
             parametros,
@@ -143,12 +147,13 @@ def refiltrar_tema(
         trechos_antes = 0
         trechos_removidos = 0
 
-        for pagina_id, diario_id, texto, qtd_trechos in linhas:
+        for pagina_id, diario_id, textos_trechos, qtd_trechos in linhas:
             pagina_id_int = int(pagina_id)
             diario_id_int = int(diario_id)
             qtd_int = int(qtd_trechos)
             trechos_antes += qtd_int
             paginas_por_diario_restantes.setdefault(diario_id_int, 0)
+            texto = reconstruir_texto_pagina(textos_trechos or [])
 
             if pagina_do_tema(texto):
                 paginas_por_diario_restantes[diario_id_int] += 1

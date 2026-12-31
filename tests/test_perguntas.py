@@ -97,8 +97,19 @@ def test_post_perguntas_retorna_fontes_verificadas_aviso_e_usa_modo_padrao_grafo
     )
     llm = LLMFalso(
         responder=lambda _s, _u, _e: {
-            "resposta": "Saiu processo seletivo de enfermagem (CPF 123.456.789-00).",
-            "trechos_ids": [5, 999],
+            "afirmacoes": [
+                {
+                    "texto": "Saiu processo seletivo de enfermagem (CPF 123.456.789-00).",
+                    "trecho_id": 5,
+                    "citacao": "Fica aberto o processo seletivo para enfermagem",
+                },
+                # Id que não existe no contexto: a afirmação deve ser descartada.
+                {
+                    "texto": "Afirmação com trecho inexistente.",
+                    "trecho_id": 999,
+                    "citacao": "Fica aberto",
+                },
+            ],
         }
     )
     _instalar_overrides(llm, [trecho])
@@ -188,8 +199,13 @@ def test_post_perguntas_sem_id_valido_retorna_nao_encontrei(
     )
     llm = LLMFalso(
         responder=lambda _s, _u, _e: {
-            "resposta": "Sim, existe concurso.",
-            "trechos_ids": [12345],
+            "afirmacoes": [
+                {
+                    "texto": "Sim, existe concurso.",
+                    "trecho_id": 12345,
+                    "citacao": "Aviso de licitação",
+                }
+            ],
         }
     )
     _instalar_overrides(llm, [trecho])

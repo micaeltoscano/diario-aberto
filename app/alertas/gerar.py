@@ -138,11 +138,11 @@ def gerar_alertas(
             SELECT
                 t.id,
                 t.texto,
-                1 - (t.embedding <=> %(vetor)s::vector) AS similaridade
+                1 - (t.embedding_256 <=> %(vetor)s::halfvec(256)) AS similaridade
             FROM trechos AS t
-            WHERE t.embedding IS NOT NULL
+            WHERE t.embedding_256 IS NOT NULL
               AND t.modelo_embedding = %(modelo)s
-              AND (1 - (t.embedding <=> %(vetor)s::vector)) >= %(limiar)s
+              AND (1 - (t.embedding_256 <=> %(vetor)s::halfvec(256))) >= %(limiar)s
               AND NOT EXISTS (
                   SELECT 1
                   FROM alertas AS a

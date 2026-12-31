@@ -1,0 +1,1971 @@
+{
+  "etapa": "busca",
+  "modo": "sem_llm",
+  "nao_mede_qualidade": false,
+  "executado_em": "2026-12-30T22:57:52.887748-03:00",
+  "data_referencia": "2026-12-30",
+  "configuracao": {
+    "modelo_embedding": "google/embeddinggemma-300m",
+    "embedding_dimensoes": 256,
+    "busca_modo": "hibrida",
+    "limiar_similaridade": 0.63,
+    "limite": 5
+  },
+  "resumo": {
+    "total_perguntas": 30,
+    "total_com_resposta": 20,
+    "total_sem_resposta": 10,
+    "pagina_certa_top_k": 19,
+    "meta_pagina": 16,
+    "atingiu_meta_pagina": true,
+    "distribuicao_posicoes": {
+      "1": 12,
+      "2": 6,
+      "5": 1
+    },
+    "tempo_total_ms": 17507,
+    "tempo_medio_ms": 583.6,
+    "melhor_similaridade_com_resposta": {
+      "n": 20,
+      "min": 0.617,
+      "mediana": 0.7009,
+      "media": 0.6936,
+      "max": 0.7666
+    },
+    "melhor_similaridade_sem_resposta": {
+      "n": 10,
+      "min": 0.5627,
+      "mediana": 0.6461,
+      "media": 0.6505,
+      "max": 0.7117
+    },
+    "erros": [
+      {
+        "id": "p13",
+        "pergunta": "Qual é o prazo da comissão da SEMED de Maceió para elaborar a minuta do edital do processo seletivo interno de coordenadores pedagógicos?",
+        "esperado": [
+          [
+            "2026-11-25",
+            5,
+            "https://data.queridodiario.ok.org.br/2704302/2026-11-25/47058e3ca9630cc8158263a5fdf4ddb900baacd1.pdf"
+          ]
+        ],
+        "melhor_similaridade": 0.7124,
+        "encontrados": [
+          {
+            "posicao": 1,
+            "data": "2026-11-25",
+            "pagina": 4,
+            "similaridade": 0.7124
+          },
+          {
+            "posicao": 2,
+            "data": "2026-12-04",
+            "pagina": 16,
+            "similaridade": 0.6652
+          },
+          {
+            "posicao": 3,
+            "data": "2026-10-26",
+            "pagina": 17,
+            "similaridade": 0.6686
+          },
+          {
+            "posicao": 4,
+            "data": "2026-10-21",
+            "pagina": 51,
+            "similaridade": 0.6451
+          },
+          {
+            "posicao": 5,
+            "data": "2026-12-03",
+            "pagina": 113,
+            "similaridade": 0.6443
+          }
+        ]
+      }
+    ]
+  },
+  "itens": [
+    {
+      "id": "p01",
+      "categoria": "concurso_publico",
+      "pergunta": "Onde e a que horas acontece a avaliação psicológica do concurso da Guarda Civil Municipal de Maceió?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.732,
+      "tempo_ms": 11375,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2804,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.732
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 2803,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6811
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2816,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6845
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2815,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6865
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 3908,
+          "data": "2026-11-10",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-10/24cd12f284990c2946240afe960eaf86522658da.pdf",
+          "similaridade": 0.6707
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-29",
+          14,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p02",
+      "categoria": "concurso_publico",
+      "pergunta": "Qual é a duração mínima da avaliação psicológica da Guarda Civil Municipal de Maceió e que tipo de caneta precisa levar?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6836,
+      "tempo_ms": 210,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2816,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6834
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 2803,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6706
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 3908,
+          "data": "2026-11-10",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-10/24cd12f284990c2946240afe960eaf86522658da.pdf",
+          "similaridade": 0.6836
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2815,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6833
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 2804,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6792
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 2,
+      "esperado": [
+        [
+          "2026-10-29",
+          14,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p03",
+      "categoria": "concurso_publico",
+      "pergunta": "No concurso da Guarda Civil Municipal de Maceió, o candidato considerado inapto na avaliação psicológica pode saber o motivo?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.7122,
+      "tempo_ms": 207,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2804,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6978
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 2816,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.7122
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2815,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6812
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2803,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6668
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 2811,
+          "data": "2026-10-29",
+          "pagina": 15,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6041
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 5,
+      "esperado": [
+        [
+          "2026-10-29",
+          15,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p04",
+      "categoria": "concurso_publico",
+      "pergunta": "No edital retificado em outubro de 2026, qual foi o prazo para entrar com recurso contra o resultado preliminar da avaliação psicológica da Guarda Civil Municipal de Maceió?",
+      "tem_resposta": true,
+      "data_inicio": "2026-10-01",
+      "data_fim": "2026-10-31",
+      "melhor_similaridade": 0.7666,
+      "tempo_ms": 164,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2815,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.7666
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 2813,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.7654
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2803,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.7528
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2804,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.7099
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 2190,
+          "data": "2026-10-23",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-23/1cb40c3435f2bca6953ba1d68561fb8af73d5ee0.pdf",
+          "similaridade": 0.7046
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-29",
+          16,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p05",
+      "categoria": "concurso_publico",
+      "pergunta": "Em novembro de 2026, segundo o parecer publicado pela Câmara Municipal de Maceió, candidato negro aprovado dentro das vagas gerais ocupa vaga de cota?",
+      "tem_resposta": true,
+      "data_inicio": "2026-11-01",
+      "data_fim": "2026-11-30",
+      "melhor_similaridade": 0.6769,
+      "tempo_ms": 213,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 6342,
+          "data": "2026-11-27",
+          "pagina": 26,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.6769
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 6359,
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.6755
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 6353,
+          "data": "2026-11-27",
+          "pagina": 28,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.6672
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 6367,
+          "data": "2026-11-27",
+          "pagina": 32,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.6686
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 3803,
+          "data": "2026-11-09",
+          "pagina": 22,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-09/6cd538fe6202ca26f0a2140ccc5eb1ed8ed791a1.pdf",
+          "similaridade": 0.6717
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 2,
+      "esperado": [
+        [
+          "2026-11-27",
+          27,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          28,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          29,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          30,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          32,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p06",
+      "categoria": "nomeacao_posse",
+      "pergunta": "Qual é o prazo para tomar posse depois da nomeação no concurso da Câmara Municipal de Maceió e onde acontece?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.7323,
+      "tempo_ms": 239,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 6361,
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.7323
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 6365,
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.7154
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 6364,
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.6522
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 6363,
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.6551
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 6360,
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.6619
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-11-27",
+          28,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          29,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          30,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          31,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          32,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p07",
+      "categoria": "concurso_publico",
+      "pergunta": "Em dezembro de 2026, qual foi a condicionalidade sobre concurso público imposta pelo Conselho Municipal de Assistência Social à gestão de Maceió?",
+      "tem_resposta": true,
+      "data_inicio": "2026-12-01",
+      "data_fim": "2026-12-31",
+      "melhor_similaridade": 0.7256,
+      "tempo_ms": 295,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 9223,
+          "data": "2026-12-21",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-21/22222924e6a2e36aee8f9ec254a497d617151295.pdf",
+          "similaridade": 0.7256
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 9545,
+          "data": "2026-12-23",
+          "pagina": 18,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-23/33c3e1a9a621fdc33773cd78c6ad2aa44f95f04a.pdf",
+          "similaridade": 0.5592
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 7096,
+          "data": "2026-12-03",
+          "pagina": 26,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "similaridade": 0.7243
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 9415,
+          "data": "2026-12-22",
+          "pagina": 19,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-22/f0e801e0e17daecb22c13876a6390ff6a791b202.pdf",
+          "similaridade": 0.5773
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 7506,
+          "data": "2026-12-04",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-04/c563ee978ac5833d4aafd5e2a18978b31ea6963b.pdf",
+          "similaridade": 0.7172
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 2,
+      "esperado": [
+        [
+          "2026-12-23",
+          18,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-23/33c3e1a9a621fdc33773cd78c6ad2aa44f95f04a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p08",
+      "categoria": "concurso_publico",
+      "pergunta": "O projeto de lei analisado pela Câmara de Maceió sobre isenção de taxa de inscrição em concurso público beneficia qual grupo?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.617,
+      "tempo_ms": 203,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 1329,
+          "data": "2026-10-16",
+          "pagina": 13,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-16/47e9846559a07091d69e8536020a5f0f33e36b71.pdf",
+          "similaridade": 0.617
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 4027,
+          "data": "2026-11-11",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-11/61ca826e4f938380a72646d0cd3f4a82dd26fdcc.pdf",
+          "similaridade": 0.5853
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 3826,
+          "data": "2026-11-09",
+          "pagina": 27,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-09/6cd538fe6202ca26f0a2140ccc5eb1ed8ed791a1.pdf",
+          "similaridade": 0.5808
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 4067,
+          "data": "2026-11-11",
+          "pagina": 23,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-11/61ca826e4f938380a72646d0cd3f4a82dd26fdcc.pdf",
+          "similaridade": 0.57
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 4034,
+          "data": "2026-11-11",
+          "pagina": 15,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-11/61ca826e4f938380a72646d0cd3f4a82dd26fdcc.pdf",
+          "similaridade": 0.5716
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-16",
+          13,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-16/47e9846559a07091d69e8536020a5f0f33e36b71.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p09",
+      "categoria": "processo_seletivo",
+      "pergunta": "Qual é a duração máxima do contrato temporário dos convocados no processo seletivo da educação (PSS/2026) de Maceió?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6992,
+      "tempo_ms": 197,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 364,
+          "data": "2026-10-06",
+          "pagina": 8,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf",
+          "similaridade": 0.6914
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 1925,
+          "data": "2026-10-21",
+          "pagina": 51,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-21/e7c8ada44720377a919c2cf415d41cb93b1a3767.pdf",
+          "similaridade": 0.6674
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 7331,
+          "data": "2026-12-03",
+          "pagina": 113,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "similaridade": 0.678
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2491,
+          "data": "2026-10-27",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf",
+          "similaridade": 0.6581
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 2353,
+          "data": "2026-10-26",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.6992
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-06",
+          8,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf"
+        ],
+        [
+          "2026-10-21",
+          51,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-21/e7c8ada44720377a919c2cf415d41cb93b1a3767.pdf"
+        ],
+        [
+          "2026-10-26",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf"
+        ],
+        [
+          "2026-10-27",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf"
+        ],
+        [
+          "2026-12-03",
+          113,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf"
+        ],
+        [
+          "2026-12-04",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p10",
+      "categoria": "processo_seletivo",
+      "pergunta": "No processo seletivo da SEMED de Maceió, como funciona a assinatura e a devolução do contrato após a escolha da vaga?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6584,
+      "tempo_ms": 221,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 7334,
+          "data": "2026-12-03",
+          "pagina": 113,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "similaridade": 0.6584
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 2356,
+          "data": "2026-10-26",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.6225
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2495,
+          "data": "2026-10-27",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf",
+          "similaridade": 0.6201
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2491,
+          "data": "2026-10-27",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf",
+          "similaridade": 0.6227
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 367,
+          "data": "2026-10-06",
+          "pagina": 8,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf",
+          "similaridade": 0.6239
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-06",
+          8,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf"
+        ],
+        [
+          "2026-10-21",
+          51,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-21/e7c8ada44720377a919c2cf415d41cb93b1a3767.pdf"
+        ],
+        [
+          "2026-10-26",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf"
+        ],
+        [
+          "2026-10-27",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf"
+        ],
+        [
+          "2026-12-03",
+          113,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf"
+        ],
+        [
+          "2026-12-04",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p11",
+      "categoria": "processo_seletivo",
+      "pergunta": "No PSS 002/2026 da SEMED de Maceió, quem não pode comparecer à formalização do contrato pode mandar outra pessoa no lugar?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.668,
+      "tempo_ms": 234,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 7331,
+          "data": "2026-12-03",
+          "pagina": 113,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "similaridade": 0.668
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 7459,
+          "data": "2026-12-04",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf",
+          "similaridade": 0.6453
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2353,
+          "data": "2026-10-26",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.6275
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2491,
+          "data": "2026-10-27",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf",
+          "similaridade": 0.6303
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 364,
+          "data": "2026-10-06",
+          "pagina": 8,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf",
+          "similaridade": 0.6206
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-06",
+          8,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf"
+        ],
+        [
+          "2026-10-21",
+          51,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-21/e7c8ada44720377a919c2cf415d41cb93b1a3767.pdf"
+        ],
+        [
+          "2026-10-26",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf"
+        ],
+        [
+          "2026-10-27",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf"
+        ],
+        [
+          "2026-12-03",
+          113,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf"
+        ],
+        [
+          "2026-12-04",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p12",
+      "categoria": "processo_seletivo",
+      "pergunta": "Profissionais contratados pelo PSS na Secretaria de Educação de Maceió podem pedir troca de lotação entre si?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.643,
+      "tempo_ms": 212,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 7539,
+          "data": "2026-12-09",
+          "pagina": 7,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-09/ee1691a50c2c33f867736f84ca7d4425e76912c8.pdf",
+          "similaridade": 0.643
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 7535,
+          "data": "2026-12-09",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-09/ee1691a50c2c33f867736f84ca7d4425e76912c8.pdf",
+          "similaridade": 0.5944
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2491,
+          "data": "2026-10-27",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf",
+          "similaridade": 0.5833
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 363,
+          "data": "2026-10-06",
+          "pagina": 7,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf",
+          "similaridade": 0.6029
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 2353,
+          "data": "2026-10-26",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.5486
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-12-09",
+          7,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-09/ee1691a50c2c33f867736f84ca7d4425e76912c8.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p13",
+      "categoria": "processo_seletivo",
+      "pergunta": "Qual é o prazo da comissão da SEMED de Maceió para elaborar a minuta do edital do processo seletivo interno de coordenadores pedagógicos?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.7124,
+      "tempo_ms": 229,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 6190,
+          "data": "2026-11-25",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-25/47058e3ca9630cc8158263a5fdf4ddb900baacd1.pdf",
+          "similaridade": 0.7124
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 7459,
+          "data": "2026-12-04",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf",
+          "similaridade": 0.6652
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2353,
+          "data": "2026-10-26",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.6686
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 1925,
+          "data": "2026-10-21",
+          "pagina": 51,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-21/e7c8ada44720377a919c2cf415d41cb93b1a3767.pdf",
+          "similaridade": 0.6451
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 7331,
+          "data": "2026-12-03",
+          "pagina": 113,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "similaridade": 0.6443
+        }
+      ],
+      "acertou_pagina": false,
+      "posicao_certa": null,
+      "esperado": [
+        [
+          "2026-11-25",
+          5,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-25/47058e3ca9630cc8158263a5fdf4ddb900baacd1.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p14",
+      "categoria": "residencia_juridica",
+      "pergunta": "Até quando foi prorrogada a validade do cadastro de reserva do programa de residência jurídica da Procuradoria-Geral do Município de Maceió?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.7511,
+      "tempo_ms": 176,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 4220,
+          "data": "2026-11-13",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-13/676be04e455d4908afa8939e894a5416e75d64d8.pdf",
+          "similaridade": 0.7511
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 4219,
+          "data": "2026-11-13",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-13/676be04e455d4908afa8939e894a5416e75d64d8.pdf",
+          "similaridade": 0.6672
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 4221,
+          "data": "2026-11-13",
+          "pagina": 7,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-13/676be04e455d4908afa8939e894a5416e75d64d8.pdf",
+          "similaridade": 0.6311
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2692,
+          "data": "2026-10-29",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/7a8345f5f618387ea0f1491c3b494e01f8339dd3.pdf",
+          "similaridade": 0.6124
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 8020,
+          "data": "2026-12-11",
+          "pagina": 19,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-11/2c7a89b499aec9dbee071f88d1263def6df186ec.pdf",
+          "similaridade": 0.6545
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-11-13",
+          6,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-13/676be04e455d4908afa8939e894a5416e75d64d8.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p15",
+      "categoria": "processo_seletivo",
+      "pergunta": "Qual condição o Conselho Municipal de Assistência Social de Maceió exigiu para usar o dinheiro federal de contratação de pessoal dos Centros POP?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6427,
+      "tempo_ms": 191,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2670,
+          "data": "2026-10-28",
+          "pagina": 40,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf",
+          "similaridade": 0.6259
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 4783,
+          "data": "2026-11-17",
+          "pagina": 64,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-17/205589c282a981e5adcfdffb17f57f279c0a052a.pdf",
+          "similaridade": 0.6427
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 883,
+          "data": "2026-10-13",
+          "pagina": 9,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-13/046a5039c2251caa124cf14b81373b89ac10cc15.pdf",
+          "similaridade": 0.6041
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 382,
+          "data": "2026-10-06",
+          "pagina": 13,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf",
+          "similaridade": 0.5948
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 1214,
+          "data": "2026-10-14",
+          "pagina": 79,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-14/e00499a930f5f634337c0ebf1faf0ff795dadaeb.pdf",
+          "similaridade": 0.5604
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-28",
+          40,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf"
+        ],
+        [
+          "2026-11-17",
+          64,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-17/205589c282a981e5adcfdffb17f57f279c0a052a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p16",
+      "categoria": "estagio",
+      "pergunta": "Em dezembro de 2026, o IPLAM de Maceió definiu quantos dias de recesso o estagiário tem direito e como fica o período proporcional?",
+      "tem_resposta": true,
+      "data_inicio": "2026-12-01",
+      "data_fim": "2026-12-31",
+      "melhor_similaridade": 0.7287,
+      "tempo_ms": 195,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 7005,
+          "data": "2026-12-02",
+          "pagina": 26,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "similaridade": 0.7287
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 7009,
+          "data": "2026-12-02",
+          "pagina": 27,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "similaridade": 0.6191
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 8079,
+          "data": "2026-12-14",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-14/63e7993c669e4da72b72021f8e700210ab155705.pdf",
+          "similaridade": 0.6574
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 7013,
+          "data": "2026-12-02",
+          "pagina": 28,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "similaridade": 0.5862
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 7010,
+          "data": "2026-12-02",
+          "pagina": 27,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "similaridade": 0.6651
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 2,
+      "esperado": [
+        [
+          "2026-12-02",
+          27,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p17",
+      "categoria": "estagio",
+      "pergunta": "No contrato de estagiários prorrogado pela SEMGE em Maceió, qual é o limite de vagas e o valor da taxa de administração por estagiário?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6378,
+      "tempo_ms": 201,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2281,
+          "data": "2026-10-23",
+          "pagina": 11,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-23/4cb65e5f81296d7d45f8784dc5ee8f4131671183.pdf",
+          "similaridade": 0.5962
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 7066,
+          "data": "2026-12-03",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "similaridade": 0.5789
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 3856,
+          "data": "2026-11-09",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-09/895446ee88256a20940e4d6cccc5f775b23ce52f.pdf",
+          "similaridade": 0.6378
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 10057,
+          "data": "2026-12-29",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-29/99e4b7baf8ac999a6c91e74b9109299ea906f7d5.pdf",
+          "similaridade": 0.6324
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 2715,
+          "data": "2026-10-29",
+          "pagina": 10,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/7a8345f5f618387ea0f1491c3b494e01f8339dd3.pdf",
+          "similaridade": 0.5454
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 2,
+      "esperado": [
+        [
+          "2026-12-03",
+          16,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p18",
+      "categoria": "estagio",
+      "pergunta": "Qual foi o prazo dado pela SEMGE de Maceió para receber propostas de empresas interessadas em operar o programa de estágio da prefeitura?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.7025,
+      "tempo_ms": 175,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2538,
+          "data": "2026-10-28",
+          "pagina": 8,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf",
+          "similaridade": 0.6829
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 2537,
+          "data": "2026-10-28",
+          "pagina": 8,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf",
+          "similaridade": 0.6375
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 3856,
+          "data": "2026-11-09",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-09/895446ee88256a20940e4d6cccc5f775b23ce52f.pdf",
+          "similaridade": 0.7025
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 7058,
+          "data": "2026-12-03",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "similaridade": 0.4687
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 3306,
+          "data": "2026-11-04",
+          "pagina": 50,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-04/5e032e7ef3edc0dfe494594caf5187b367980935.pdf",
+          "similaridade": 0.583
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-28",
+          8,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p19",
+      "categoria": "processo_seletivo",
+      "pergunta": "A comissão de acompanhamento do PSS criada pela SEMDES de Maceió substitui a banca organizadora do processo seletivo?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.7313,
+      "tempo_ms": 164,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2293,
+          "data": "2026-10-26",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.7313
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 4235,
+          "data": "2026-11-13",
+          "pagina": 10,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-13/676be04e455d4908afa8939e894a5416e75d64d8.pdf",
+          "similaridade": 0.6639
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2295,
+          "data": "2026-10-26",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.6224
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2294,
+          "data": "2026-10-26",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.6361
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 7524,
+          "data": "2026-12-09",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-09/ee1691a50c2c33f867736f84ca7d4425e76912c8.pdf",
+          "similaridade": 0.5599
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 1,
+      "esperado": [
+        [
+          "2026-10-26",
+          2,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p20",
+      "categoria": "processo_seletivo",
+      "pergunta": "Como deve ser feita a escolha da entidade de previdência complementar para os servidores efetivos de Maceió?",
+      "tem_resposta": true,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6507,
+      "tempo_ms": 149,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 8066,
+          "data": "2026-12-14",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-14/63e7993c669e4da72b72021f8e700210ab155705.pdf",
+          "similaridade": 0.6507
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 9897,
+          "data": "2026-12-28",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-28/a2fb6e6dafc79fe9bbffe8990dd0e89af3a33e86.pdf",
+          "similaridade": 0.6472
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 9890,
+          "data": "2026-12-28",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-28/a2fb6e6dafc79fe9bbffe8990dd0e89af3a33e86.pdf",
+          "similaridade": 0.6291
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 9891,
+          "data": "2026-12-28",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-28/a2fb6e6dafc79fe9bbffe8990dd0e89af3a33e86.pdf",
+          "similaridade": 0.6235
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 7743,
+          "data": "2026-12-09",
+          "pagina": 11,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-09/e36afdef7dd19ffc3bbe139246354c45e3e2f510.pdf",
+          "similaridade": 0.6242
+        }
+      ],
+      "acertou_pagina": true,
+      "posicao_certa": 2,
+      "esperado": [
+        [
+          "2026-12-09",
+          15,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-09/e36afdef7dd19ffc3bbe139246354c45e3e2f510.pdf"
+        ],
+        [
+          "2026-12-14",
+          5,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-14/63e7993c669e4da72b72021f8e700210ab155705.pdf"
+        ],
+        [
+          "2026-12-28",
+          4,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-28/a2fb6e6dafc79fe9bbffe8990dd0e89af3a33e86.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p21",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é o valor da taxa de inscrição do concurso público da Guarda Civil Municipal de Maceió em 2026?",
+      "tem_resposta": false,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.7054,
+      "tempo_ms": 176,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2803,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.7054
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 2816,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6598
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2804,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.633
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 265,
+          "data": "2026-10-02",
+          "pagina": 15,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-02/9f2cf75ba5206012aaa386fc353bea90f09df888.pdf",
+          "similaridade": 0.6491
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 2815,
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.6241
+        }
+      ],
+      "acima_do_limiar": true
+    },
+    {
+      "id": "p22",
+      "categoria": "sem_resposta",
+      "pergunta": "Quantas vagas foram abertas no concurso público para médico cardiologista da Secretaria Municipal de Saúde de Maceió?",
+      "tem_resposta": false,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6168,
+      "tempo_ms": 181,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2803,
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "similaridade": 0.5719
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 2428,
+          "data": "2026-10-26",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/f055fc989178a027b431f954e19c0e6e095e8b25.pdf",
+          "similaridade": 0.6168
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 16694,
+          "data": "2026-12-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/3509502/2026-12-29/0fab0d22381bb56ca778a91b47d67507203ff40e.pdf",
+          "similaridade": 0.3734
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 1237,
+          "data": "2026-10-15",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-15/6a1ab0b5b805f403e9629bb3b3c0503e501dc181.pdf",
+          "similaridade": 0.6067
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 16695,
+          "data": "2026-12-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/3509502/2026-12-29/0fab0d22381bb56ca778a91b47d67507203ff40e.pdf",
+          "similaridade": 0.4375
+        }
+      ],
+      "acima_do_limiar": false
+    },
+    {
+      "id": "p23",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é o salário inicial oferecido no edital do processo seletivo para enfermeiro da prefeitura de Maceió em 2026?",
+      "tem_resposta": false,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6758,
+      "tempo_ms": 197,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 364,
+          "data": "2026-10-06",
+          "pagina": 8,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf",
+          "similaridade": 0.6412
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 8371,
+          "data": "2026-12-17",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-17/1b78e7befdfef723c8f7a9aa53990768815fbb55.pdf",
+          "similaridade": 0.6758
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 13933,
+          "data": "2026-12-30",
+          "pagina": 186,
+          "link": "https://edicao.dom.sc.gov.br/2026/12/1798650291_edicao_5330_assinada.pdf",
+          "similaridade": 0.5774
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 2353,
+          "data": "2026-10-26",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "similaridade": 0.6729
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 12228,
+          "data": "2026-12-29",
+          "pagina": 1,
+          "link": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/1798564312_2cdbbb7cee3f_228__decreto_prorrogacao_processo_seletivo_0072025_para_2027_extrato.pdf",
+          "similaridade": 0.4365
+        }
+      ],
+      "acima_do_limiar": true
+    },
+    {
+      "id": "p24",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual foi a data da prova objetiva do concurso da Câmara Municipal de Maceió para analista de sistemas?",
+      "tem_resposta": false,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6298,
+      "tempo_ms": 169,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 6363,
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.5724
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 6026,
+          "data": "2026-11-24",
+          "pagina": 25,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-24/4f6ac13c6a8ca8f2980ac1620a2293952ec84e97.pdf",
+          "similaridade": 0.5676
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 2280,
+          "data": "2026-10-23",
+          "pagina": 11,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-23/4cb65e5f81296d7d45f8784dc5ee8f4131671183.pdf",
+          "similaridade": 0.6298
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 10058,
+          "data": "2026-12-29",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-29/99e4b7baf8ac999a6c91e74b9109299ea906f7d5.pdf",
+          "similaridade": 0.6149
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 6360,
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.5203
+        }
+      ],
+      "acima_do_limiar": false
+    },
+    {
+      "id": "p25",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é o valor da bolsa-auxílio mensal paga aos estagiários de ensino superior da prefeitura de Maceió?",
+      "tem_resposta": false,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6204,
+      "tempo_ms": 196,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 6005,
+          "data": "2026-11-24",
+          "pagina": 20,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-24/4f6ac13c6a8ca8f2980ac1620a2293952ec84e97.pdf",
+          "similaridade": 0.5822
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 562,
+          "data": "2026-10-08",
+          "pagina": 10,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-08/d5881b39831f6548546d9ff3b64de4762026eed0.pdf",
+          "similaridade": 0.5757
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 558,
+          "data": "2026-10-08",
+          "pagina": 9,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-08/d5881b39831f6548546d9ff3b64de4762026eed0.pdf",
+          "similaridade": 0.5611
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 8671,
+          "data": "2026-12-17",
+          "pagina": 106,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-17/1b78e7befdfef723c8f7a9aa53990768815fbb55.pdf",
+          "similaridade": 0.6204
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 12498,
+          "data": "2026-12-29",
+          "pagina": 399,
+          "link": "https://edicao.dom.sc.gov.br/2026/12/1798558029_edicao_5329_assinada.pdf",
+          "similaridade": 0.4497
+        }
+      ],
+      "acima_do_limiar": false
+    },
+    {
+      "id": "p26",
+      "categoria": "sem_resposta",
+      "pergunta": "Houve abertura de processo seletivo para residência médica em pediatria em Maceió entre outubro e dezembro de 2026?",
+      "tem_resposta": false,
+      "data_inicio": "2026-12-01",
+      "data_fim": "2026-12-31",
+      "melhor_similaridade": 0.6624,
+      "tempo_ms": 232,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 8155,
+          "data": "2026-12-14",
+          "pagina": 22,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-14/0b91330f3299a97f9d2945b569bc664472e3b790.pdf",
+          "similaridade": 0.6624
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 9214,
+          "data": "2026-12-21",
+          "pagina": 13,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-21/22222924e6a2e36aee8f9ec254a497d617151295.pdf",
+          "similaridade": 0.6034
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 7872,
+          "data": "2026-12-10",
+          "pagina": 10,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-10/71f3c694531553472acae9fa5723fcd62c0dee90.pdf",
+          "similaridade": 0.6222
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 8341,
+          "data": "2026-12-16",
+          "pagina": 18,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-16/95162b535d884efdce1dd285feb86ed9241e0838.pdf",
+          "similaridade": 0.5894
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 8174,
+          "data": "2026-12-15",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-15/e6208eb2ad9d9c73e3613bc0bc7e9fecb4edd8b7.pdf",
+          "similaridade": 0.5629
+        }
+      ],
+      "acima_do_limiar": true
+    },
+    {
+      "id": "p27",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual foi o local e a data da prova prática do concurso para motorista da DMTT em Maceió?",
+      "tem_resposta": false,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.6134,
+      "tempo_ms": 214,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 11135,
+          "data": "2026-12-29",
+          "pagina": 1,
+          "link": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/1798545248_1c5f3dc08f8d_edital_de_processo_seletivo_002.2026__atualizado_conforme_a_retificao_01_extrato.pdf",
+          "similaridade": 0.5531
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 8418,
+          "data": "2026-12-17",
+          "pagina": 17,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-17/1b78e7befdfef723c8f7a9aa53990768815fbb55.pdf",
+          "similaridade": 0.5573
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 6512,
+          "data": "2026-11-27",
+          "pagina": 82,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "similaridade": 0.6134
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 15955,
+          "data": "2026-12-29",
+          "pagina": 33,
+          "link": "https://data.queridodiario.ok.org.br/3303302/2026-12-29/beaa0e34ba8da0dcf20f6050785d4590fff71ff7.pdf",
+          "similaridade": 0.4422
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 10731,
+          "data": "2026-12-30",
+          "pagina": 55,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-30/830dd72904eeec1e6707c3e22f302efbfb545af2.pdf",
+          "similaridade": 0.6096
+        }
+      ],
+      "acima_do_limiar": false
+    },
+    {
+      "id": "p28",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é a nota de corte da prova discursiva do concurso público para auditor fiscal da SEFAZ Maceió?",
+      "tem_resposta": false,
+      "data_inicio": null,
+      "data_fim": null,
+      "melhor_similaridade": 0.5627,
+      "tempo_ms": 263,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 2531,
+          "data": "2026-10-28",
+          "pagina": 7,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf",
+          "similaridade": 0.5627
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 677,
+          "data": "2026-10-09",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-09/7a3ae3a23066e7df7ef206291bebf43eb979968a.pdf",
+          "similaridade": 0.5487
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 4574,
+          "data": "2026-11-16",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-16/9898e5258d675e153fffbf64215a4d8874c19282.pdf",
+          "similaridade": 0.5536
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 15956,
+          "data": "2026-12-29",
+          "pagina": 33,
+          "link": "https://data.queridodiario.ok.org.br/3303302/2026-12-29/beaa0e34ba8da0dcf20f6050785d4590fff71ff7.pdf",
+          "similaridade": 0.548
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 16003,
+          "data": "2026-12-29",
+          "pagina": 41,
+          "link": "https://data.queridodiario.ok.org.br/3303302/2026-12-29/beaa0e34ba8da0dcf20f6050785d4590fff71ff7.pdf",
+          "similaridade": 0.5365
+        }
+      ],
+      "acima_do_limiar": false
+    },
+    {
+      "id": "p29",
+      "categoria": "sem_resposta",
+      "pergunta": "Saiu edital de concurso público para agente de trânsito da DMTT em Maceió em novembro de 2026?",
+      "tem_resposta": false,
+      "data_inicio": "2026-11-01",
+      "data_fim": "2026-11-30",
+      "melhor_similaridade": 0.7064,
+      "tempo_ms": 358,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 4158,
+          "data": "2026-11-12",
+          "pagina": 12,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-12/e5aac9644b28b5cae5aba01774259e7cad6718b3.pdf",
+          "similaridade": 0.7064
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 4565,
+          "data": "2026-11-16",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-16/9898e5258d675e153fffbf64215a4d8874c19282.pdf",
+          "similaridade": 0.6813
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 5273,
+          "data": "2026-11-18",
+          "pagina": 13,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-18/981ca2c4396ef6f34705551fdb72b39ab20b29e3.pdf",
+          "similaridade": 0.6725
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 4564,
+          "data": "2026-11-16",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-16/9898e5258d675e153fffbf64215a4d8874c19282.pdf",
+          "similaridade": 0.6565
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 3451,
+          "data": "2026-11-05",
+          "pagina": 13,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-05/45cf051d3208948d49e9e8671ecdb125397b73c3.pdf",
+          "similaridade": 0.643
+        }
+      ],
+      "acima_do_limiar": true
+    },
+    {
+      "id": "p30",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é o link ou prazo de inscrição para o concurso da Defesa Civil Municipal de Maceió em dezembro de 2026?",
+      "tem_resposta": false,
+      "data_inicio": "2026-12-01",
+      "data_fim": "2026-12-31",
+      "melhor_similaridade": 0.7117,
+      "tempo_ms": 271,
+      "top_k": [
+        {
+          "posicao": 1,
+          "trecho_id": 10059,
+          "data": "2026-12-29",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-29/99e4b7baf8ac999a6c91e74b9109299ea906f7d5.pdf",
+          "similaridade": 0.6551
+        },
+        {
+          "posicao": 2,
+          "trecho_id": 10058,
+          "data": "2026-12-29",
+          "pagina": 3,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-29/99e4b7baf8ac999a6c91e74b9109299ea906f7d5.pdf",
+          "similaridade": 0.7117
+        },
+        {
+          "posicao": 3,
+          "trecho_id": 9214,
+          "data": "2026-12-21",
+          "pagina": 13,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-21/22222924e6a2e36aee8f9ec254a497d617151295.pdf",
+          "similaridade": 0.6318
+        },
+        {
+          "posicao": 4,
+          "trecho_id": 6993,
+          "data": "2026-12-02",
+          "pagina": 20,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "similaridade": 0.6803
+        },
+        {
+          "posicao": 5,
+          "trecho_id": 7398,
+          "data": "2026-12-04",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-04/b27873c833be19542c6e5764d47e8219c23aeefd.pdf",
+          "similaridade": 0.5365
+        }
+      ],
+      "acima_do_limiar": true
+    }
+  ]
+}

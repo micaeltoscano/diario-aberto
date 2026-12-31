@@ -13,7 +13,7 @@ from app.agente import (
     detectar_municipio_e_uf,
     responder,
 )
-from app.agente.responder import RespostaEstruturadaLLM
+from app.agente.responder import AfirmacaoLLM, RespostaEstruturadaLLM
 from app.api.main import app, obter_funcao_busca, obter_llm
 from app.coleta.municipios import registrar_municipio
 from app.db import obter_conexao
@@ -304,8 +304,13 @@ def test_grafo_passa_e_preserva_territorio_ids_e_uf_na_reescrita(url_banco_teste
                 ),
                 RespostaLLM(
                     dados=RespostaEstruturadaLLM(
-                        resposta="Saiu edital de enfermagem em Patos.",
-                        trechos_ids=[2],
+                        afirmacoes=[
+                            AfirmacaoLLM(
+                                texto="Saiu edital de enfermagem em Patos.",
+                                trecho_id=2,
+                                citacao="Edital de enfermagem em Patos/PB",
+                            )
+                        ],
                     ),
                     modelo="falso-seq",
                     tokens_entrada=30,
@@ -424,8 +429,13 @@ def test_post_perguntas_com_municipio_e_uf_validos_filtra_busca(
 
     llm = LLMFalso(
         responder=lambda _s, _u, _e: {
-            "resposta": "Há processo seletivo para professor em Patos.",
-            "trechos_ids": [7],
+            "afirmacoes": [
+                {
+                    "texto": "Há processo seletivo para professor em Patos.",
+                    "trecho_id": 7,
+                    "citacao": "Processo seletivo para professor",
+                }
+            ],
         }
     )
     app.dependency_overrides[obter_llm] = lambda: llm

@@ -10,7 +10,8 @@ from app.llm.base import ErroLLM, RespostaLLM
 
 T = TypeVar("T", bound=BaseModel)
 
-_PADRAO_ID_TRECHO = re.compile(r"\[id=(\d+)\b")
+# Primeiro bloco de trecho da mensagem: cabeçalho "[id=N | ...]" seguido do texto até a linha em branco.
+_PADRAO_PRIMEIRO_TRECHO = re.compile(r"\[id=(\d+)[^\]\n]*\]\n(.+?)(?=\n\n|\Z)", re.DOTALL)
 _PADRAO_PERGUNTA_ORIGINAL = re.compile(r"Pergunta original[^:]*:\s*(.+)")
 
 ResponderFalso = Callable[[str, str, type[BaseModel]], BaseModel | dict[str, Any]]
@@ -72,27 +73,36 @@ def _validar_dados(bruto: BaseModel | dict[str, Any], esquema: type[T]) -> T:
         raise ErroLLM(f"Resposta do LLM falso não segue o esquema esperado: {erro}") from erro
 
 
-def _resposta_padrao(usuario: str, esquema: type[T]) -> T:
-    campos = esquema.model_fields
-    if "resposta" in campos and "trechos_ids" in campos:
-        correspondencia = _PADRAO_ID_TRECHO.search(usuario)
-        if correspondencia:
-            trecho_id = int(correspondencia.group(1))
-            return esquema.model_validate(
+def _resposta_afirmacoes(usuario: str, esquema: type[T]) -> T:
+    """Responde com uma afirmação que cita a primeira frase do primeiro trecho (literal)."""
+    correspondencia = _PADRAO_PRIMEIRO_TRECHO.search(usuario)
+    if correspondencia is None:
+        return esquema.model_validate({"afirmacoes": []})
+
+    trecho_id = int(correspondencia.group(1))
+    texto_trecho = correspondencia.group(2).strip()
+    # Trecho do próprio prompt, cortado: a citação é sempre substring literal dele.
+    citacao = re.split(r"(?<=[.!?])\s", texto_trecho, maxsplit=1)[0][:200]
+    return esquema.model_validate(
+        {
+            "afirmacoes": [
                 {
-                    "resposta": (
+                    "texto": (
                         f"[Resposta simulada pelo LLM falso] Encontrei informações "
                         f"relacionadas no trecho {trecho_id}."
                     ),
-                    "trechos_ids": [trecho_id],
+                    "trecho_id": trecho_id,
+                    "citacao": citacao,
                 }
-            )
-        return esquema.model_validate(
-            {
-                "resposta": "Não encontrei essa informação nos trechos fornecidos.",
-                "trechos_ids": [],
-            }
-        )
+            ]
+        }
+    )
+
+
+def _resposta_padrao(usuario: str, esquema: type[T]) -> T:
+    campos = esquema.model_fields
+    if "afirmacoes" in campos:
+        return _resposta_afirmacoes(usuario, esquema)
 
     if "consulta" in campos:
         correspondencia = _PADRAO_PERGUNTA_ORIGINAL.search(usuario)

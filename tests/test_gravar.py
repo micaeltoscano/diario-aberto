@@ -78,7 +78,7 @@ def test_gravar_diario_filtra_tema_preserva_pagina_real_e_e_idempotente(
         assert numeros == [5, 12]
 
         sem_embedding = conexao.execute(
-            "SELECT COUNT(*) FROM trechos WHERE embedding IS NOT NULL"
+            "SELECT COUNT(*) FROM trechos WHERE embedding_256 IS NOT NULL"
         ).fetchone()[0]
         assert sem_embedding == 0
 
