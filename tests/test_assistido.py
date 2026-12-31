@@ -11,7 +11,7 @@ import psycopg
 import pytest
 
 from app.agente import responder
-from app.agente.assistido import EntendimentoLLM, RespostaAssistidaLLM
+from app.agente.assistido import ConferenciaLLM, EntendimentoLLM, RespostaAssistidaLLM
 from app.agente.citacoes import citacao_confere, numeros_sem_apoio
 from app.agente.datas import entender_periodo
 from app.agente.lugar import resolver_lugar
@@ -61,10 +61,16 @@ def banco(url_banco_teste: str) -> Iterator[psycopg.Connection]:
         yield conexao
 
 
-def _llm(entendimento: dict[str, Any] | None = None, resposta: dict[str, Any] | None = None) -> LLMFalso:
+def _llm(
+    entendimento: dict[str, Any] | None = None,
+    resposta: dict[str, Any] | None = None,
+    conferencia: dict[str, Any] | None = None,
+) -> LLMFalso:
     def gerar(_s: str, _u: str, esquema: type[Any]) -> dict[str, Any]:
         if esquema is EntendimentoLLM:
             return entendimento or {}
+        if esquema is ConferenciaLLM:
+            return conferencia or {}
         assert esquema is RespostaAssistidaLLM
         return resposta or {}
 
@@ -238,12 +244,13 @@ def test_segunda_tentativa_corrige_e_id_trocado_e_aceito(banco: psycopg.Connecti
         {},  # entender
         {**BOA, "evidencias": [{"trecho_id": 1, "citacao": "frase que não existe no diário"}]},
         {**BOA, "evidencias": [{"trecho_id": 99, "citacao": "inscrições para 12 vagas de professor"}]},
+        {},  # conferir
     ]
     llm = LLMFalso(responder=lambda *_: respostas.pop(0), custo=0.001)
     r, _ = _perguntar(banco, "vaga de professor em maceio", llm, [_Trecho()])
     assert r.encontrou and len(r.fontes) == 1
     modo, custo = banco.execute("SELECT modo, custo FROM consultas").fetchone()
-    assert modo == "assistido" and float(custo) == pytest.approx(0.003)
+    assert modo == "assistido" and float(custo) == pytest.approx(0.004)
 
 
 def test_llm_fora_do_ar_ao_entender_ainda_busca(banco: psycopg.Connection) -> None:
@@ -254,3 +261,50 @@ def test_llm_fora_do_ar_ao_entender_ainda_busca(banco: psycopg.Connection) -> No
 
     r, buscas = _perguntar(banco, "vaga de professor em maceio", LLMFalso(responder=gerar), [_Trecho()])
     assert r.encontrou and len(buscas) == 1
+
+
+def _com_ato(ato: str, **extra: Any) -> dict[str, Any]:
+    return {**BOA, "evidencias": [{**BOA["evidencias"][0], "ato": ato}], **extra}
+
+
+@pytest.mark.parametrize(
+    ("resposta", "comeco"),
+    [
+        (_com_ato("inscricoes", inscricoes_ate="15/01/2027"), "Sim. Maceió abriu"),
+        (_com_ato("inscricoes", inscricoes_ate="10/12/2026"), "As inscrições que achei já terminaram."),
+        (_com_ato("convocacao"), "Não achei inscrição aberta nos diários de Maceió/AL. O que saiu"),
+    ],
+)
+def test_vaga_aberta_so_quando_ha_inscricao(banco: psycopg.Connection, resposta: Any, comeco: str) -> None:
+    llm = _llm({"quer_inscricao_aberta": True, "cidades": ["Maceió"]}, resposta)
+    r, buscas = _perguntar(banco, "tem concurso de professor em maceio?", llm, [_Trecho()])
+    assert r.encontrou and r.resposta.startswith(comeco)
+    assert buscas[-1]["consulta"].startswith("abertura de inscrições")
+
+
+def test_curso_e_estagio_probatorio_nao_viram_concurso(banco: psycopg.Connection) -> None:
+    for ato in ("curso", "servidor"):
+        r, _ = _perguntar(banco, "concurso da guarda de maceio", _llm(resposta=_com_ato(ato)), [_Trecho()])
+        assert not r.encontrou
+
+
+def test_segunda_leitura_barra_dado_trocado(banco: psycopg.Connection) -> None:
+    for reprovada in ({"mesmo_dado": False}, {"resposta_fiel": False}):
+        llm = _llm(resposta=BOA, conferencia=reprovada)
+        r, _ = _perguntar(banco, "qual a bolsa do estagio em maceio?", llm, [_Trecho()])
+        assert not r.encontrou
+
+
+def test_sem_cidade_diz_de_onde_e_e_link_some(banco: psycopg.Connection) -> None:
+    com_link = {**BOA, "resposta": "Inscreva-se no site https://x.org/y para as 12 vagas."}
+    r, _ = _perguntar(banco, "vaga para professor de química", _llm(resposta=com_link), [_Trecho()])
+    assert r.resposta.startswith("Você não disse a cidade. Isto é de Maceió/AL.")
+    assert "link removido" not in r.resposta and "página do diário para as 12 vagas" in r.resposta
+
+
+def test_duas_cidades_buscam_separado_e_futuro_e_explicado(banco: psycopg.Connection) -> None:
+    llm = _llm({"cidades": ["João Pessoa", "Maceió"]})
+    _, buscas = _perguntar(banco, "professor em joão pessoa ou maceió", llm, [])
+    assert [b["territorio_ids"] for b in buscas] == [["2507507"], ["2704302"]]
+    r, _ = _perguntar(banco, "que concursos vão sair em maceió em março de 2027?", _llm(), [])
+    assert "já foi publicado" in r.resposta

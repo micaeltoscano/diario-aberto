@@ -179,3 +179,11 @@ def entender_periodo(pergunta: str, *, referencia: date | None = None) -> tuple[
     if inicio is not None and inicio > hoje:
         return (None, None)
     return (inicio, fim)
+
+
+def fala_do_futuro(pergunta: str, *, referencia: date | None = None) -> bool:
+    """Pergunta sobre o que ainda vai ser publicado ("vai sair em março de 2027")."""
+    hoje = referencia if referencia is not None else hoje_fortaleza()
+    inicio, _fim = interpretar_periodo(pergunta, referencia=hoje)
+    vai_sair = re.search(r"\b(?:v[aã]o|vai|ir[aá]o?)\s+(?:sair|abrir|ter|lan[cç]ar)", pergunta.lower())
+    return bool(inicio and inicio > hoje) or bool(vai_sair)

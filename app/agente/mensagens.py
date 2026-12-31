@@ -108,7 +108,10 @@ def fora_do_periodo(
 
 
 def nao_encontrei(
-    lugar: Lugar, cobertura: tuple[date, date] | None, periodo: tuple[date | None, date | None]
+    lugar: Lugar,
+    cobertura: tuple[date, date] | None,
+    periodo: tuple[date | None, date | None],
+    futuro: bool = False,
 ) -> tuple[str, str]:
     """Diz onde procurou e como melhorar a pergunta."""
     partes = [*lugar.notas]
@@ -119,7 +122,11 @@ def nao_encontrei(
     if lugar.sem_dados:
         nomes = juntar([f"{m.nome}/{m.uf}" for m in lugar.sem_dados[:3]])
         partes.append(f"Ainda não tenho os diários de {nomes}.")
-    if lugar.com_dados:
+    if futuro:
+        partes.append(
+            "O diário só traz o que já foi publicado, então não dá para saber o que ainda vai sair."
+        )
+    elif lugar.com_dados:
         partes.append(
             "Tente dizer o cargo, o órgão ou a etapa, como inscrição, prova, resultado ou convocação."
         )

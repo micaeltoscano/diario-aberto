@@ -40,7 +40,9 @@ _PALAVRAS_COMUNS: frozenset[str] = _MUNICIPIOS_HOMONIMOS_COMUNS | frozenset(
     ouro painel panorama paraiso passagem passos patrocinio paulista paz penha perola piedade
     planalto portao posse pote prado prata primavera princesa promissao realeza redencao
     regeneracao registro riqueza roteiro seara serio socorro solidao sombrio sorriso sumidouro
-    talisma touros trindade uniao valente vereda machado pilar rosario colinas""".split()
+    talisma touros trindade uniao valente vereda machado pilar rosario colinas reserva brasileira datas
+    propria marcacao sonora independencia placas assuncao pendencias sossego tesouro custodia
+    combinado""".split()
 )
 
 # Apelidos usados no dia a dia. A chave é comparada sem acento e em minúsculas.
