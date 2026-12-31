@@ -16,6 +16,7 @@ from app.agente.citacoes import citacao_confere, numeros_sem_apoio
 from app.agente.datas import entender_periodo
 from app.agente.lugar import Lugar, resolver_lugar
 from app.agente.panorama import PanoramaLLM, classificar, combina_com_assunto, conferir_itens, escrever, ler_prazo
+from app.busca.buscar import editais_recentes
 from app.db import obter_conexao
 from app.llm import ErroLLM, LLMFalso
 from app.migrar import aplicar_migracoes
@@ -444,3 +445,38 @@ def test_nomes_de_nomeados_nao_sao_copiados(banco: psycopg.Connection) -> None:
                 "resposta": "Foram nomeados MARIA JOSE DA SILVA e CARLOS FABIANO DE LIMA."}
     r, _ = _perguntar(banco, "professor nomeado em maceió", _llm(resposta=resposta), [_Trecho(texto=texto)])
     assert not r.encontrou
+
+
+def test_editais_recentes_abertura_primeiro(banco: psycopg.Connection) -> None:
+    for territorio, dia, texto in (
+        ("2507507", "2026-12-30", "Concurso público: inscrições abertas para quem já pagou."),
+        ("2507507", "2026-11-02", "O município torna pública a abertura de processo seletivo. Inscrições até 10/01."),
+    ):
+        pagina = banco.execute(
+            "INSERT INTO paginas (diario_id, numero, texto) SELECT id, 1, 'x' FROM diarios "
+            "WHERE territorio_id=%s AND data=%s RETURNING id", (territorio, dia)
+        ).fetchone()[0]
+        banco.execute("INSERT INTO trechos (pagina_id, ordem, texto) VALUES (%s, 0, %s)", (pagina, texto))
+    achados = editais_recentes(banco, territorio_ids=["2507507"])
+    assert [a.data.month for a in achados] == [11, 12]
+    assert editais_recentes(banco, territorio_ids=["2507507"], assunto="enfermeiro") == []
+    assert editais_recentes(banco, uf="AL") == []
+
+
+def test_ato_do_dou_junto_com_outro_usa_so_o_seu_pedaco() -> None:
+    texto = (
+        "Órgão: Ministério da Educação / Instituto A\nProrrogar a validade do Edital 90/2025 de Processo Seletivo"
+        "\n---\nÓrgão: Ministério da Educação / Instituto B\nEDITAL Nº 80, DE 28 DE DEZEMBRO DE 2026 torna pública "
+        "a abertura do Processo Seletivo"
+    )
+    itens = conferir_itens(PanoramaLLM(), [_Trecho(texto=texto, municipio="União", uf="BR")], [], HOJE)
+    assert "Instituto B" in escrever(itens, Lugar(federal=True), HOJE)
+
+
+def test_resposta_sem_sim_ou_nao_usa_a_releitura(banco: psycopg.Connection) -> None:
+    llm = _llm(resposta={**BOA, "resposta": "Professor não se inscreve."}, conferencia={
+        "sim_ou_nao": "sim", "frase": "Ficam abertas as inscrições para 12 vagas de professor",
+        "significado": "pode se inscrever como professor.",
+    })
+    r, _ = _perguntar(banco, "professor pode se inscrever em maceio?", llm, [_Trecho()])
+    assert r.resposta == "Sim. Pode se inscrever como professor."

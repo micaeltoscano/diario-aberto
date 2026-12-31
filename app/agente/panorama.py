@@ -68,7 +68,8 @@ _E_CONCURSO = re.compile(
 )
 _E_OUTRA_COISA = re.compile(
     r"chamamento publico|pregao|concorrencia|licitante|licitacao|dispensa|proponente|credenciamento|"
-    r"convidados institucionais|curso de|capacitacao|cotacao|termo de colaboracao|agricultura familiar"
+    r"convidados institucionais|selecao de entidades|sociedade civil|conselho tutelar|"
+    r"curso de|capacitacao|cotacao|termo de colaboracao|agricultura familiar"
 )
 _ABRE_INSCRICAO = re.compile(
     r"inscricoes (?!homologad|deferid|indeferid|nao |confirmad)|(?:abertura|reabertura|prorrogacao|periodo|prazo)(?: \w+){0,4} "
@@ -83,6 +84,11 @@ _LISTA_DE_INSCRITOS = re.compile(
 _E_O_EDITAL = re.compile(
     r"torna(?:m|r)? public\w+(?: \w+){0,8} (?:realizacao|abertura)|periodo de inscric|"
     r"inscricoes (?:serao|estarao|ficam|abertas)"
+)
+_TORNA_PUBLICO = re.compile(
+    r"torna(?:m|r)? public\w+(?: \w+){0,8} (?:realizacao|abertura)(?: \w+){0,6} "
+    r"(?:concurso|processo seletivo|selecao publica)|inscricoes (?:\w+ ){0,6}(?:concurso|processo seletivo)"
+    r"(?: \w+){0,20} ate|reabert\w+ (?:e prorrog\w+ )?(?:\w+ ){0,8}inscricoes"
 )
 _CHAMA_APROVADO = re.compile(r"convoca|entrega (?:de |dos )?documentos|comparecer")
 
@@ -139,6 +145,7 @@ class Item:
     selecao: str
     cargos: str
     ate: date | None
+    ato_texto: str = ""
 
     def aberto(self, hoje: date) -> bool:
         """Sem prazo no trecho, só conta como aberto se o diário é recente."""
@@ -172,6 +179,13 @@ def _data_escrita(texto: str) -> list[tuple[int, date]]:
         except ValueError:
             continue
     return datas
+
+
+def _pedaco(trecho: TrechoProtocol, frase: str) -> str:
+    """O DOU junta atos de órgãos diferentes com "---": fica só o ato da frase."""
+    partes = trecho.texto.split("\n---\n")
+    chave = normalizar_nome(frase)[:40]
+    return next((p for p in partes if chave and chave in normalizar_nome(p)), trecho.texto)
 
 
 def ler_prazo(valor: str, texto: str) -> date | None:
@@ -209,6 +223,10 @@ def classificar(ato: str, citacao: str, texto: str) -> str:
         return ""
     if _E_OUTRA_COISA.search(normalizar_nome(citacao)) and not _E_CONCURSO.search(normalizar_nome(citacao)):
         return ""
+    if ato == "inscricoes" and not _E_O_EDITAL.search(perto) and re.search(
+        r"prorrog\w+ (?:\w+ ){0,12}validade", perto
+    ):
+        return "validade"
     if ato in ("inscricoes", "resultado", "outro") and _LISTA_DE_INSCRITOS.search(perto):
         return "inscritos"
     if ato == "inscricoes" and not _ABRE_INSCRICAO.search(perto):
@@ -277,14 +295,14 @@ def editais_esquecidos(trechos: list[TrechoProtocol], palavras: list[str], itens
     listados = {i.trecho.id for i in itens if i.ato == "inscricoes"}
     novos = []
     for t in trechos:
-        limpo = normalizar_nome(t.texto)
-        abre = re.search(
-            r"torna(?:m|r)? public\w+(?: \w+){0,8} (?:realizacao|abertura)(?: \w+){0,6} "
-            r"(?:concurso|processo seletivo|selecao publica)", limpo
-        )
-        if t.id in listados or not abre or not combina_com_assunto(palavras, t.texto):
+        if t.id in listados:
             continue
-        novos.append(Item(t, "inscricoes", _nome_da_selecao(t.texto), "", ler_prazo("", t.texto)))
+        for texto in t.texto.split("\n---\n"):
+            limpo = normalizar_nome(texto)
+            abre = _TORNA_PUBLICO.search(limpo)
+            if not abre or _LISTA_DE_INSCRITOS.search(limpo) or not combina_com_assunto(palavras, texto):
+                continue
+            novos.append(Item(t, "inscricoes", _nome_da_selecao(texto), "", ler_prazo("", texto), texto))
     return novos
 
 
@@ -324,22 +342,24 @@ def conferir_itens(
         trecho = next((t for t in candidatos if citacao_confere(bruto.citacao, ocultar_cpfs(t.texto))), None)
         if trecho is None or not combina_com_assunto(palavras, trecho.texto):
             continue
-        ato = classificar(ato, bruto.citacao, trecho.texto)
+        texto = _pedaco(trecho, bruto.citacao)
+        ato = classificar(ato, bruto.citacao, texto)
         if not ato:
             continue
         item = Item(
             trecho,
             ato,
-            _campo(bruto.selecao, trecho.texto, 140),
-            _campo(bruto.cargos, trecho.texto, 120),
-            ler_prazo(bruto.inscricoes_ate, trecho.texto) if ato == "inscricoes" else None,
+            _campo(bruto.selecao, texto, 140),
+            _campo(bruto.cargos, texto, 120),
+            ler_prazo(bruto.inscricoes_ate, texto) if ato == "inscricoes" else None,
+            texto,
         )
         chave = (trecho.municipio, ato, normalizar_nome(item.selecao) or str(trecho.id))
         if chave not in vistos:
             vistos.add(chave)
             itens.append(item)
     itens += editais_esquecidos(trechos, palavras, itens)
-    itens = [i if i.selecao else replace(i, selecao=_nome_da_selecao(i.trecho.texto)) for i in itens]
+    itens = [i if i.selecao else replace(i, selecao=_nome_da_selecao(i.ato_texto or i.trecho.texto)) for i in itens]
     itens = _sem_repetidos(itens)
     if conexao is not None:
         itens = completar_prazos(conexao, itens)
@@ -379,7 +399,7 @@ def _linha(item: Item, hoje: date, com_lugar: bool) -> str:
         else:
             ato += ", veja o prazo na página"
     detalhes = [d for d in (
-        _orgao_federal(t.texto) if uf == "BR" else "",
+        _orgao_federal(item.ato_texto or t.texto) if uf == "BR" else "",
         item.selecao, f"para {item.cargos}" if _diz_algo(item.cargos) else "") if d]
     fim = f". {detalhes[0][0].upper()}{", ".join(detalhes)[1:]}" if detalhes else ""
     return f"• {cabeca}: {ato}{fim}."

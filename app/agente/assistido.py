@@ -46,6 +46,7 @@ from app.agente.responder import (
     _registrar_passo,
 )
 from app.agente.vizinhos import montar_contexto_com_vizinhos
+from app.busca.buscar import editais_recentes
 from app.coleta.pedidos import registrar_pedido_municipio
 from app.llm.base import LLM, ErroLLM, RespostaLLM
 
@@ -382,7 +383,7 @@ def valor_e_de_outra_coisa(pergunta: str, texto: str, trechos: list[TrechoProtoc
 
 
 _PALAVRAS_VAZIAS = frozenset(
-    """seu sua mais menos entre si fica depois segundo sobre ano mes janeiro fevereiro marco abril maio
+    """seu sua mais menos entre si se pode podem deve devem nao fica depois segundo sobre ano mes janeiro fevereiro marco abril maio
     junho julho agosto setembro outubro novembro dezembro oi tudo bem mano cara gente anos moro sou
     tenho sabe acha vale pena fazer precisa preciso levar""".split()
 )
@@ -646,6 +647,14 @@ def _construir(
                 for c in consultas
                 for grupo, uf in grupos
             ]
+            if geral:
+                listas += [
+                    editais_recentes(
+                        conexao, territorio_ids=grupo, uf=uf, data_inicio=ini, data_fim=ate,
+                        assunto=alvo, similaridade=limiar,
+                    )
+                    for grupo, uf in grupos
+                ]
             return juntar_buscas(listas, TRECHOS_PANORAMA if geral else TRECHOS_PARA_LLM)
 
         trechos = rodar(inicio, fim)
@@ -753,6 +762,13 @@ def _construir(
         if not leitura.mesmo_dado or decide == "nao_diz":
             return "", "os trechos não trazem o dado pedido"
         dito = polaridade(texto)
+        if decide in ("sim", "nao") and not dito:
+            # Resposta sem "sim" nem "não": usa a leitura que partiu da frase do diário.
+            fala = _limpar_texto(leitura.significado)
+            existe = any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in usados)
+            if fala and existe and not numeros_sem_apoio(fala, [t.texto for t in usados]):
+                fala = re.sub(r"^(?:sim|n[aã]o)[,.:;]\s*", "", fala, flags=re.IGNORECASE)
+                return f"{'Sim' if decide == 'sim' else 'Não'}. {fala[:1].upper()}{fala[1:]}", ""
         if decide in ("sim", "nao") and dito and dito != decide:
             # As duas leituras discordam: mostra a frase do diário em vez de arriscar.
             if any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in usados):

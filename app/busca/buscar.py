@@ -187,6 +187,52 @@ def _montar_consulta_hibrida(where: str, coluna: str, tipo_sql: str) -> str:
     """
 
 
+def editais_recentes(
+    conexao: psycopg.Connection,
+    *,
+    territorio_ids: list[str] | None = None,
+    uf: str | None = None,
+    data_inicio: date | None = None,
+    data_fim: date | None = None,
+    assunto: str = "",
+    similaridade: float = 0.5,
+    limite: int = 8,
+) -> list[Trecho]:
+    """Aberturas de concurso mais novas do lugar, só pelo índice textual.
+
+    A busca por significado não sabe o que é recente. `similaridade` é a nota dada a estes
+    trechos, que não passam pela comparação de vetores.
+    """
+    linhas = conexao.execute(
+        """
+        WITH q AS (
+            SELECT to_tsquery('portuguese',
+                '((concurso & público) | (processo & seletivo)) & inscrições'
+                ' & (abertura | abertas | reabertas | prorrogadas | torna)') AS base,
+                NULLIF(replace(plainto_tsquery('portuguese', %(assunto)s)::text, ' & ', ' | '), '')::tsquery AS alvo
+        )
+        SELECT t.id, t.texto, d.municipio, d.data, p.numero, d.url, COALESCE(d.uf, '')
+        FROM q, trechos t
+        JOIN paginas p ON p.id = t.pagina_id
+        JOIN diarios d ON d.id = p.diario_id
+        WHERE t.texto_tsv @@ q.base
+          AND (q.alvo IS NULL OR t.texto_tsv @@ q.alvo)
+          AND (%(ids)s::text[] IS NULL OR d.territorio_id = ANY(%(ids)s::text[]))
+          AND (%(uf)s::text IS NULL OR d.uf = %(uf)s::text)
+          AND (%(ini)s::date IS NULL OR d.data >= %(ini)s::date)
+          AND (%(fim)s::date IS NULL OR d.data <= %(fim)s::date)
+        ORDER BY (t.texto ~* 'torna(m|r)?\\s+p[úu]blic[ao]s?\\s.{0,120}(abertura|realiza)|reabertas|prorrogad') DESC,
+                 d.data DESC, t.id
+        LIMIT %(limite)s
+        """,
+        {
+            "assunto": assunto, "ids": territorio_ids, "uf": uf, "ini": data_inicio, "fim": data_fim,
+            "limite": limite,
+        },
+    ).fetchall()
+    return [Trecho(i, str(tx), similaridade, str(m), d, int(n), str(u), str(e)) for i, tx, m, d, n, u, e in linhas]
+
+
 def buscar(
     conn: psycopg.Connection,
     pergunta: str,
