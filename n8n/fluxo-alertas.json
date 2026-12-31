@@ -1,0 +1,364 @@
+{
+  "name": "Diário Aberto - Alertas Diários",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "10000000-0000-4000-8000-000000000001",
+      "name": "Agendamento Diario",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.DIARIO_API_URL || 'http://api:8000') + '/interno/coletas' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.TOKEN_INTERNO || '') }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"dias\": 7}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "10000000-0000-4000-8000-000000000002",
+      "name": "Iniciar Coleta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "10000000-0000-4000-8000-000000000003",
+      "name": "Aguardar Coleta",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        620,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.DIARIO_API_URL || 'http://api:8000') + '/interno/coletas/' + $json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.TOKEN_INTERNO || '') }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "10000000-0000-4000-8000-000000000004",
+      "name": "Consultar Coleta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const status = $json.status;\nconst id = $json.id;\nconst maxTentativas = 60;\nconst continuar = status === 'em_andamento' && $runIndex < maxTentativas;\n\nif (status === 'erro') {\n  throw new Error(`Coleta ${id} falhou: ${$json.erro || 'erro desconhecido'}`);\n}\n\nif (status === 'em_andamento' && $runIndex >= maxTentativas) {\n  throw new Error(`Coleta ${id} excedeu o tempo limite de espera.`);\n}\n\nreturn [{ json: { id, status, continuar } }];"
+      },
+      "id": "10000000-0000-4000-8000-000000000005",
+      "name": "Avaliar Coleta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-coleta-concluida",
+              "leftValue": "={{ $json.continuar }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "10000000-0000-4000-8000-000000000006",
+      "name": "Coleta Concluida",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.DIARIO_API_URL || 'http://api:8000') + '/interno/alertas/pendentes' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.TOKEN_INTERNO || '') }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "10000000-0000-4000-8000-000000000007",
+      "name": "Buscar Pendentes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const alertas = Array.isArray($json.alertas) ? $json.alertas : [];\nif (alertas.length === 0) {\n  return [];\n}\n\nconst porEmail = new Map();\nfor (const alerta of alertas) {\n  const destinatario = String(alerta.email || '').trim().toLowerCase();\n  if (!destinatario) {\n    continue;\n  }\n  if (!porEmail.has(destinatario)) {\n    porEmail.set(destinatario, []);\n  }\n  porEmail.get(destinatario).push(alerta);\n}\n\nconst saida = [];\nfor (const [destinatario, lista] of porEmail.entries()) {\n  const linhas = [\n    `Olá! Encontramos ${lista.length} novo(s) alerta(s) no Diário Aberto:`,\n    '',\n  ];\n  const alertaIds = [];\n\n  for (const item of lista) {\n    alertaIds.push(item.id);\n    linhas.push(`- [alerta #${item.id}] Tema: ${item.tema}`);\n    linhas.push(`  Diário: ${item.municipio} | Data: ${item.data} | Página: ${item.pagina}`);\n    linhas.push(`  Resumo: ${item.resumo}`);\n    linhas.push(`  Link: ${item.link}`);\n    linhas.push('');\n  }\n\n  linhas.push('Aviso: este resumo é gerado automaticamente e não substitui a leitura do diário oficial.');\n\n  saida.push({\n    json: {\n      destinatario,\n      assunto: `Diário Aberto: ${lista.length} novo(s) alerta(s)`,\n      corpo_texto: linhas.join('\\n'),\n      alerta_ids: alertaIds,\n    },\n  });\n}\n\nreturn saida;"
+      },
+      "id": "10000000-0000-4000-8000-000000000008",
+      "name": "Agrupar por Destinatario",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_REMETENTE || 'diario-aberto@example.com' }}",
+        "toEmail": "={{ $json.destinatario }}",
+        "subject": "={{ $json.assunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.corpo_texto }}",
+        "options": {}
+      },
+      "id": "10000000-0000-4000-8000-000000000009",
+      "name": "Enviar Email SMTP",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1940,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const saida = [];\nconst itens = $input.all();\nfor (let i = 0; i < itens.length; i++) {\n  const origem = $('Agrupar por Destinatario').itemMatching(i);\n  const ids = (origem && origem.json && Array.isArray(origem.json.alerta_ids))\n    ? origem.json.alerta_ids\n    : [];\n  for (const alerta_id of ids) {\n    saida.push({ json: { alerta_id } });\n  }\n}\nreturn saida;"
+      },
+      "id": "10000000-0000-4000-8000-000000000010",
+      "name": "Separar IDs Enviados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.DIARIO_API_URL || 'http://api:8000') + '/interno/alertas/' + $json.alerta_id + '/enviado' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.TOKEN_INTERNO || '') }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "10000000-0000-4000-8000-000000000011",
+      "name": "Marcar como Enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        2380,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Agendamento Diario": {
+      "main": [
+        [
+          {
+            "node": "Iniciar Coleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar Coleta": {
+      "main": [
+        [
+          {
+            "node": "Aguardar Coleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar Coleta": {
+      "main": [
+        [
+          {
+            "node": "Consultar Coleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Coleta": {
+      "main": [
+        [
+          {
+            "node": "Avaliar Coleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avaliar Coleta": {
+      "main": [
+        [
+          {
+            "node": "Coleta Concluida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Coleta Concluida": {
+      "main": [
+        [
+          {
+            "node": "Buscar Pendentes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aguardar Coleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Pendentes": {
+      "main": [
+        [
+          {
+            "node": "Agrupar por Destinatario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupar por Destinatario": {
+      "main": [
+        [
+          {
+            "node": "Enviar Email SMTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Email SMTP": {
+      "main": [
+        [
+          {
+            "node": "Separar IDs Enviados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar IDs Enviados": {
+      "main": [
+        [
+          {
+            "node": "Marcar como Enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Fortaleza"
+  },
+  "active": false
+}

@@ -1,0 +1,44 @@
+[project]
+name = "diario-aberto"
+version = "0.1.0"
+description = "API para consulta a diários oficiais municipais com citação de fontes"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=0.40,<2.0",
+    "boto3[crt]>=1.41.0,<2.0",
+    "fastapi>=0.115,<1.0",
+    "httpx>=0.27,<1.0",
+    "langgraph>=1.0,<2.0",
+    "mcp>=2.4.1",
+    "pgvector>=0.3,<1.0",
+    "psycopg[binary,pool]>=3.2,<4.0",
+    "pydantic-settings>=2.6,<3.0",
+    "pypdf>=5.0,<7.0",
+    "sentence-transformers>=5.0,<7.0",
+    "torch>=2.5,<3.0",
+    "uvicorn>=0.32,<1.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<10.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+# No Linux (inclusive na imagem Docker arm64), usa torch só de CPU para reduzir tamanho e evitar CUDA.
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,88 @@
+# syntax=docker/dockerfile:1
+# Imagem de produção somente da API para AWS Lambda (arm64) com Lambda Web Adapter.
+#
+# Exemplo de montagem (o token do Hugging Face entra só via BuildKit secret, nunca em camadas):
+#   docker build --platform linux/arm64 -f Dockerfile.lambda \
+#     --secret id=hf_token,env=HF_TOKEN \
+#     -t diario-aberto-lambda:latest .
+
+FROM python:3.12-slim AS builder
+
+COPY --from=ghcr.io/astral-sh/uv:0.12.18 /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    HF_HOME=/cache/huggingface
+
+COPY pyproject.toml uv.lock ./
+
+# --mount=type=cache evita gravar os ~1,2 GB de cache do uv na camada da imagem.
+# No Linux (arm64), pyproject.toml já aponta torch para o índice pytorch-cpu.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --no-install-project && \
+    uv pip uninstall --python /app/.venv/bin/python anthropic mcp
+
+# Baixa o EmbeddingGemma 300M apenas durante a montagem usando o segredo montado em tmpfs.
+# O token nunca é definido como ARG/ENV nem gravado no disco ou nas camadas.
+RUN --mount=type=secret,id=hf_token \
+    mkdir -p /cache/huggingface && \
+    /app/.venv/bin/python <<'PY'
+from pathlib import Path
+import torch
+from sentence_transformers import SentenceTransformer
+
+caminho_segredo = Path("/run/secrets/hf_token")
+token = caminho_segredo.read_text(encoding="utf-8").strip() if caminho_segredo.exists() else ""
+if not token:
+    raise SystemExit("Segredo hf_token ausente ou vazio. Passe --secret id=hf_token,env=HF_TOKEN.")
+
+try:
+    SentenceTransformer("google/embeddinggemma-300m", token=token, model_kwargs={"dtype": torch.float32})
+except Exception as erro:
+    mensagem = str(erro).replace(token, "***")
+    raise SystemExit(f"Falha ao baixar EmbeddingGemma: {mensagem}")
+
+print("EmbeddingGemma gravado no cache da imagem.")
+PY
+
+FROM python:3.12-slim AS runtime
+
+# Versão fixada do AWS Lambda Web Adapter (estável v1.1.0, lançada em set/2026).
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/app/.venv/bin:$PATH" \
+    HF_HOME=/cache/huggingface \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    AMBIENTE=producao \
+    LLM_PROVEDOR=bedrock \
+    PORT=8000 \
+    AWS_LWA_PORT=8000 \
+    AWS_LWA_READINESS_CHECK_PROTOCOL=tcp
+
+COPY --from=builder /app/.venv /app/.venv
+COPY --from=builder /cache/huggingface /cache/huggingface
+
+# Copia apenas o código necessário para subir a API (sem migrações, MCP, monitoramento, n8n, tela, evals ou testes).
+# app/alertas e app/coleta entram porque app/api/main.py importa app/api/interno.py no carregamento do módulo;
+# sem TOKEN_INTERNO no Lambda, as rotas /interno/* permanecem fechadas (503).
+COPY app/__init__.py app/config.py app/db.py ./app/
+COPY app/api ./app/api
+COPY app/agente ./app/agente
+COPY app/busca ./app/busca
+COPY app/llm ./app/llm
+COPY app/alertas ./app/alertas
+COPY app/coleta ./app/coleta
+
+EXPOSE 8000
+
+# Migrações NÃO rodam no cold start do Lambda; rode python -m app.migrar do seu computador contra o Neon.
+CMD ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

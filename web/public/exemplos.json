@@ -1,0 +1,58 @@
+[
+  {
+    "pergunta": "Qual é a duração mínima da avaliação psicológica da Guarda Civil Municipal e que tipo de caneta precisa levar?",
+    "resposta": "A avaliação tem duração mínima de 3 horas e o candidato deve levar caneta esferográfica de tinta azul ou preta, fabricada em material transparente.",
+    "fontes": [
+      {
+        "municipio": "Maceió",
+        "data": "2026-10-29",
+        "pagina": 14,
+        "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+        "trecho": "A Avaliação Psicológica terá duração mínima de 3 (três) horas."
+      }
+    ],
+    "provisorio": true
+  },
+  {
+    "pergunta": "Em novembro de 2026, a Câmara Municipal de Maceió definiu que candidato negro aprovado dentro das vagas gerais ocupa vaga de cota?",
+    "resposta": "Não. Pela Lei Municipal nº 7.332/2023 (que reserva 20% das vagas a pessoas negras), candidatos negros aprovados dentro do número de vagas da ampla concorrência são computados na ampla concorrência e não consomem vaga reservada.",
+    "fontes": [
+      {
+        "municipio": "Maceió",
+        "data": "2026-11-27",
+        "pagina": 27,
+        "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+        "trecho": "os candidatos negros aprovados dentro do número de vagas oferecido para ampla concorrência não serão computados para efeito do preenchimento das vagas reservadas"
+      }
+    ],
+    "provisorio": true
+  },
+  {
+    "pergunta": "Em dezembro de 2026, o IPLAM definiu quantos dias de recesso o estagiário tem direito e como fica o período proporcional?",
+    "resposta": "30 dias quando o estágio tiver duração igual ou superior a 1 ano; quando inferior, recesso proporcional de 2,5 dias por mês de estágio (sem adicional de um terço).",
+    "fontes": [
+      {
+        "municipio": "Maceió",
+        "data": "2026-12-02",
+        "pagina": 27,
+        "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+        "trecho": "O recesso proporcional será calculado à razão de 2,5 (dois e meio) dias por mês de estágio."
+      }
+    ],
+    "provisorio": true
+  },
+  {
+    "pergunta": "Qual é a duração máxima do contrato temporário dos convocados no processo seletivo da educação (PSS/2026) de Maceió?",
+    "resposta": "Período máximo de 12 meses.",
+    "fontes": [
+      {
+        "municipio": "Maceió",
+        "data": "2026-12-04",
+        "pagina": 17,
+        "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf",
+        "trecho": "As vagas disponíveis para escolha destinam-se à contratação por tempo determinado, pelo período máximo de 12 (doze) meses."
+      }
+    ],
+    "provisorio": true
+  }
+]

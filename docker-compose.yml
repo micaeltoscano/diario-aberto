@@ -1,0 +1,64 @@
+name: diario-aberto
+
+services:
+  banco:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-diario}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-diario}
+      POSTGRES_DB: ${POSTGRES_DB:-diario_aberto}
+    ports:
+      - "127.0.0.1:${BANCO_PORTA:-5432}:5432"
+    volumes:
+      - dados_banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-diario} -d $${POSTGRES_DB:-diario_aberto}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-diario}:${POSTGRES_PASSWORD:-diario}@banco:5432/${POSTGRES_DB:-diario_aberto}
+      QUERIDO_DIARIO_URL: ${QUERIDO_DIARIO_URL:-https://api.queridodiario.org.br}
+      TERRITORIO_ID: ${TERRITORIO_ID:-2704302}
+      MUNICIPIO: ${MUNICIPIO:-Maceió}
+      TEMA: ${TEMA:-concursos}
+      LLM_PROVEDOR: ${LLM_PROVEDOR:-falso}
+      LLM_MODELO: ${LLM_MODELO:-}
+      AWS_REGION: ${AWS_REGION:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_HOME: /cache/huggingface
+      LIMIAR_SIMILARIDADE: ${LIMIAR_SIMILARIDADE:-0.63}
+      TAMANHO_MAX_PERGUNTA: ${TAMANHO_MAX_PERGUNTA:-1000}
+      DIAS_RETENCAO_CONSULTAS: ${DIAS_RETENCAO_CONSULTAS:-30}
+      AGENTE_MODO: ${AGENTE_MODO:-grafo}
+      BUSCA_MODO: ${BUSCA_MODO:-hibrida}
+      EMBEDDING_DIMENSOES: ${EMBEDDING_DIMENSOES:-256}
+      LIMITE_PERGUNTAS_POR_IP_HORA: ${LIMITE_PERGUNTAS_POR_IP_HORA:-10}
+      TETO_DIARIO_LLM_USD: ${TETO_DIARIO_LLM_USD:-0.50}
+      SAL_IP: ${SAL_IP:-}
+      CONFIAR_PROXY: ${CONFIAR_PROXY:-false}
+      CORS_ORIGENS: ${CORS_ORIGENS:-https://micaeltoscano.github.io,http://localhost:5173,http://127.0.0.1:5173}
+    volumes:
+      - cache_huggingface:/cache/huggingface
+    ports:
+      - "127.0.0.1:${API_PORTA:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  dados_banco:
+  cache_huggingface:

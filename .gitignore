@@ -1,0 +1,21 @@
+# Ambiente local e segredos
+.env
+.env.*
+!.env.example
+
+# Python e testes
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Dados baixados (diários em PDF/texto)
+dados/
+*.pdf
+
+# Sistema operacional e editor
+.DS_Store
+.vscode/
+.idea/
+.neon

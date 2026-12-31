@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2237F5">
+  <meta name="description" content="Pergunte sobre concursos e seleções no Diário Oficial do seu município e veja a página onde está escrito.">
+  <title>Diário Aberto</title>
+</head>
+<body>
+  <div id="app" data-estado="inicio">
+
+    <!-- Início e busca dividem a mesma tela: a parede não pode ser recriada entre um estado e outro -->
+    <main class="abertura" id="abertura">
+      <div class="abertura-texto">
+        <strong class="marca-site">Diário Aberto</strong>
+        <div class="abertura-centro">
+          <h1 id="titulo-abertura" tabindex="-1">O Diário Oficial responde.</h1>
+          <form id="form" novalidate>
+            <label for="pergunta">Pergunte sobre concursos e seleções do seu município. Eu mostro a página onde está escrito.</label>
+            <div class="campo">
+              <textarea id="pergunta" rows="2" maxlength="1000" placeholder="Teve convocação para professor em Patos?" aria-describedby="mensagem registro"></textarea>
+              <button type="submit" id="enviar" aria-label="Perguntar">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+              </button>
+            </div>
+            <div id="mensagem" role="alert"></div>
+            <div class="exemplos" id="exemplos"></div>
+          </form>
+          <p id="status" class="status" role="status"></p>
+          <section id="reserva" class="reserva" aria-label="Exemplos gravados e links do projeto" hidden></section>
+        </div>
+        <p id="registro" class="registro">Sua pergunta fica registrada e é apagada após 30 dias. A resposta não substitui a leitura do diário oficial. Usa só dados públicos de diários oficiais.</p>
+      </div>
+      <div class="parede" aria-hidden="true"><div class="plano" id="plano"></div></div>
+    </main>
+
+    <main class="resultado" id="resultado" hidden>
+      <header class="topo">
+        <strong class="marca-site">Diário Aberto</strong>
+        <button type="button" class="botao-nova" id="nova">Nova pergunta</button>
+      </header>
+      <div id="conteudo" class="conteudo"></div>
+    </main>
+
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

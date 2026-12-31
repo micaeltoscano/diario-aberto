@@ -1,0 +1,71 @@
+name: Publicar tela no GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # Por padrão o Vite lê web/.env.production. Se você cadastrar Variables
+      # no repositório (Settings -> Secrets and variables -> Actions -> Variables),
+      # elas sobrescrevem apenas quando não estiverem vazias.
+      - name: Gerar build estático
+        env:
+          VAR_API_URL: ${{ vars.VITE_API_URL }}
+          VAR_VIDEO_URL: ${{ vars.VITE_VIDEO_URL }}
+          VAR_CODIGO_URL: ${{ vars.VITE_CODIGO_URL }}
+        run: |
+          if [ -n "$VAR_API_URL" ]; then export VITE_API_URL="$VAR_API_URL"; fi
+          if [ -n "$VAR_VIDEO_URL" ]; then export VITE_VIDEO_URL="$VAR_VIDEO_URL"; fi
+          if [ -n "$VAR_CODIGO_URL" ]; then export VITE_CODIGO_URL="$VAR_CODIGO_URL"; fi
+          npm run build
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Enviar artefato do Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

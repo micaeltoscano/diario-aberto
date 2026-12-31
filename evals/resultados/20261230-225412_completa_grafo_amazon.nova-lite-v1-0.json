@@ -1,0 +1,1317 @@
+{
+  "etapa": "completa",
+  "modo": "grafo",
+  "nao_mede_qualidade": false,
+  "aviso_qualidade": null,
+  "executado_em": "2026-12-30T22:54:12.545970-03:00",
+  "data_referencia": "2026-12-30",
+  "configuracao": {
+    "modelo_embedding": "google/embeddinggemma-300m",
+    "llm_provedor": "bedrock",
+    "llm_modelo": "amazon.nova-lite-v1:0",
+    "limiar_similaridade": 0.63,
+    "limite": 5,
+    "modo": "grafo"
+  },
+  "resumo": {
+    "total_perguntas": 30,
+    "total_com_resposta": 20,
+    "total_sem_resposta": 10,
+    "fonte_certa": 14,
+    "meta_fonte": 16,
+    "atingiu_meta_fonte": false,
+    "nao_encontrei_certo": 10,
+    "meta_nao_encontrei": 9,
+    "atingiu_meta_nao_encontrei": true,
+    "custo_total": 0.004835,
+    "tokens_entrada": 72165,
+    "tokens_saida": 2116,
+    "chamadas_llm": 32,
+    "teto_custo": 0.04,
+    "interrompido_por_teto": false,
+    "perguntas_avaliadas": 30,
+    "tempo_total_ms": 52141,
+    "tempo_medio_ms": 1738.0,
+    "quantidade_para_revisao_manual": 15
+  },
+  "revisao_manual": [
+    {
+      "id": "p01",
+      "tem_resposta": true,
+      "pergunta": "Onde e a que horas acontece a avaliação psicológica do concurso da Guarda Civil Municipal de Maceió?",
+      "resposta": "A avaliação psicológica do concurso da Guarda Civil Municipal de Maceió acontece no dia 01/11/2026, das 09h00 às 12h00, no Instituto de Educação Física e Esporte da Universidade Federal de Alagoas (IEFE/UFAL), Campus A.C. Simões, Av. Lourival de Melo Mota, s/n - Tabuleiro do Martins, Maceió/AL, CEP: 57072-900.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "estão indicados no Anexo I deste Edital de Convocação do cargo de Guarda Civil \nMunicipal, publicado nos endereços eletrônicos da COPEVE/UFAL, www.copeve.ufal.br, e da FUNDEPES, www.fundepes.br. \n1.3. A Avaliação Psicológica será realizada em conformidade c om o disposto no item 15 do Edital nº 01/2026, de 04 de março de 2026, que dispõe \nsobre as normas de participação do candidato nesta etapa do Concurso Público. \n1.4. A Avaliação Psicológica terá caráter exclusivamente eliminatório, nos termos do subitem 15.1 do Edital nº 01/2026, de 04 de março de 2026. \n1.5. O candidato considerado inapto na Avaliação Psicológica ou que não comparecer à avaliação, no local, na data e no horário pre visto para a sua \nrealização será eliminado do concurso público. \n1.6. A Avaliação Psicológica será realizada no dia 01/11/2026, conforme o ANEXO III do Edital nº 01/2026, de 04 de março de 2026. \n1.7. Os candidatos convocados para esta etapa do concurso deverão comparecer no dia 01/11/2026, no horário compreendido entre 08h0 0 e 08h40, \nno Instituto de Educação Física e Esporte da Universidade Federal de Alagoas (IEFE/UFAL), Campus A.C. Simões, Av. Lourival de  Melo Mota, s/n \n- Tabuleiro do Martins, Maceió/AL, CEP: 57072-900. \n1.7.1. É de responsabilidade exclusiva do candidato a identific ação correta do local de realização da Avaliação Psicológica e o comparecimento no \nhorário determinado. \n1.7.2. Os portões serão abertos às 08h00 e fechados às 08h40 e a Avaliação Psicológica terá início às 09h00. \n1.7.3. O cartão de inscrição dos candidatos convocados para esta etapa, contendo informações referentes à data, ao horário e ao local de realização da"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "de recurso. \nResultado Final da Avaliação Psicológica \n2.24. O resultado final da Avaliação Psicológica será publicado na data provável indicada no ANEXO III do Edital nº 01/2026, de 04 de março de \n2026, nos endereços eletrônicos da COPEVE/UFAL e da FUNDEPES. \n3. CALENDÁRIO \n3.  \n3.1. Ficam mantidas as datas prováveis de divulgação do Resultado preliminar da Avaliação Psicológica, de realização das entrevist as devolutivas \ndos candidatos inaptos, do período de recursos contra o resultado preliminar e de divulgação do Resultado final da A valiação Psicológica, conforme \nCalendário do Concurso Público – ANEXO III do Edital nº 01/2026, de 04 de março de 2026. \n4. DISPOSIÇÕES FINAIS \n4.  \n4.1. Integra este Edital de Convocação o Edital de abertura do certame nº 01/2026, de 04 de março de 2026, pub licado nos endereços eletrônicos \nwww.copeve.ufal.br e www.fundepes.br, não podendo o candidato alegar desconhecimento de seu conteúdo. \n4.2. Todos os horários citados neste Edital de Convocação referem-se ao horário local (Estado de Alagoas). \n4.3. Eventuais dúvidas de candidatos deverão ser direcionadas à FUNDEPES e à COPEVE/UFAL, para o e -mail: candidatos@fundepes.br ou pelo \ncontato telefônico (82) 3214-1692, das 8h00 às 12h00 e das 13h00 às 17h00, de segunda a sexta-feira, exceto feriados. \n  \nMaceió/AL, 16 de outubro de 2026. \n  \nRODRIGO CUNHA \nPrefeito do Município de Maceió/AL \n  \nTHIAGO PRADO OLIVEIRA SILVEIRA \nSecretário Municipal de Segurança Cidadã/SEMSC \n  \nMARY ANNE DE SOUZA ROCHA \nSecretária Municipal de Gestão de Pessoas e Patrimônio/SEMGE \n  \nANEXO I \nRELAÇÃO DE CANDIDATOS CONVOCADOS PARA REALIZAÇÃO DA AVALIAÇÃO PSICOLÓGICA \nCARGO DE GUARDA CIVIL MUNICIPAL \n  \nConcurso Público Guarda Civil Municipal de Maceió - Ed. 01 /2026"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p03",
+      "tem_resposta": true,
+      "pergunta": "No concurso da Guarda Civil Municipal de Maceió, o candidato considerado inapto na avaliação psicológica pode saber o motivo?",
+      "resposta": "Não, o candidato considerado inapto na avaliação psicológica não pode saber o motivo.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "estão indicados no Anexo I deste Edital de Convocação do cargo de Guarda Civil \nMunicipal, publicado nos endereços eletrônicos da COPEVE/UFAL, www.copeve.ufal.br, e da FUNDEPES, www.fundepes.br. \n1.3. A Avaliação Psicológica será realizada em conformidade c om o disposto no item 15 do Edital nº 01/2026, de 04 de março de 2026, que dispõe \nsobre as normas de participação do candidato nesta etapa do Concurso Público. \n1.4. A Avaliação Psicológica terá caráter exclusivamente eliminatório, nos termos do subitem 15.1 do Edital nº 01/2026, de 04 de março de 2026. \n1.5. O candidato considerado inapto na Avaliação Psicológica ou que não comparecer à avaliação, no local, na data e no horário pre visto para a sua \nrealização será eliminado do concurso público. \n1.6. A Avaliação Psicológica será realizada no dia 01/11/2026, conforme o ANEXO III do Edital nº 01/2026, de 04 de março de 2026. \n1.7. Os candidatos convocados para esta etapa do concurso deverão comparecer no dia 01/11/2026, no horário compreendido entre 08h0 0 e 08h40, \nno Instituto de Educação Física e Esporte da Universidade Federal de Alagoas (IEFE/UFAL), Campus A.C. Simões, Av. Lourival de  Melo Mota, s/n \n- Tabuleiro do Martins, Maceió/AL, CEP: 57072-900. \n1.7.1. É de responsabilidade exclusiva do candidato a identific ação correta do local de realização da Avaliação Psicológica e o comparecimento no \nhorário determinado. \n1.7.2. Os portões serão abertos às 08h00 e fechados às 08h40 e a Avaliação Psicológica terá início às 09h00. \n1.7.3. O cartão de inscrição dos candidatos convocados para esta etapa, contendo informações referentes à data, ao horário e ao local de realização da"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "ANEXO I \nRELAÇÃO DE CANDIDATOS CONVOCADOS PARA REALIZAÇÃO DA AVALIAÇÃO PSICOLÓGICA \nCARGO DE GUARDA CIVIL MUNICIPAL \n  \nConcurso Público Guarda Civil Municipal de Maceió - Ed. 01 /2026 \nCargo: 01 - GUARDA CIVIL MUNICIPAL DE MACEIÓ \n  \nCONVOCADOS(AS) PARA A AVALIAÇÃO PSICOLÓGICA \n  \nInscrição Nome Situação \n2032857 AGNES FERNANDA COSTA DA SILVA CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n205091 1 ALANE MORAES ALENCAR CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2073029 ALBERTO PEREIRA DE OLIVEIRA CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2010007 ALEXSANDRO DE OLIVEIRA COSTA CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2015702 ALLISSON DA SILVA PEPEU CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2015893 ANDERSON KLECIO SANTOS SILVA CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2012262 ANDRE LUIZ DAMASCENO CAVALCANTE CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2008141 ANDREA TERESA DE MELO LOUREIRO CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2013120 ANNE ALICE SANTOS LEITE CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2010404 ARQUILANIO OLIVEIRA FERNANDES CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "de recurso. \nResultado Final da Avaliação Psicológica \n2.24. O resultado final da Avaliação Psicológica será publicado na data provável indicada no ANEXO III do Edital nº 01/2026, de 04 de março de \n2026, nos endereços eletrônicos da COPEVE/UFAL e da FUNDEPES. \n3. CALENDÁRIO \n3.  \n3.1. Ficam mantidas as datas prováveis de divulgação do Resultado preliminar da Avaliação Psicológica, de realização das entrevist as devolutivas \ndos candidatos inaptos, do período de recursos contra o resultado preliminar e de divulgação do Resultado final da A valiação Psicológica, conforme \nCalendário do Concurso Público – ANEXO III do Edital nº 01/2026, de 04 de março de 2026. \n4. DISPOSIÇÕES FINAIS \n4.  \n4.1. Integra este Edital de Convocação o Edital de abertura do certame nº 01/2026, de 04 de março de 2026, pub licado nos endereços eletrônicos \nwww.copeve.ufal.br e www.fundepes.br, não podendo o candidato alegar desconhecimento de seu conteúdo. \n4.2. Todos os horários citados neste Edital de Convocação referem-se ao horário local (Estado de Alagoas). \n4.3. Eventuais dúvidas de candidatos deverão ser direcionadas à FUNDEPES e à COPEVE/UFAL, para o e -mail: candidatos@fundepes.br ou pelo \ncontato telefônico (82) 3214-1692, das 8h00 às 12h00 e das 13h00 às 17h00, de segunda a sexta-feira, exceto feriados. \n  \nMaceió/AL, 16 de outubro de 2026. \n  \nRODRIGO CUNHA \nPrefeito do Município de Maceió/AL \n  \nTHIAGO PRADO OLIVEIRA SILVEIRA \nSecretário Municipal de Segurança Cidadã/SEMSC \n  \nMARY ANNE DE SOUZA ROCHA \nSecretária Municipal de Gestão de Pessoas e Patrimônio/SEMGE \n  \nANEXO I \nRELAÇÃO DE CANDIDATOS CONVOCADOS PARA REALIZAÇÃO DA AVALIAÇÃO PSICOLÓGICA \nCARGO DE GUARDA CIVIL MUNICIPAL \n  \nConcurso Público Guarda Civil Municipal de Maceió - Ed. 01 /2026"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "Resoluções COMED nº 03/2021 e nº \n02/2025 e todas as disposições em contrário. \n  \nMaceió, AL, 27 de Outubro de 2026. \n  \nJULIANO MATIAS DE BRITO \nPresidente \n \nPublicado por: \nEvandro José Cordeiro \nCódigo Identificador:60B2CC83 \n \nSECRETARIA MUNICIPAL DE SEGURANÇA CIDADÃ - SEMSC \nEDITAL Nº. 005/2026, DE 16 DE OUTUBRO DE 2026. \n \nRetificação publicada no Diário Oficial do Município de Maceió em 29/10/2026. \n  \nCONCURSO PÚBLICO PARA PROVIMENTO DE VAGAS E FORMAÇÃO DE CADASTRO DE RESERVA PARA A CARREIRA \nDE GUARDA CIVIL MUNICIPAL \nCONVOCAÇÃO DOS CANDIDATOS DO CARGO DE GUARDA CIVIL MUNICIPAL PARA A ETAPA DE AVALIAÇÃO \nPSICOLÓGICA DO CONCURSO PÚBLICO REGIDO PELO EDITAL Nº. 001/2026, DE 04 DE MARÇO DE 2026. \nO Prefeito do Município de Maceió, o Secretário Municipal de Segurança Cidadã e a Secretária Municipal de Gestão de Pessoas e Patrimônio, no \nuso de suas atribuições, CONVOCAM os candidatos aprovados no Teste de Aptidão Física – TAF, etapa anterior do Concurso Público regido pelo \nEdital nº 01/2026, de 04 de março de 2026, para a realiz ação da etapa de AVALIAÇÃO PSICOLÓGICA, nos termos do item 15 do referido Edital \ne das informações constantes deste Edital de Convocação. \n1. INSTRUÇÕES GERAIS PARA A AVALIAÇÃO PSICOLÓGICA \n1.1. Ficam convocados para a Avaliação Psicológica todos os candidat os para o cargo de Guarda Civil Municipal aprovados na etapa anterior do \nconcurso público (Teste de Aptidão Física – TAF), nos termos do subitem 15.7.1 do Edital nº 01/2026, de 04 de março de 2026. \n1.2. Os candidatos convocados para a Avaliação Psicológica  estão indicados no Anexo I deste Edital de Convocação do cargo de Guarda Civil \nMunicipal, publicado nos endereços eletrônicos da COPEVE/UFAL, www.copeve.ufal.br, e da FUNDEPES, www.fundepes.br."
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p04",
+      "tem_resposta": true,
+      "pergunta": "No edital retificado em outubro de 2026, qual foi o prazo para entrar com recurso contra o resultado preliminar da avaliação psicológica da Guarda Civil Municipal de Maceió?",
+      "resposta": "O prazo para entrar com recurso contra o resultado preliminar da avaliação psicológica foi de 23/11/2026 às 00h00 até 25/11/2026 às 23:59.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "ANO XXXI - Maceió/AL, Quinta-Feira, 29 de Outubro de 2026 - Nº 7517a - Edição Extraordinária \n \nwww.diariomunicipal.com.br/maceio                                                                                   16 \n2.11. A Avaliação Psicológica resultará em laudo psicológico descritivo e conclusivo, fundamentado nas técnicas e instrumentos psic ológicos \naplicados, indicando a condição de apto ou inapto para o exercício do cargo. \nResultado preliminar da Avaliação Psicológica \n2.12. O resultado preliminar da Avaliação Psicológica será publicado na data provável indicada no ANEXO III do Edital nº 01/2026, d e 04 de março \nde 2026, nos endereços eletrônicos da COPEVE/UFAL e da FUNDEPES. \n2.13. Não haverá divulgação da classificação obtida pelos candidatos no resultado preliminar da Avaliação Psicológica, uma vez que s omente será \natribuída classificação dos candidatos após a avaliação dos recursos. \n2.14. Após a divulgação do resultado preliminar, a COPEVE/UFAL e a FUNDEPES disponibilizarão informações relativas à data, ao horário, ao \nlocal e aos profissionais habilitados para a realização da entrevista devolutiva mencionada no subitem 2.10.2, nos casos de inaptidão. \nInterposição de Recursos da Avaliação Psicológica \n2.15. Os candidatos terão o prazo disposto no ANEXO III do Edital nº 01/2026, de 04 de março de 2026, para interposição de recursos . O prazo para \ninterposição de recurso será iniciado às 00h00 do dia 23/11/2026 até às 23:59 do dia 25/11/2 026 no endereço eletrônico da COPEVE/UFAL, \ndevendo o envio do recurso se dar exclusivamente pelo sistema de inscrições da COPEVE/UFAL. \n2.16. Para recorrer contra o resultado preliminar da Avaliação Psicológica, o candidato deverá seguir as instruções const antes no endereço eletrônico"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p05",
+      "tem_resposta": true,
+      "pergunta": "Em novembro de 2026, segundo o parecer publicado pela Câmara Municipal de Maceió, candidato negro aprovado dentro das vagas gerais ocupa vaga de cota?",
+      "resposta": "Sim, segundo o Parecer Administrativo nº 01/2026 da Câmara Municipal de Maceió, um candidato negro aprovado dentro das vagas gerais ocupa uma vaga de cota, sendo computado na ampla concorrência, desde que preservadas as vagas reservadas para candidatos negros fora desse quantitativo, observados a alternância e a proporcionalidade.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 26,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "de 2026.\nBRUNA BRASILEIRO QUEIROZ\nPresidente do CMDCA/Maceió\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:18DE2ABB\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nCONSULTA JURÍDICA SOBRE O CÔMPUTO DE\nCANDIDATA NOMEADA PELO SISTEMA DE RESERV A DE\nV AGAS E CLASSIFICADA DENTRO DAS V AGAS DE AMPLA\nCONCORRÊNCIA – CONCURSO PÚBLICO Nº. 001/2024. /\nPROCESSO N°: 11260024 / 2026.\nPARECER ADMINISTRATIVO Nº. 001/2026\nPROCESSO N°: 11260024 / 2026.\nINTERESSADO: SUPERINTENDÊNCIA\nASSUNTO: CONSULTA JURÍDICA SOBRE O CÔMPUTO DE\nCANDIDATA NOMEADA PELO SISTEMA DE RESERV A DE\nV AGAS E CLASSIFICADA DENTRO DAS V AGAS DE AMPLA\nCONCORRÊNCIA – CONCURSO PÚBLICO Nº. 001/2024\nEMENTA:\nCONSULTA  JURÍDICA.  CONCURSO  PÚBLICO  MUNICIPAL.\nRESERV A  DE  V AGAS  PARA  CANDIDATOS  NEGROS.  LEI\nMUNICIPAL Nº 7.332/2023. CANDIDATO APROV ADO DENTRO\nDO  NÚMERO  DE  V AGAS  DA  AMPLA  CONCORRÊNCIA.\nCÔMPUTO NA AMPLA CONCORRÊNCIA. ART. 5º, §1º, DA LEI\nNº  7.332/2023  E  REGRA  CORRESPONDENTE  DO  EDITAL.\nPRINCÍPIO  DA  LEGALIDADE.  DEVER  DE  PROMOÇÃO  DA\nINCLUSÃO E DA IGUALDADE MATERIAL. ALTERNÂNCIA E\nPROPORCIONALIDADE  (ART.  6º).  DIREITO  SUBJETIVO  À\nNOMEAÇÃO  (TEMA  161/STF).  DISCRICIONARIEDADE\nQUANTO  AO  MOMENTO  DA  CONVOCAÇÃO  (TEMA  784/\nSTF). V ALIDADE DO CERTAME. RETIFICAÇÃO FORMAL DO\nREGISTRO DE CÔMPUTO. PRESERV AÇÃO DA NOMEAÇÃO E\nDA POSSE. PUBLICAÇÃO DO PARECER E DAS PRÓXIMAS\nPORTARIAS  COM  REMISSÃO.  APLICAÇÃO  A  CASOS\nSEMELHANTES.\nRELATÓRIO\nTrata-se de consulta jurídica a respeito da correta alocação, para fins\nde  controle  de  vagas,  de  candidato(a)  aprovado(a)  em  concurso\npúblico municipal que, embora tenha se autodeclarado negro(a) e\noptado pela reserva de vagas a ele destinada, obteve classificação\ndentro do número de vagas oferecido à ampla concorrência no edital\ndo certame."
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 28,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "com\nconsiderandos que façam remissão expressa ao parecer acolhido.\n(v) a adoção deste parecer como orientação para casos semelhantes,\nde modo que a Diretoria de Gestão de Pessoas e os demais setores\nresponsáveis  pela  condução  de  concursos  públicos  e  processos\nseletivos observem, em situações análogas, o critério de cômputo na\nampla concorrência do candidato negro aprovado dentro do número\nde  vagas  da  AC,  a  preservação  das  vagas  reservadas  para\npreenchimento  por  candidatos  negros  fora  desse  quantitativo  e  a\nobservância da alternância e da proporcionalidade do art. 6º da Lei nº\n7.332/2023, ressalvada a análise específica de cada caso concreto\npela Procuradoria.\nÉ o parecer, submetido à consideração superior.\nMaceió/AL, 26 de Novembro de 2026\nELVIS DOS SANTOS SILVEIRA\nProcurador Legislativo\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:E8997C53\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 0732/2025 MACEIÓ/AL, 18 DE MARÇO DE\n2025.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nCONSIDERANDO  o  Parecer  Administrativo  nº  01/2026,  que\norientou o cômputo, na ampla concorrência, dos candidatos negros\naprovados dentro do número de vagas gerais, nos termos do art. 5º,\n§1º, da Lei Municipal nº 7.332/2023 e da regra correspondente do\nedital do Concurso Público nº 001/2024, preservando-se as vagas\nreservadas para os classificados fora desse quantitativo, observados a"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "RESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nADMINISTRATIVO,  o  candidato(a)  LAIZA  FERREIRA  DA\nSILV A,  inscrição  n.  10009050,  classificado  em  TERCEIRO\nLUGAR, nas vagas destinadas a candidatos negros.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:92AA33AF\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1059/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nCONSIDERANDO  o  Parecer  Administrativo  nº  01/2026,  que\norientou o cômputo, na ampla concorrência, dos candidatos negros\naprovados dentro do número de vagas gerais, nos termos do art. 5º,\n§1º, da Lei Municipal nº 7.332/2023 e da regra correspondente do\nedital do Concurso Público nº 001/2024, preservando-se as vagas\nreservadas para os classificados fora desse quantitativo, observados a\nalternância e a proporcionalidade do art. 6º da referida lei;\nRESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p06",
+      "tem_resposta": true,
+      "pergunta": "Qual é o prazo para tomar posse depois da nomeação no concurso da Câmara Municipal de Maceió e onde acontece?",
+      "resposta": "O prazo para tomar posse é de 30 dias, contados da publicação do ato no Diário Oficial do Município. A posse acontece na sede do Poder Legislativo Municipal, localizada na Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/AL.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:361732BE\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1061/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nLEGISLATIVO,  o  candidato(a)  ÍCARO  BRANDÃO  E\nOLIVEIRA,  inscrição  n.  10010697,  classificado  em  TERCEIRO\nLUGAR, nas vagas destinadas a candidatos negros.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:0B93714E\nAlagoas, 27 de Novembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7535"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:41D46EFA\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1065/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  APOIO\nADMINISTRATIVO, o candidato(a)  ELI RODRIGO DA SILV A,\ninscrição n. 10001677, classificado em DÉCIMO QUINTO LUGAR,\nna ampla concorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nAlagoas, 27 de Novembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7535\nhttp://www.diariomunicipal.com.br/maceio 31"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nLEGISLATIVO, o candidato(a) JÉSSICA CABRAL FREITAS DE\nSANTANA,  inscrição  n.  10009614,  classificado  em  SÉTIMO\nLUGAR, na ampla concorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:F93276FD\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1064/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  APOIO\nADMINISTRATIVO,  o  candidato(a)  GABRIELLA  INAYA\nCA V ALCANTE MARANHAO PUREZA, inscrição n.  10004691,\nclassificado  em  DÉCIMO  QUARTO  LUGAR,  na  ampla\nconcorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "CÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1062/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nLEGISLATIVO,  o  candidato(a)  HUGO  DE  SANTANA  MAIA,\ninscrição n.  10003279, classificado em SEXTO LUGAR, na ampla\nconcorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:5D262FEA\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1063/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "para os classificados fora desse quantitativo, observados a\nalternância e a proporcionalidade do art. 6º da referida lei;\nRESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nADMINISTRATIVO,  o  candidato(a)  LEYLIA  KATHARINNE\nFERNANDES ARAÚJO , inscrição n.  10003519, classificado em\nQUARTO LUGAR, nas vagas destinadas a candidatos negros.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:8BD28650\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1060/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nADMINISTRATIVO,  o  candidato(a)  ANTÔNIO  LUCAS\nBRANDÃO  SANTOS,  inscrição  n.  10007219,  classificado  em\nOITA VO LUGAR, na ampla concorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p08",
+      "tem_resposta": true,
+      "pergunta": "O projeto de lei analisado pela Câmara de Maceió sobre isenção de taxa de inscrição em concurso público beneficia qual grupo?",
+      "resposta": "O projeto de lei beneficia cidadãos que tenham integrado o Conselho de Sentença como jurados no Tribunal do Júri no âmbito do Município de Maceió.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-16",
+          "pagina": 13,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-16/47e9846559a07091d69e8536020a5f0f33e36b71.pdf",
+          "trecho": "ANO XXXI - Maceió/AL, Sexta-Feira, 16 de Outubro de 2026 - Nº 7508  \n \nwww.diariomunicipal.com.br/maceio                                                                                   13 \nCÂMARA MUNICIPAL DE MACEIÓ - CMM \nCOMISSÃO DE CONSTITUIÇÃO, JUSTIÇA E REDAÇÃO \nFINAL / PROCESSO Nº: 06160016/2025. \n \nPARECER Nº. 055, DE 2026 \nPROCESSO Nº: 06160016/2025. \nPROJETO DE LEI Nº: 304/2025 \n  \nEMENTA: DISPÕE SOBRE A ISENÇÃO DO \nPAGAMENTO DE TAXAS DE I NSCRIÇÃO EM \nCONCURSO PÚBLICO E VESTIBULARES \nPROMOVIDOS POR INSTITUIÇÕES DE ENSINO \nMANTIDAS PELO PODER PÚBLICO \nMUNICIPAL, ADMINISTRAÇÃO PÚBLICA \nDIRETA E INDIRETA, INCLUINDO \nAUTARQUIA E FUNDAÇÕES, PARA \nCIDADÃOS QUE TENHAM INTEGRADO DO \nCONSELHO DE SENTENÇA CO MO JURADOS \nNO TRIBUNAL DO JÚRI NO ÂMBITO DO \nMUNICÍPIO DE MACEIÓ/AL \n  \nAUTOR(A): VEREADOR SÍLVIO CAMELO FILHO \nRELATOR(A): VEREADOR SIDERLANE MENDONÇA  \n  \nI. RELATÓRIO \nTrata-se do Projeto de Lei nº 304/2025, de autoria do Vereador Sílvio \nCamelo Filho, que dispõe sobre a concessão de isenção do pagamento \nde taxas de inscrição em concursos públicos e vestibulares \npromovidos por instituições de ensino mantidas pelo Poder Público \nMunicipal, bem como pela Administração Pública direta e indireta, \nincluindo autarquias  e fundações, em favor de cidadãos que tenham \nintegrado o Conselho de Sentença como jurados no Tribunal do Júri \nno âmbito do Município de Maceió. \nConforme consignado pela Assessoria Legislativa, a matéria não \napresenta conflito com legislação municipal vig ente nem duplicidade \nnormativa, tendo sido apontadas apenas inconsistências de técnica \nlegislativa e recomendada a remessa da proposição à Comissão de \nFinanças, Orçamento e Fiscalização Financeira para análise dos \naspectos relacionados ao impacto financeir o decorrente da concessão"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p10",
+      "tem_resposta": true,
+      "pergunta": "No processo seletivo da SEMED de Maceió, como funciona a assinatura e a devolução do contrato após a escolha da vaga?",
+      "resposta": "Após a escolha da vaga, o candidato deve assinar o contrato digitalmente pela plataforma GovBR e devolvê-lo pelo e-mail recebido em até 24 horas após o recebimento.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-03",
+          "pagina": 113,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "trecho": "por tempo determinado, pelo período máximo de 12 (doze) meses.\n2.2. A escolha para lotação dos candidatos CLASSIFICADOS ocorrerá em estrita observância a ordem de classificação, conforme carência\nexistente na rede municipal de ensino, observado as Regiões Administrativas relacionadas no item 2.3 do edital de PSS e as vagas disponíveis.\n2.3. Assinada a ficha de escolha de vaga pelo candidato, não será permitida, em hipótese alguma, desistência ou troca da vaga escolhida, sob\nqualquer pretexto.\n3. DA ENTREGA DOS DOCUMENTOS\n3.1. Após cumpridos os requisitos de contratação e escolha, os contratos serão encaminhados por meio do e-mail cadastrado pelo candidato no\nato da inscrição, devendo o candidato após recebimento do contrato realizar a sua assinatura digital pela plataforma GovBR, e devolvê-lo pelo\ne-mail recebido, devidamente assinado em até 24(vinte e quatro) horas após o seu recebimento.\n3.2. O candidato que não enviar por e-mail o contrato nos termos estabelecidos nos itens deste edital, terá seu contrato considerado nulo e sem\nefeitos.\n4. DO EXERCÍCIO\nAlagoas, 3 de Dezembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7538\nhttp://www.diariomunicipal.com.br/maceio 113"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p11",
+      "tem_resposta": true,
+      "pergunta": "No PSS 002/2026 da SEMED de Maceió, quem não pode comparecer à formalização do contrato pode mandar outra pessoa no lugar?",
+      "resposta": "Não, o candidato deve comparecer pessoalmente para formalizar o contrato.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-03",
+          "pagina": 113,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "trecho": "A CONVOCAÇÃO dos candidatos relacionados no ANEXO I deste Edital, devidamente classificados no Processo Seletivo Simplificado nº\n002/2026, para formalização de contrato temporário, sob regime administrativo nos termos do artigo 5º da Lei Municipal nº 6.054/2011, junto\na Secretaria Municipal de Educação de Maceió/AL-SEMED, nos termos previsto neste Edital.\n1. DA ENTREGA DOS DOCUMENTOS\n1.1.  Os  candidatos  relacionados  no  ANEXO  I deste  edital  deverão  comparecer  no  dia  e  horário  apontado  no  mesmo  anexo,  junto  à\nCoordenação de Gestão de Gestão de Pessoas - CGGP, localizado na sede da Secretaria Municipal de Educação de Maceió-SEMED, situada à\nRua General Hermes, 1199 - Cambona, Maceió - AL, 57017-201 , munidos do documento original de identificação com foto dentro do prazo\nde validade, objetivando a apresentação dos originais dos documentos declarados e anexados via Upload no ato da declaração dos títulos, para\nvalidação.\nI. O candidato que no ato da contratação deixar de apresentar o original do documento para validação, ou apresentar documento incompatível\ncom aquele anexado no formulário de título, será automaticamente ELIMINADO do processo seletivo;\nII. Em hipótese alguma será permitido a apresentação de cópia como comprovação, sem a apresentação dos originais ou devidamente\nautenticados em cartório, para a validação constante neste edital.\n1.2. Para efeito de formalização do contrato, é obrigatória a apresentação de cópia legível e autenticada por servidor responsável, dos seguintes\ndocumentos:\na) Documento de identidade de reconhecimento nacional, que contenha fotografia;\nb) Cadastro de Pessoas Físicas - CPF;\nc) Cartão ou Extrato do PIS/PASEP/NIT (esse documento deve ser retirado na Caixa Econômica Federal ou Banco do Brasil e o NIT no app\nmeu INSS);"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-04",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf",
+          "trecho": "IX do artigo 37 da Constituição Federal, e a Lei Municipal nº 6.054/2011, e\nCONSIDERANDO a homologação do resultado final do Processo Seletivo Simplificado nº 002/2026 pela COPEVE/FUNDEPES, para\ncontratação de profissionais para atuarem no âmbito das unidades de ensino da Rede Municipal de Maceió.\nCONSIDERANDO  a  necessidade  de  excepcional  interesse  público  da  Secretaria  Municipal  de  Educação,  de  acordo  com  o  juízo  de\nconveniência e oportunidade da Administração Pública, em plena conformidade com os termos legais, vem por meio deste:\nTORNAR PÚBLICO:\nA CONVOCAÇÃO dos candidatos relacionados no ANEXO I deste Edital, devidamente classificados no Processo Seletivo Simplificado nº\n002/2026, para formalização de contrato temporário, sob regime administrativo nos termos do artigo 5º da Lei Municipal nº 6.054/2011, junto\na Secretaria Municipal de Educação de Maceió/AL-SEMED, nos termos previsto neste Edital.\n1. DA ENTREGA DOS DOCUMENTOS\n1.1.  Os  candidatos  relacionados  no  ANEXO  I deste  edital  deverão  comparecer  no  dia  e  horário  apontado  no  mesmo  anexo,  junto  à\nCoordenação de Gestão de Gestão de Pessoas - CGGP, localizado na sede da Secretaria Municipal de Educação de Maceió-SEMED, situada à\nRua General Hermes, 1199 - Cambona, Maceió - AL, 57017-201, munidos do documento original de identificação com foto dentro do prazo\nde validade, objetivando a apresentação dos originais dos documentos declarados e anexados via Upload no ato da declaração dos títulos, para\nvalidação.\nI. O candidato que no ato da contratação deixar de apresentar o original do documento para validação, ou apresentar documento incompatível\ncom aquele anexado no formulário de título, será automaticamente ELIMINADO do processo seletivo;"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-27",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf",
+          "trecho": "denominado “GRUPO AFRENTE”, situado na Rua Soraia da Silva \nMaciel, S/Nº. - Lote 0 – Bairro: Cidade Universitária - Maceió/AL, \nCEP Nº 57.073-630, - Foi solicitado o Plano de Gerenciamento de \nResíduos Sólidos (PGRS) e o Estudo de Cap acidade Ambiental – \n(ECA). \n \nPublicado por: \nEvandro José Cordeiro \nCódigo Identificador:25E031A1 \n \nSECRETARIA MUNICIPAL DE EDUCAÇÃO - SEMED \nEDITAL DE CONVOCAÇÃO PARA FORMALIZAÇÃO DE CONTRATO N°. 002/2026. \n \nDISPÕE SOBRE A CONVOCAÇÃO DE CANDIDATOS CLASSIFICADOS NO PROCESSO SELETIVO \nSIMPLIFICADO/PSS/2026 – SEMED MACEIÓ, PARA FINS DE APRESENTAÇÃO DA DOCUMENTAÇÃO PESSOAL E \nCREDENCIAMENTO DE LOTAÇÃO, VISANDO A FORMALIZAÇÃO DO CONTRATO. \n  \nO MUNICÍPIO DE MACEIÓ, ESTADO DE ALAGOAS, por intermédio da Comissão de Acompanhamento e Fiscalização do PSS/2026, no uso \nde suas atribuições legais, em especial o inciso IX do artigo 37 da Constituição Federal, e a Lei Municipal nº 6.054/2011, e, \n  \nCONSIDERANDO a homologação do resultado final do Processo Seletivo Simplificado nº 002/2026 pela COPEVE/FUNDEPES, para contratação \nde profissionais para atuarem no âmbito das unidades de ensino da Rede Municipal de Maceió. \n  \nCONSIDERANDO a necessidade de excepcional interesse público da Secretaria Municipal de Educação, de acordo com o juízo de conveniência e \noportunidade da Administração Pública, em plena conformidade com os termos legais, vem por meio deste: \n  \nTORNAR PÚBLICO: \n  \nA CONVOCAÇÃO dos candidatos relacionados no ANEXO I deste E dital, devidamente classificados no Processo Seletivo Simplificado nº \n002/2026, para formalização de contrato temporário, sob regime administrativo nos termos do artigo 5º da Lei Municipal nº 6.0 54/2011, junto a \nSecretaria Municipal de Educação de Maceió/AL-SEMED, nos termos previsto neste Edital."
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p12",
+      "tem_resposta": true,
+      "pergunta": "Profissionais contratados pelo PSS na Secretaria de Educação de Maceió podem pedir troca de lotação entre si?",
+      "resposta": "Sim, profissionais contratados pelo PSS na Secretaria de Educação de Maceió podem pedir troca de lotação entre si, desde que atendam às condições estabelecidas no § 2º do Art. 11.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-09",
+          "pagina": 7,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-09/ee1691a50c2c33f867736f84ca7d4425e76912c8.pdf",
+          "trecho": "em  exercício  na  Unidade  Escolar  de  origem  até  a\nefetivação do ato administrativo.\nArt. 11º – Do Âmbito de Aplicação\nEsta  Portaria  aplica-se  exclusivamente  aos  servidores  públicos\nefetivos integrantes do quadro da Secretaria Municipal de Educação\nde  Maceió  –  SEMED,  não  abrangendo  servidores  contratados\ntemporariamente,  integrantes  de  Processo  Seletivo  Simplificado\n(PSS) ou Estagiários, EXCEPCIONALMENTE:.\n§  1º.  As  situações  que  envolvam  servidores  contratados\ntemporariamente,  integrantes  de  PSS,  serão  tratadas  conforme  a\nregulamentação  específica,  mediante  análise  dos  setores\ncompetentes,  observadas  as  diretrizes  da  Coordenação  Geral  de\nGestão de Pessoas (CGGP).\n§ 2º. Excepcionalmente, poderá ser autorizada a permuta de lotação\nentre  profissionais  contratados  pelo  PSS,  mediante  solicitação\nconjunta dos interessados, e anuência das chefias imediatas, desde\nque:\nI – ambos exerçam a mesma função;-\nII – possuam jornadas e horários de trabalho compatíveis;\nIII – a permuta não ocasione prejuízo à continuidade dos serviços\neducacionais nas unidades envolvidas;\nIV – haja manifestação favorável das unidades escolares envolvidas,\nconsiderando suas necessidades e especificidades.\nArt. 12º – Da Vedação à Remoção após o Início do Ano Letivo\nEm  regra,  não  serão  autorizadas  remoções  após  o  início  do  ano\nletivo, considerando a necessidade de assegurar:\nI – a continuidade e a regularidade das atividades pedagógicas;\nII – a organização e o cumprimento do planejamento curricular das\nturmas, etapas e modalidades;\nIII  –  a  estabilidade  das  equipes  escolares  e  a  continuidade  do\nacompanhamento  do  processo  de  ensino  e  aprendizagem  dos\nestudantes.\nParágrafo único. As unidades escolares cujo ano letivo de 2026 se"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p14",
+      "tem_resposta": true,
+      "pergunta": "Até quando foi prorrogada a validade do cadastro de reserva do programa de residência jurídica da Procuradoria-Geral do Município de Maceió?",
+      "resposta": "A validade do cadastro de reserva foi prorrogada até 25 de novembro de 2027.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-13",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-13/676be04e455d4908afa8939e894a5416e75d64d8.pdf",
+          "trecho": "no  Processo  Administrativo  nº\n1100.133159.2026;\nRESOLVE:\nArt. 1º PRORROGAR,  por mais 12 (doze) meses, a validade do\ncadastro  de  reserva  do  II  Processo  Seletivo  Simplificado  para  o\nPrograma  de  Residência  Jurídica  da  Procuradoria-Geral  do\nMunicípio de Maceió, regido pelo Edital nº 001, de 28 de agosto de\n2025, a contar do término do prazo de validade atualmente vigente,\nem 25 de novembro de 2026, passando a vigorar até 25 de novembro\nde 2027, em observância ao disposto no item 6.1 do referido Edital.\nParágrafo único. A prorrogação de que trata o caput não gera direito\nsubjetivo à convocação dos candidatos classificados, permanecendo\nos chamamentos condicionados à conveniência, à oportunidade, à\nnecessidade do serviço e à disponibilidade orçamentária e financeira\nda Administração, observada a ordem de classificação e as demais\ndisposições editalícias.\nArt. 2º Esta Portaria entra em vigor na data de sua publicação.\nAlagoas, 13 de Novembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7526\nhttp://www.diariomunicipal.com.br/maceio 6"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p15",
+      "tem_resposta": true,
+      "pergunta": "Qual condição o Conselho Municipal de Assistência Social de Maceió exigiu para usar o dinheiro federal de contratação de pessoal dos Centros POP?",
+      "resposta": "O dinheiro federal só poderá ser utilizado após a conclusão de Processo Seletivo Simplificado - PSS aprovado pelo conselho.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-17",
+          "pagina": 64,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-17/205589c282a981e5adcfdffb17f57f279c0a052a.pdf",
+          "trecho": "oito mil e duzentos reais), só poderá ser utilizado após a conclusão de Processo Seletivo Simplificado - PSS\naprovado pelo conselho.\nMaceió – AL, 21 de outubro de 2026.\nKELY CRISTINA LOPES DOS SANTOS\nPresidente do Conselho Municipal de Assistência Social\n* Republicada por Incorreção\nPLANO DE TRABALHO/2026\n1.Identificação do serviço/programa: SERVIÇO ESPECIALIZADO PARA PESSOAS EM SITUAÇÃO DE RUA\n2.Referências pactuadas no Plano de Ação para Cofinanciamento do Governo Federal do SUAS/2025 110 USUÁRIOS / POR UNIDADE\n· CENTRO POP I\n· CENTRO POP II\n· CENTRO POP III\n3. Vinculação dos recursos PLANO DE EXECUÇÃO – CENTRO POP – Resolução CNAS/MDS nº 224, de 18 de fevereiro de 2026\n4. Fontes de financiamento Previsão de receitas\nCofinanciamento federal R$ 360.000,00\nFinanciamento estadual\n(residência inclusiva, centro dia, centro pop)\nCofinanciamento municipal\nTOTAL R$ 360.000,00\n5. Planejamento da execução do serviço/programa:\nObjetivos Atividades Metas Insumos Recursos previstos\nAlagoas, 17 de Novembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7528\nhttp://www.diariomunicipal.com.br/maceio 64"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p16",
+      "tem_resposta": true,
+      "pergunta": "Em dezembro de 2026, o IPLAM de Maceió definiu quantos dias de recesso o estagiário tem direito e como fica o período proporcional?",
+      "resposta": "Em dezembro de 2026, o IPLAM de Maceió definiu que o estagiário tem direito a 30 dias de recesso, ou proporcional à duração do estágio, a ser gozado preferencialmente durante as férias escolares.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-02",
+          "pagina": 26,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "trecho": "INSTITUTO DE PESQUISA, PLANEJAMENTO E LICENCIAMENTO URBANO E AMBIENTAL DE MACEIÓ - IPLAM\nPORTARIA Nº. 089/2026/GABPRES/IPLAM MACEIÓ/AL, 01 DE DEZEMBRO DE 2026.\nDISPÕE  SOBRE  A  PROGRAMAÇÃO  E  O  GOZO  DAS  FÉRIAS  DOS  SERVIDORES  OCUPANTES  DE  CARGOS  DE\nPROVIMENTO EFETIVO E DE CARGOS EM COMISSÃO, BEM COMO DO RECESSO DOS ESTAGIÁRIOS, NO ÂMBITO DO\nINSTITUTO DE PESQUISA, PLANEJAMENTO E LICENCIAMENTO URBANO E AMBIENTAL - IPLAM, E DÁ OUTRAS\nPROVIDÊNCIAS.\nO  SECRETÁRIO-PRESIDENTE DO  INSTITUTO  DE  PESQUISA,  PLANEJAMENTO  E  LICENCIAMENTO  URBANO  E\nAMBIENTAL - IPLAM, no uso das atribuições que lhe são conferidas pelo art. 31, incisos II e XV , do Decreto Municipal nº 10.105/2025,\nCONSIDERANDO que o art. 7º, inciso XVII, combinado com o art. 39, § 3º, da Constituição Federal assegura aos servidores públicos o\ngozo de férias anuais remuneradas com, pelo menos, um terço a mais do que a remuneração normal;\nCONSIDERANDO que a Lei Municipal nº 4.973/2000, que institui o Estatuto dos Servidores Municipais de Maceió, disciplina, em seus arts.\n92 a 96, o direito às férias dos servidores municipais, inclusive quanto ao período de gozo e às hipóteses de prorrogação e de interrupção;\nCONSIDERANDO que o art. 13 da Lei Federal nº 11.788, de 25 de setembro de 2008, assegura ao estagiário recesso de 30 (trinta) dias, ou\nproporcional à duração do estágio, a ser gozado preferencialmente durante as suas férias escolares;\nCONSIDERANDO a conveniência de planejar os afastamentos de servidores e estagiários de modo a conciliar o exercício desses direitos\ncom a continuidade das atividades do Instituto;\nRESOLVE:\nCAPÍTULO I\nDISPOSIÇÕES PRELIMINARES\nArt. 1º  Esta Portaria estabelece procedimentos internos para a programação e o gozo das férias dos servidores ocupantes de cargos de"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-02",
+          "pagina": 27,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "trecho": "gozado durante a vigência do Termo de Compromisso\nde Estágio.\nArt. 10.  O recesso poderá ser gozado de forma integral ou fracionada, conforme ajustado entre o estagiário e a chefia imediata, e será\nprogramado, preferencialmente, nas seguintes quinzenas de referência:\nI – segunda quinzena do mês de junho e primeira quinzena de julho de cada ano;\nII – segunda quinzena do mês de dezembro e primeira quinzena de janeiro de cada ano.\n§1º As quinzenas de referência servem à organização administrativa e não implicam a concessão automática de períodos de recesso, cuja\nduração total corresponderá ao saldo a que o estagiário fizer jus.\n§2º Quando o calendário acadêmico da instituição de ensino fixar as férias escolares em período diverso, o recesso poderá ser programado em\nperíodo com elas compatível, a critério exclusivo do IPLAM.\n§3º Na distribuição dos períodos, buscar-se-á evitar o afastamento simultâneo de todos os estagiários de uma mesma unidade administrativa,\norganizando-se preferencialmente a escala de modo a que metade dos estagiários usufrua em uma quinzena, e a outra metade na quinzena\nsubsequente.\nArt.  11. Para  gozo  de  férias  em  períodos  distintos  daqueles  indicados  no  art.  10,  o  estagiário  deverá  solicitar  à  chefia  imediata,\npreferencialmente com 30 (trinta) dias de antecedência, o período pretendido para o gozo do recesso, cabendo à chefia analisar o período\nalternativo e à unidade de gestão de pessoas verificar o saldo, registrar o afastamento e comunicá-lo ao agente de integração, quando houver,\nsempre sujeito à chancela do Secretário-Presidente.\nCAPÍTULO IV\nDISPOSIÇÕES FINAIS\nArt. 12. Compete às chefias imediatas acompanhar a programação das férias e do recesso dos servidores e estagiários sob sua subordinação,"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p18",
+      "tem_resposta": true,
+      "pergunta": "Qual foi o prazo dado pela SEMGE de Maceió para receber propostas de empresas interessadas em operar o programa de estágio da prefeitura?",
+      "resposta": "O prazo dado pela SEMGE de Maceió para receber propostas de empresas interessadas em operar o programa de estágio da prefeitura foi de 05 (cinco) dias úteis, contados a partir da publicação.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-28",
+          "pagina": 8,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf",
+          "trecho": "OBJETO: Contratação de empresa especializada para atuar como \nAgente de Integração de Estágio,  visando à prestação de serviços \ncontinuados de operacionalização do programa de estágio, \nincluindo o processo de seleção de estudantes, a contratação do \nseguro contra acidentes pessoais, e demais procedimentos \nrelacionados à concessão e ao auxílio na gest ão de bolsas de \nestágio não obrigatório. \n  \nPrazo para envio das propostas: 05(cinco) dias úteis, contados a partir \ndesta publicação. \n  \nMaiores informações e solicitação do Termo de Referência, por meio \ndo e-mail: cga@semge.maceio.al.gov.br ou pelo telefone : (82) 3312 -\n5009. \n  \nMaceió/AL, 27 de Outubro de 2026. \n  \nRITA DE CÁSSIA VERONESE \nAssessora Técnica /SEMGE \nPublicado por: \nEvandro José Cordeiro \nCódigo Identificador:E0CCD052 \n \nSECRETARIA MUNICIPAL DE GESTÃO DE PESSOAS E \nPATRIMÔNIO - SEMGE \nPORTARIA Nº. 0567/2026 MACEIÓ/AL, 27 DE OUTUBRO DE \n2026."
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p19",
+      "tem_resposta": true,
+      "pergunta": "A comissão de acompanhamento do PSS criada pela SEMDES de Maceió substitui a banca organizadora do processo seletivo?",
+      "resposta": "A comissão de acompanhamento do PSS criada pela SEMDES de Maceió não substitui a banca organizadora do processo seletivo.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-26",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "trecho": "ALIMENTAR - SEMDES \nPORTARIA SEMDES Nº. 037/2026 MACEIÓ/AL, 23 DE \nOUTUBRO DE 2026. \n \nInstitui a Comissão de Acompanhamento do Processo \nSeletivo Simplificado – PSS no âmbito da Secretaria \nMunicipal de Desenvolvimento Social, Primeira \nInfância e Segurança Alimentar – SEMDES e dá \noutras providências. \n  \nO SECRETÁRIO MUNICIPAL DE DESENVOLVIMENT O \nSOCIAL, PRIMEIRA INFÂNCIA E SEGURANÇA \nALIMENTAR – SEMDES, no uso das atribuições que lhe confere a \nLei Orgânica do Município de Maceió, e \n  \nCONSIDERANDO que a Administração Pública obedece aos \nprincípios constitucionais da legalidade, impessoalidade, mor alidade, \npublicidade e eficiência, nos termos do art. 37; \n  \nCONSIDERANDO a necessidade de acompanhar, com transparência \ne isonomia, todas as etapas do Processo Seletivo Simplificado, \nassegurando a continuidade dos serviços socioassistenciais; \n  \nCONSIDERANDO que as atividades da Comissão já vêm sendo \ndesenvolvidas desde 1º de outubro de 2026, sendo necessário dar ao \nato a segurança jurídica devida e ratificar, nos limites da lei, os \ntrabalhos realizados desde essa data; \n  \nCONSIDERANDO a necessidade de aprimo rar a gestão e a \norganização das ações desenvolvidas pela Secretaria Municipal de \nDesenvolvimento Social, Primeira Infância e Segurança Alimentar – \nSEMDES; \n  \nRESOLVE: \n  \nArt. 1º  Fica instituída, no âmbito da SEMDES, a Comissão de \nAcompanhamento do Processo Seletivo Simplificado – PSS, com a \nfinalidade de acompanhar a elaboração, a publicação, a execução e o \nresultado do PSS destinado à contratação por tempo determinado. \n  \nArt. 2º A Comissão será composta pelos seguintes membros efetivos, \ndesignados dentre servidores da SEMDES: \nPresidente: \nTarcilla Márcia da Silva Brandão – Matrícula: 944104-2 \n  \nMembros:"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-26",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "trecho": "Art. 2º A Comissão será composta pelos seguintes membros efetivos, \ndesignados dentre servidores da SEMDES: \nPresidente: \nTarcilla Márcia da Silva Brandão – Matrícula: 944104-2 \n  \nMembros: \nAndréia Lucy Costa Luciani – Matrícula: 983608 \nAdriana Gomes Leite – Matrícula: 932754-1 \nMagélia Patrícia Lima da Silva – Matrícula: 932900-5 \nMarcela Mendes Cavalcante Calaça – Matrícula: 979749-1 \nRicardo Rodrigues Andrade Junior – Matrícula: 932526-3 \n  \nArt. 3º Compete à Comissão: \nI – acompanhar a elaboração do edital e dos atos prep aratórios do \nPSS, verificando a observância da legislação e dos princípios da \npublicidade, isonomia e impessoalidade; \nII – acompanhar o cumprimento do cronograma, a publicação dos atos \noficiais e a divulgação das informações ao público; \nIII – acompanhar o recebimento e a análise das inscrições, das \navaliações e dos recursos, zelando pela observância dos critérios \nobjetivos fixados no edital; \nIV – acompanhar a homologação do resultado, a convocação dos \naprovados e a respectiva contratação, em observância à o rdem de \nclassificação; \nV – verificar a compatibilidade das contratações com a necessidade \ntemporária de excepcional interesse público e com a disponibilidade \norçamentária e financeira, em articulação com a área de gestão de \npessoas; \nVI – propor à autoridade competente medidas para correção de falhas \nou irregularidades identificadas; \nVII – elaborar relatório final sobre o PSS, a ser encaminhado ao \nSecretário(a). \n  \nArt. 4º A Comissão reunir -se-á semanalmente e extraordinariamente \nquando convocada por seu(sua)  Presidente, com quórum de maioria \nsimples de seus membros, lavrando -se ata de cada reunião, a ser \narquivada na SEMDES. \n  \nParágrafo Único. A Comissão de Acompanhamento não substitui a"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    },
+    {
+      "id": "p20",
+      "tem_resposta": true,
+      "pergunta": "Como deve ser feita a escolha da entidade de previdência complementar para os servidores efetivos de Maceió?",
+      "resposta": "A escolha da entidade de previdência complementar para os servidores efetivos de Maceió deve ser precedida de um processo seletivo conduzido com observância dos princípios da impessoalidade, publicidade, transparência, eficiência e economicidade, mediante critérios objetivos de qualificação técnica e de capacidade econômico-financeira. A relação jurídica com a entidade selecionada será formalizada mediante convênio de adesão, observadas as disposições da legislação federal aplicável.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-28",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-28/a2fb6e6dafc79fe9bbffe8990dd0e89af3a33e86.pdf",
+          "trecho": "no regulamento e no plano de custeio, sem\nprejuízo das demais penalidades e responsabilidades estabelecidas na\nlegislação aplicável.\nArt. 15.  A entidade de previdência complementar responsável pela\nadministração  do  plano  de  benefícios  deverá  manter  controle\nindividualizado  das  reservas  constituídas  em  nome  de  cada\nparticipante, bem como registro das contribuições realizadas pelos\nparticipantes e pelos patrocinadores.\nSeção V\nDo Processo de Seleção da Entidade\nArt.  16. A  escolha  da  entidade  de  previdência  complementar\nresponsável pela administração do plano de benefícios será precedida\nde processo seletivo conduzido com observância dos princípios da\nimpessoalidade,  publicidade,  transparência,  eficiência  e\neconomicidade, mediante critérios objetivos de qualificação técnica e\nde capacidade econômico-financeira.\n§ 1º A relação jurídica com a entidade selecionada será formalizada\nmediante  convênio  de  adesão,  observadas  as  disposições  da\nlegislação federal aplicável.\n§ 2º  O processo seletivo poderá ser realizado em cooperação com\noutros  Municípios,  desde  que  demonstrado  o  cumprimento  dos\nrequisitos estabelecidos no caput deste artigo.\nAlagoas, 28 de Dezembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXII | Nº 7551a - Edição Extraordinária\nhttp://www.diariomunicipal.com.br/maceio 4"
+        }
+      ],
+      "afirmacao_sem_apoio": null
+    }
+  ],
+  "itens": [
+    {
+      "id": "p01",
+      "categoria": "concurso_publico",
+      "pergunta": "Onde e a que horas acontece a avaliação psicológica do concurso da Guarda Civil Municipal de Maceió?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "A avaliação psicológica do concurso da Guarda Civil Municipal de Maceió acontece no dia 01/11/2026, das 09h00 às 12h00, no Instituto de Educação Física e Esporte da Universidade Federal de Alagoas (IEFE/UFAL), Campus A.C. Simões, Av. Lourival de Melo Mota, s/n - Tabuleiro do Martins, Maceió/AL, CEP: 57072-900.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "estão indicados no Anexo I deste Edital de Convocação do cargo de Guarda Civil \nMunicipal, publicado nos endereços eletrônicos da COPEVE/UFAL, www.copeve.ufal.br, e da FUNDEPES, www.fundepes.br. \n1.3. A Avaliação Psicológica será realizada em conformidade c om o disposto no item 15 do Edital nº 01/2026, de 04 de março de 2026, que dispõe \nsobre as normas de participação do candidato nesta etapa do Concurso Público. \n1.4. A Avaliação Psicológica terá caráter exclusivamente eliminatório, nos termos do subitem 15.1 do Edital nº 01/2026, de 04 de março de 2026. \n1.5. O candidato considerado inapto na Avaliação Psicológica ou que não comparecer à avaliação, no local, na data e no horário pre visto para a sua \nrealização será eliminado do concurso público. \n1.6. A Avaliação Psicológica será realizada no dia 01/11/2026, conforme o ANEXO III do Edital nº 01/2026, de 04 de março de 2026. \n1.7. Os candidatos convocados para esta etapa do concurso deverão comparecer no dia 01/11/2026, no horário compreendido entre 08h0 0 e 08h40, \nno Instituto de Educação Física e Esporte da Universidade Federal de Alagoas (IEFE/UFAL), Campus A.C. Simões, Av. Lourival de  Melo Mota, s/n \n- Tabuleiro do Martins, Maceió/AL, CEP: 57072-900. \n1.7.1. É de responsabilidade exclusiva do candidato a identific ação correta do local de realização da Avaliação Psicológica e o comparecimento no \nhorário determinado. \n1.7.2. Os portões serão abertos às 08h00 e fechados às 08h40 e a Avaliação Psicológica terá início às 09h00. \n1.7.3. O cartão de inscrição dos candidatos convocados para esta etapa, contendo informações referentes à data, ao horário e ao local de realização da"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "de recurso. \nResultado Final da Avaliação Psicológica \n2.24. O resultado final da Avaliação Psicológica será publicado na data provável indicada no ANEXO III do Edital nº 01/2026, de 04 de março de \n2026, nos endereços eletrônicos da COPEVE/UFAL e da FUNDEPES. \n3. CALENDÁRIO \n3.  \n3.1. Ficam mantidas as datas prováveis de divulgação do Resultado preliminar da Avaliação Psicológica, de realização das entrevist as devolutivas \ndos candidatos inaptos, do período de recursos contra o resultado preliminar e de divulgação do Resultado final da A valiação Psicológica, conforme \nCalendário do Concurso Público – ANEXO III do Edital nº 01/2026, de 04 de março de 2026. \n4. DISPOSIÇÕES FINAIS \n4.  \n4.1. Integra este Edital de Convocação o Edital de abertura do certame nº 01/2026, de 04 de março de 2026, pub licado nos endereços eletrônicos \nwww.copeve.ufal.br e www.fundepes.br, não podendo o candidato alegar desconhecimento de seu conteúdo. \n4.2. Todos os horários citados neste Edital de Convocação referem-se ao horário local (Estado de Alagoas). \n4.3. Eventuais dúvidas de candidatos deverão ser direcionadas à FUNDEPES e à COPEVE/UFAL, para o e -mail: candidatos@fundepes.br ou pelo \ncontato telefônico (82) 3214-1692, das 8h00 às 12h00 e das 13h00 às 17h00, de segunda a sexta-feira, exceto feriados. \n  \nMaceió/AL, 16 de outubro de 2026. \n  \nRODRIGO CUNHA \nPrefeito do Município de Maceió/AL \n  \nTHIAGO PRADO OLIVEIRA SILVEIRA \nSecretário Municipal de Segurança Cidadã/SEMSC \n  \nMARY ANNE DE SOUZA ROCHA \nSecretária Municipal de Gestão de Pessoas e Patrimônio/SEMGE \n  \nANEXO I \nRELAÇÃO DE CANDIDATOS CONVOCADOS PARA REALIZAÇÃO DA AVALIAÇÃO PSICOLÓGICA \nCARGO DE GUARDA CIVIL MUNICIPAL \n  \nConcurso Público Guarda Civil Municipal de Maceió - Ed. 01 /2026"
+        }
+      ],
+      "tempo_ms": 11647,
+      "custo": 0.000246,
+      "tokens_entrada": 3528,
+      "tokens_saida": 145,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-10-29",
+          14,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p02",
+      "categoria": "concurso_publico",
+      "pergunta": "Qual é a duração mínima da avaliação psicológica da Guarda Civil Municipal de Maceió e que tipo de caneta precisa levar?",
+      "tem_resposta": true,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1007,
+      "custo": 0.000223,
+      "tokens_entrada": 3533,
+      "tokens_saida": 46,
+      "erro": null,
+      "acertou_fonte": false,
+      "esperado": [
+        [
+          "2026-10-29",
+          14,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p03",
+      "categoria": "concurso_publico",
+      "pergunta": "No concurso da Guarda Civil Municipal de Maceió, o candidato considerado inapto na avaliação psicológica pode saber o motivo?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "Não, o candidato considerado inapto na avaliação psicológica não pode saber o motivo.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "estão indicados no Anexo I deste Edital de Convocação do cargo de Guarda Civil \nMunicipal, publicado nos endereços eletrônicos da COPEVE/UFAL, www.copeve.ufal.br, e da FUNDEPES, www.fundepes.br. \n1.3. A Avaliação Psicológica será realizada em conformidade c om o disposto no item 15 do Edital nº 01/2026, de 04 de março de 2026, que dispõe \nsobre as normas de participação do candidato nesta etapa do Concurso Público. \n1.4. A Avaliação Psicológica terá caráter exclusivamente eliminatório, nos termos do subitem 15.1 do Edital nº 01/2026, de 04 de março de 2026. \n1.5. O candidato considerado inapto na Avaliação Psicológica ou que não comparecer à avaliação, no local, na data e no horário pre visto para a sua \nrealização será eliminado do concurso público. \n1.6. A Avaliação Psicológica será realizada no dia 01/11/2026, conforme o ANEXO III do Edital nº 01/2026, de 04 de março de 2026. \n1.7. Os candidatos convocados para esta etapa do concurso deverão comparecer no dia 01/11/2026, no horário compreendido entre 08h0 0 e 08h40, \nno Instituto de Educação Física e Esporte da Universidade Federal de Alagoas (IEFE/UFAL), Campus A.C. Simões, Av. Lourival de  Melo Mota, s/n \n- Tabuleiro do Martins, Maceió/AL, CEP: 57072-900. \n1.7.1. É de responsabilidade exclusiva do candidato a identific ação correta do local de realização da Avaliação Psicológica e o comparecimento no \nhorário determinado. \n1.7.2. Os portões serão abertos às 08h00 e fechados às 08h40 e a Avaliação Psicológica terá início às 09h00. \n1.7.3. O cartão de inscrição dos candidatos convocados para esta etapa, contendo informações referentes à data, ao horário e ao local de realização da"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "ANEXO I \nRELAÇÃO DE CANDIDATOS CONVOCADOS PARA REALIZAÇÃO DA AVALIAÇÃO PSICOLÓGICA \nCARGO DE GUARDA CIVIL MUNICIPAL \n  \nConcurso Público Guarda Civil Municipal de Maceió - Ed. 01 /2026 \nCargo: 01 - GUARDA CIVIL MUNICIPAL DE MACEIÓ \n  \nCONVOCADOS(AS) PARA A AVALIAÇÃO PSICOLÓGICA \n  \nInscrição Nome Situação \n2032857 AGNES FERNANDA COSTA DA SILVA CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n205091 1 ALANE MORAES ALENCAR CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2073029 ALBERTO PEREIRA DE OLIVEIRA CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2010007 ALEXSANDRO DE OLIVEIRA COSTA CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2015702 ALLISSON DA SILVA PEPEU CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2015893 ANDERSON KLECIO SANTOS SILVA CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2012262 ANDRE LUIZ DAMASCENO CAVALCANTE CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2008141 ANDREA TERESA DE MELO LOUREIRO CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2013120 ANNE ALICE SANTOS LEITE CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA \n2010404 ARQUILANIO OLIVEIRA FERNANDES CONVOCADO(A) PARA A AVALIAÇÃO PSICOLÓGICA"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "de recurso. \nResultado Final da Avaliação Psicológica \n2.24. O resultado final da Avaliação Psicológica será publicado na data provável indicada no ANEXO III do Edital nº 01/2026, de 04 de março de \n2026, nos endereços eletrônicos da COPEVE/UFAL e da FUNDEPES. \n3. CALENDÁRIO \n3.  \n3.1. Ficam mantidas as datas prováveis de divulgação do Resultado preliminar da Avaliação Psicológica, de realização das entrevist as devolutivas \ndos candidatos inaptos, do período de recursos contra o resultado preliminar e de divulgação do Resultado final da A valiação Psicológica, conforme \nCalendário do Concurso Público – ANEXO III do Edital nº 01/2026, de 04 de março de 2026. \n4. DISPOSIÇÕES FINAIS \n4.  \n4.1. Integra este Edital de Convocação o Edital de abertura do certame nº 01/2026, de 04 de março de 2026, pub licado nos endereços eletrônicos \nwww.copeve.ufal.br e www.fundepes.br, não podendo o candidato alegar desconhecimento de seu conteúdo. \n4.2. Todos os horários citados neste Edital de Convocação referem-se ao horário local (Estado de Alagoas). \n4.3. Eventuais dúvidas de candidatos deverão ser direcionadas à FUNDEPES e à COPEVE/UFAL, para o e -mail: candidatos@fundepes.br ou pelo \ncontato telefônico (82) 3214-1692, das 8h00 às 12h00 e das 13h00 às 17h00, de segunda a sexta-feira, exceto feriados. \n  \nMaceió/AL, 16 de outubro de 2026. \n  \nRODRIGO CUNHA \nPrefeito do Município de Maceió/AL \n  \nTHIAGO PRADO OLIVEIRA SILVEIRA \nSecretário Municipal de Segurança Cidadã/SEMSC \n  \nMARY ANNE DE SOUZA ROCHA \nSecretária Municipal de Gestão de Pessoas e Patrimônio/SEMGE \n  \nANEXO I \nRELAÇÃO DE CANDIDATOS CONVOCADOS PARA REALIZAÇÃO DA AVALIAÇÃO PSICOLÓGICA \nCARGO DE GUARDA CIVIL MUNICIPAL \n  \nConcurso Público Guarda Civil Municipal de Maceió - Ed. 01 /2026"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 14,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "Resoluções COMED nº 03/2021 e nº \n02/2025 e todas as disposições em contrário. \n  \nMaceió, AL, 27 de Outubro de 2026. \n  \nJULIANO MATIAS DE BRITO \nPresidente \n \nPublicado por: \nEvandro José Cordeiro \nCódigo Identificador:60B2CC83 \n \nSECRETARIA MUNICIPAL DE SEGURANÇA CIDADÃ - SEMSC \nEDITAL Nº. 005/2026, DE 16 DE OUTUBRO DE 2026. \n \nRetificação publicada no Diário Oficial do Município de Maceió em 29/10/2026. \n  \nCONCURSO PÚBLICO PARA PROVIMENTO DE VAGAS E FORMAÇÃO DE CADASTRO DE RESERVA PARA A CARREIRA \nDE GUARDA CIVIL MUNICIPAL \nCONVOCAÇÃO DOS CANDIDATOS DO CARGO DE GUARDA CIVIL MUNICIPAL PARA A ETAPA DE AVALIAÇÃO \nPSICOLÓGICA DO CONCURSO PÚBLICO REGIDO PELO EDITAL Nº. 001/2026, DE 04 DE MARÇO DE 2026. \nO Prefeito do Município de Maceió, o Secretário Municipal de Segurança Cidadã e a Secretária Municipal de Gestão de Pessoas e Patrimônio, no \nuso de suas atribuições, CONVOCAM os candidatos aprovados no Teste de Aptidão Física – TAF, etapa anterior do Concurso Público regido pelo \nEdital nº 01/2026, de 04 de março de 2026, para a realiz ação da etapa de AVALIAÇÃO PSICOLÓGICA, nos termos do item 15 do referido Edital \ne das informações constantes deste Edital de Convocação. \n1. INSTRUÇÕES GERAIS PARA A AVALIAÇÃO PSICOLÓGICA \n1.1. Ficam convocados para a Avaliação Psicológica todos os candidat os para o cargo de Guarda Civil Municipal aprovados na etapa anterior do \nconcurso público (Teste de Aptidão Física – TAF), nos termos do subitem 15.7.1 do Edital nº 01/2026, de 04 de março de 2026. \n1.2. Os candidatos convocados para a Avaliação Psicológica  estão indicados no Anexo I deste Edital de Convocação do cargo de Guarda Civil \nMunicipal, publicado nos endereços eletrônicos da COPEVE/UFAL, www.copeve.ufal.br, e da FUNDEPES, www.fundepes.br."
+        }
+      ],
+      "tempo_ms": 1203,
+      "custo": 0.000194,
+      "tokens_entrada": 2975,
+      "tokens_saida": 63,
+      "erro": null,
+      "acertou_fonte": false,
+      "esperado": [
+        [
+          "2026-10-29",
+          15,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p04",
+      "categoria": "concurso_publico",
+      "pergunta": "No edital retificado em outubro de 2026, qual foi o prazo para entrar com recurso contra o resultado preliminar da avaliação psicológica da Guarda Civil Municipal de Maceió?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "O prazo para entrar com recurso contra o resultado preliminar da avaliação psicológica foi de 23/11/2026 às 00h00 até 25/11/2026 às 23:59.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-29",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf",
+          "trecho": "ANO XXXI - Maceió/AL, Quinta-Feira, 29 de Outubro de 2026 - Nº 7517a - Edição Extraordinária \n \nwww.diariomunicipal.com.br/maceio                                                                                   16 \n2.11. A Avaliação Psicológica resultará em laudo psicológico descritivo e conclusivo, fundamentado nas técnicas e instrumentos psic ológicos \naplicados, indicando a condição de apto ou inapto para o exercício do cargo. \nResultado preliminar da Avaliação Psicológica \n2.12. O resultado preliminar da Avaliação Psicológica será publicado na data provável indicada no ANEXO III do Edital nº 01/2026, d e 04 de março \nde 2026, nos endereços eletrônicos da COPEVE/UFAL e da FUNDEPES. \n2.13. Não haverá divulgação da classificação obtida pelos candidatos no resultado preliminar da Avaliação Psicológica, uma vez que s omente será \natribuída classificação dos candidatos após a avaliação dos recursos. \n2.14. Após a divulgação do resultado preliminar, a COPEVE/UFAL e a FUNDEPES disponibilizarão informações relativas à data, ao horário, ao \nlocal e aos profissionais habilitados para a realização da entrevista devolutiva mencionada no subitem 2.10.2, nos casos de inaptidão. \nInterposição de Recursos da Avaliação Psicológica \n2.15. Os candidatos terão o prazo disposto no ANEXO III do Edital nº 01/2026, de 04 de março de 2026, para interposição de recursos . O prazo para \ninterposição de recurso será iniciado às 00h00 do dia 23/11/2026 até às 23:59 do dia 25/11/2 026 no endereço eletrônico da COPEVE/UFAL, \ndevendo o envio do recurso se dar exclusivamente pelo sistema de inscrições da COPEVE/UFAL. \n2.16. Para recorrer contra o resultado preliminar da Avaliação Psicológica, o candidato deverá seguir as instruções const antes no endereço eletrônico"
+        }
+      ],
+      "tempo_ms": 1229,
+      "custo": 0.000241,
+      "tokens_entrada": 3695,
+      "tokens_saida": 81,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-10-29",
+          16,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-29/ed95a16e6bcbf098030dfe38df08822979098b41.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p05",
+      "categoria": "concurso_publico",
+      "pergunta": "Em novembro de 2026, segundo o parecer publicado pela Câmara Municipal de Maceió, candidato negro aprovado dentro das vagas gerais ocupa vaga de cota?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "Sim, segundo o Parecer Administrativo nº 01/2026 da Câmara Municipal de Maceió, um candidato negro aprovado dentro das vagas gerais ocupa uma vaga de cota, sendo computado na ampla concorrência, desde que preservadas as vagas reservadas para candidatos negros fora desse quantitativo, observados a alternância e a proporcionalidade.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 26,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "de 2026.\nBRUNA BRASILEIRO QUEIROZ\nPresidente do CMDCA/Maceió\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:18DE2ABB\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nCONSULTA JURÍDICA SOBRE O CÔMPUTO DE\nCANDIDATA NOMEADA PELO SISTEMA DE RESERV A DE\nV AGAS E CLASSIFICADA DENTRO DAS V AGAS DE AMPLA\nCONCORRÊNCIA – CONCURSO PÚBLICO Nº. 001/2024. /\nPROCESSO N°: 11260024 / 2026.\nPARECER ADMINISTRATIVO Nº. 001/2026\nPROCESSO N°: 11260024 / 2026.\nINTERESSADO: SUPERINTENDÊNCIA\nASSUNTO: CONSULTA JURÍDICA SOBRE O CÔMPUTO DE\nCANDIDATA NOMEADA PELO SISTEMA DE RESERV A DE\nV AGAS E CLASSIFICADA DENTRO DAS V AGAS DE AMPLA\nCONCORRÊNCIA – CONCURSO PÚBLICO Nº. 001/2024\nEMENTA:\nCONSULTA  JURÍDICA.  CONCURSO  PÚBLICO  MUNICIPAL.\nRESERV A  DE  V AGAS  PARA  CANDIDATOS  NEGROS.  LEI\nMUNICIPAL Nº 7.332/2023. CANDIDATO APROV ADO DENTRO\nDO  NÚMERO  DE  V AGAS  DA  AMPLA  CONCORRÊNCIA.\nCÔMPUTO NA AMPLA CONCORRÊNCIA. ART. 5º, §1º, DA LEI\nNº  7.332/2023  E  REGRA  CORRESPONDENTE  DO  EDITAL.\nPRINCÍPIO  DA  LEGALIDADE.  DEVER  DE  PROMOÇÃO  DA\nINCLUSÃO E DA IGUALDADE MATERIAL. ALTERNÂNCIA E\nPROPORCIONALIDADE  (ART.  6º).  DIREITO  SUBJETIVO  À\nNOMEAÇÃO  (TEMA  161/STF).  DISCRICIONARIEDADE\nQUANTO  AO  MOMENTO  DA  CONVOCAÇÃO  (TEMA  784/\nSTF). V ALIDADE DO CERTAME. RETIFICAÇÃO FORMAL DO\nREGISTRO DE CÔMPUTO. PRESERV AÇÃO DA NOMEAÇÃO E\nDA POSSE. PUBLICAÇÃO DO PARECER E DAS PRÓXIMAS\nPORTARIAS  COM  REMISSÃO.  APLICAÇÃO  A  CASOS\nSEMELHANTES.\nRELATÓRIO\nTrata-se de consulta jurídica a respeito da correta alocação, para fins\nde  controle  de  vagas,  de  candidato(a)  aprovado(a)  em  concurso\npúblico municipal que, embora tenha se autodeclarado negro(a) e\noptado pela reserva de vagas a ele destinada, obteve classificação\ndentro do número de vagas oferecido à ampla concorrência no edital\ndo certame."
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 28,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "com\nconsiderandos que façam remissão expressa ao parecer acolhido.\n(v) a adoção deste parecer como orientação para casos semelhantes,\nde modo que a Diretoria de Gestão de Pessoas e os demais setores\nresponsáveis  pela  condução  de  concursos  públicos  e  processos\nseletivos observem, em situações análogas, o critério de cômputo na\nampla concorrência do candidato negro aprovado dentro do número\nde  vagas  da  AC,  a  preservação  das  vagas  reservadas  para\npreenchimento  por  candidatos  negros  fora  desse  quantitativo  e  a\nobservância da alternância e da proporcionalidade do art. 6º da Lei nº\n7.332/2023, ressalvada a análise específica de cada caso concreto\npela Procuradoria.\nÉ o parecer, submetido à consideração superior.\nMaceió/AL, 26 de Novembro de 2026\nELVIS DOS SANTOS SILVEIRA\nProcurador Legislativo\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:E8997C53\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 0732/2025 MACEIÓ/AL, 18 DE MARÇO DE\n2025.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nCONSIDERANDO  o  Parecer  Administrativo  nº  01/2026,  que\norientou o cômputo, na ampla concorrência, dos candidatos negros\naprovados dentro do número de vagas gerais, nos termos do art. 5º,\n§1º, da Lei Municipal nº 7.332/2023 e da regra correspondente do\nedital do Concurso Público nº 001/2024, preservando-se as vagas\nreservadas para os classificados fora desse quantitativo, observados a"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "RESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nADMINISTRATIVO,  o  candidato(a)  LAIZA  FERREIRA  DA\nSILV A,  inscrição  n.  10009050,  classificado  em  TERCEIRO\nLUGAR, nas vagas destinadas a candidatos negros.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:92AA33AF\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1059/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nCONSIDERANDO  o  Parecer  Administrativo  nº  01/2026,  que\norientou o cômputo, na ampla concorrência, dos candidatos negros\naprovados dentro do número de vagas gerais, nos termos do art. 5º,\n§1º, da Lei Municipal nº 7.332/2023 e da regra correspondente do\nedital do Concurso Público nº 001/2024, preservando-se as vagas\nreservadas para os classificados fora desse quantitativo, observados a\nalternância e a proporcionalidade do art. 6º da referida lei;\nRESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA"
+        }
+      ],
+      "tempo_ms": 1637,
+      "custo": 0.000281,
+      "tokens_entrada": 4183,
+      "tokens_saida": 126,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-11-27",
+          27,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          28,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          29,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          30,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          32,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p06",
+      "categoria": "nomeacao_posse",
+      "pergunta": "Qual é o prazo para tomar posse depois da nomeação no concurso da Câmara Municipal de Maceió e onde acontece?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "O prazo para tomar posse é de 30 dias, contados da publicação do ato no Diário Oficial do Município. A posse acontece na sede do Poder Legislativo Municipal, localizada na Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/AL.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:361732BE\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1061/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nLEGISLATIVO,  o  candidato(a)  ÍCARO  BRANDÃO  E\nOLIVEIRA,  inscrição  n.  10010697,  classificado  em  TERCEIRO\nLUGAR, nas vagas destinadas a candidatos negros.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:0B93714E\nAlagoas, 27 de Novembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7535"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:41D46EFA\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1065/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  APOIO\nADMINISTRATIVO, o candidato(a)  ELI RODRIGO DA SILV A,\ninscrição n. 10001677, classificado em DÉCIMO QUINTO LUGAR,\nna ampla concorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nAlagoas, 27 de Novembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7535\nhttp://www.diariomunicipal.com.br/maceio 31"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nLEGISLATIVO, o candidato(a) JÉSSICA CABRAL FREITAS DE\nSANTANA,  inscrição  n.  10009614,  classificado  em  SÉTIMO\nLUGAR, na ampla concorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:F93276FD\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1064/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  APOIO\nADMINISTRATIVO,  o  candidato(a)  GABRIELLA  INAYA\nCA V ALCANTE MARANHAO PUREZA, inscrição n.  10004691,\nclassificado  em  DÉCIMO  QUARTO  LUGAR,  na  ampla\nconcorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 31,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "CÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1062/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nLEGISLATIVO,  o  candidato(a)  HUGO  DE  SANTANA  MAIA,\ninscrição n.  10003279, classificado em SEXTO LUGAR, na ampla\nconcorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:5D262FEA\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1063/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º  NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-27",
+          "pagina": 30,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf",
+          "trecho": "para os classificados fora desse quantitativo, observados a\nalternância e a proporcionalidade do art. 6º da referida lei;\nRESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nADMINISTRATIVO,  o  candidato(a)  LEYLIA  KATHARINNE\nFERNANDES ARAÚJO , inscrição n.  10003519, classificado em\nQUARTO LUGAR, nas vagas destinadas a candidatos negros.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo\nvença em dia não útil, na sede deste Poder Legislativo Municipal\n(Rua Sá e Albuquerque, 560 – Jaraguá – Cep.: 57022-180 – Maceió/\nAL).\nDÊ-SE CIÊNCIA, PUBLIQUE-SE E CUMPRA-SE.\nCHICO FILHO\nPresidente\nPublicado por:\nEvandro José Cordeiro\nCódigo Identificador:8BD28650\nCÂMARA MUNICIPAL DE MACEIÓ - CMM\nPORTARIA GP – 1060/2026 MACEIÓ/AL, 26 DE NOVEMBRO\nDE 2026.\nO PRESIDENTE DA CÂMARA MUNICIPAL DE MACEIÓ, no\nuso  de  suas  atribuições  legais,  considerando  a  realização  de\nConcurso  Público  nº  001/2024,  publicado  no  Diário  Oficial  do\nMunicípio  de  Maceió  (Edição  nº  6888,  de  19/03/2024)  e\nconsiderando a homologação do resultado final do concurso, através\ndo Edital nº 13/2025, publicado no Diário Oficial do Município de\nMaceió (Edição nº 7101, de 31/01/2025),\nRESOLVE:\nArt.1º NOMEAR,  em  caráter  efetivo,  para  o  cargo  ANALISTA\nADMINISTRATIVO,  o  candidato(a)  ANTÔNIO  LUCAS\nBRANDÃO  SANTOS,  inscrição  n.  10007219,  classificado  em\nOITA VO LUGAR, na ampla concorrência.\nArt. 2º  A posse ocorrerá, no prazo de 30 (trinta) dias, contados da\npublicação  deste  ato  no  Diário  Oficial  do  Município,  podendo  a\ncritério da administração ser designada data posterior, caso o prazo"
+        }
+      ],
+      "tempo_ms": 1506,
+      "custo": 0.000288,
+      "tokens_entrada": 4297,
+      "tokens_saida": 125,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-11-27",
+          28,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          29,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          30,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          31,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ],
+        [
+          "2026-11-27",
+          32,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-27/d90bc7a15f41b33b4b14d7a0516a78eddce4107b.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p07",
+      "categoria": "concurso_publico",
+      "pergunta": "Em dezembro de 2026, qual foi a condicionalidade sobre concurso público imposta pelo Conselho Municipal de Assistência Social à gestão de Maceió?",
+      "tem_resposta": true,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1148,
+      "custo": 0.000183,
+      "tokens_entrada": 2819,
+      "tokens_saida": 57,
+      "erro": null,
+      "acertou_fonte": false,
+      "esperado": [
+        [
+          "2026-12-23",
+          18,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-23/33c3e1a9a621fdc33773cd78c6ad2aa44f95f04a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p08",
+      "categoria": "concurso_publico",
+      "pergunta": "O projeto de lei analisado pela Câmara de Maceió sobre isenção de taxa de inscrição em concurso público beneficia qual grupo?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "O projeto de lei beneficia cidadãos que tenham integrado o Conselho de Sentença como jurados no Tribunal do Júri no âmbito do Município de Maceió.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-16",
+          "pagina": 13,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-16/47e9846559a07091d69e8536020a5f0f33e36b71.pdf",
+          "trecho": "ANO XXXI - Maceió/AL, Sexta-Feira, 16 de Outubro de 2026 - Nº 7508  \n \nwww.diariomunicipal.com.br/maceio                                                                                   13 \nCÂMARA MUNICIPAL DE MACEIÓ - CMM \nCOMISSÃO DE CONSTITUIÇÃO, JUSTIÇA E REDAÇÃO \nFINAL / PROCESSO Nº: 06160016/2025. \n \nPARECER Nº. 055, DE 2026 \nPROCESSO Nº: 06160016/2025. \nPROJETO DE LEI Nº: 304/2025 \n  \nEMENTA: DISPÕE SOBRE A ISENÇÃO DO \nPAGAMENTO DE TAXAS DE I NSCRIÇÃO EM \nCONCURSO PÚBLICO E VESTIBULARES \nPROMOVIDOS POR INSTITUIÇÕES DE ENSINO \nMANTIDAS PELO PODER PÚBLICO \nMUNICIPAL, ADMINISTRAÇÃO PÚBLICA \nDIRETA E INDIRETA, INCLUINDO \nAUTARQUIA E FUNDAÇÕES, PARA \nCIDADÃOS QUE TENHAM INTEGRADO DO \nCONSELHO DE SENTENÇA CO MO JURADOS \nNO TRIBUNAL DO JÚRI NO ÂMBITO DO \nMUNICÍPIO DE MACEIÓ/AL \n  \nAUTOR(A): VEREADOR SÍLVIO CAMELO FILHO \nRELATOR(A): VEREADOR SIDERLANE MENDONÇA  \n  \nI. RELATÓRIO \nTrata-se do Projeto de Lei nº 304/2025, de autoria do Vereador Sílvio \nCamelo Filho, que dispõe sobre a concessão de isenção do pagamento \nde taxas de inscrição em concursos públicos e vestibulares \npromovidos por instituições de ensino mantidas pelo Poder Público \nMunicipal, bem como pela Administração Pública direta e indireta, \nincluindo autarquias  e fundações, em favor de cidadãos que tenham \nintegrado o Conselho de Sentença como jurados no Tribunal do Júri \nno âmbito do Município de Maceió. \nConforme consignado pela Assessoria Legislativa, a matéria não \napresenta conflito com legislação municipal vig ente nem duplicidade \nnormativa, tendo sido apontadas apenas inconsistências de técnica \nlegislativa e recomendada a remessa da proposição à Comissão de \nFinanças, Orçamento e Fiscalização Financeira para análise dos \naspectos relacionados ao impacto financeir o decorrente da concessão"
+        }
+      ],
+      "tempo_ms": 2156,
+      "custo": 0.000144,
+      "tokens_entrada": 2004,
+      "tokens_saida": 101,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-10-16",
+          13,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-16/47e9846559a07091d69e8536020a5f0f33e36b71.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p09",
+      "categoria": "processo_seletivo",
+      "pergunta": "Qual é a duração máxima do contrato temporário dos convocados no processo seletivo da educação (PSS/2026) de Maceió?",
+      "tem_resposta": true,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1231,
+      "custo": 0.000212,
+      "tokens_entrada": 3300,
+      "tokens_saida": 60,
+      "erro": null,
+      "acertou_fonte": false,
+      "esperado": [
+        [
+          "2026-10-06",
+          8,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf"
+        ],
+        [
+          "2026-10-21",
+          51,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-21/e7c8ada44720377a919c2cf415d41cb93b1a3767.pdf"
+        ],
+        [
+          "2026-10-26",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf"
+        ],
+        [
+          "2026-10-27",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf"
+        ],
+        [
+          "2026-12-03",
+          113,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf"
+        ],
+        [
+          "2026-12-04",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p10",
+      "categoria": "processo_seletivo",
+      "pergunta": "No processo seletivo da SEMED de Maceió, como funciona a assinatura e a devolução do contrato após a escolha da vaga?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "Após a escolha da vaga, o candidato deve assinar o contrato digitalmente pela plataforma GovBR e devolvê-lo pelo e-mail recebido em até 24 horas após o recebimento.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-03",
+          "pagina": 113,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "trecho": "por tempo determinado, pelo período máximo de 12 (doze) meses.\n2.2. A escolha para lotação dos candidatos CLASSIFICADOS ocorrerá em estrita observância a ordem de classificação, conforme carência\nexistente na rede municipal de ensino, observado as Regiões Administrativas relacionadas no item 2.3 do edital de PSS e as vagas disponíveis.\n2.3. Assinada a ficha de escolha de vaga pelo candidato, não será permitida, em hipótese alguma, desistência ou troca da vaga escolhida, sob\nqualquer pretexto.\n3. DA ENTREGA DOS DOCUMENTOS\n3.1. Após cumpridos os requisitos de contratação e escolha, os contratos serão encaminhados por meio do e-mail cadastrado pelo candidato no\nato da inscrição, devendo o candidato após recebimento do contrato realizar a sua assinatura digital pela plataforma GovBR, e devolvê-lo pelo\ne-mail recebido, devidamente assinado em até 24(vinte e quatro) horas após o seu recebimento.\n3.2. O candidato que não enviar por e-mail o contrato nos termos estabelecidos nos itens deste edital, terá seu contrato considerado nulo e sem\nefeitos.\n4. DO EXERCÍCIO\nAlagoas, 3 de Dezembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7538\nhttp://www.diariomunicipal.com.br/maceio 113"
+        }
+      ],
+      "tempo_ms": 1058,
+      "custo": 0.000112,
+      "tokens_entrada": 1583,
+      "tokens_saida": 72,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-10-06",
+          8,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf"
+        ],
+        [
+          "2026-10-21",
+          51,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-21/e7c8ada44720377a919c2cf415d41cb93b1a3767.pdf"
+        ],
+        [
+          "2026-10-26",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf"
+        ],
+        [
+          "2026-10-27",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf"
+        ],
+        [
+          "2026-12-03",
+          113,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf"
+        ],
+        [
+          "2026-12-04",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p11",
+      "categoria": "processo_seletivo",
+      "pergunta": "No PSS 002/2026 da SEMED de Maceió, quem não pode comparecer à formalização do contrato pode mandar outra pessoa no lugar?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "Não, o candidato deve comparecer pessoalmente para formalizar o contrato.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-03",
+          "pagina": 113,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf",
+          "trecho": "A CONVOCAÇÃO dos candidatos relacionados no ANEXO I deste Edital, devidamente classificados no Processo Seletivo Simplificado nº\n002/2026, para formalização de contrato temporário, sob regime administrativo nos termos do artigo 5º da Lei Municipal nº 6.054/2011, junto\na Secretaria Municipal de Educação de Maceió/AL-SEMED, nos termos previsto neste Edital.\n1. DA ENTREGA DOS DOCUMENTOS\n1.1.  Os  candidatos  relacionados  no  ANEXO  I deste  edital  deverão  comparecer  no  dia  e  horário  apontado  no  mesmo  anexo,  junto  à\nCoordenação de Gestão de Gestão de Pessoas - CGGP, localizado na sede da Secretaria Municipal de Educação de Maceió-SEMED, situada à\nRua General Hermes, 1199 - Cambona, Maceió - AL, 57017-201 , munidos do documento original de identificação com foto dentro do prazo\nde validade, objetivando a apresentação dos originais dos documentos declarados e anexados via Upload no ato da declaração dos títulos, para\nvalidação.\nI. O candidato que no ato da contratação deixar de apresentar o original do documento para validação, ou apresentar documento incompatível\ncom aquele anexado no formulário de título, será automaticamente ELIMINADO do processo seletivo;\nII. Em hipótese alguma será permitido a apresentação de cópia como comprovação, sem a apresentação dos originais ou devidamente\nautenticados em cartório, para a validação constante neste edital.\n1.2. Para efeito de formalização do contrato, é obrigatória a apresentação de cópia legível e autenticada por servidor responsável, dos seguintes\ndocumentos:\na) Documento de identidade de reconhecimento nacional, que contenha fotografia;\nb) Cadastro de Pessoas Físicas - CPF;\nc) Cartão ou Extrato do PIS/PASEP/NIT (esse documento deve ser retirado na Caixa Econômica Federal ou Banco do Brasil e o NIT no app\nmeu INSS);"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-04",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf",
+          "trecho": "IX do artigo 37 da Constituição Federal, e a Lei Municipal nº 6.054/2011, e\nCONSIDERANDO a homologação do resultado final do Processo Seletivo Simplificado nº 002/2026 pela COPEVE/FUNDEPES, para\ncontratação de profissionais para atuarem no âmbito das unidades de ensino da Rede Municipal de Maceió.\nCONSIDERANDO  a  necessidade  de  excepcional  interesse  público  da  Secretaria  Municipal  de  Educação,  de  acordo  com  o  juízo  de\nconveniência e oportunidade da Administração Pública, em plena conformidade com os termos legais, vem por meio deste:\nTORNAR PÚBLICO:\nA CONVOCAÇÃO dos candidatos relacionados no ANEXO I deste Edital, devidamente classificados no Processo Seletivo Simplificado nº\n002/2026, para formalização de contrato temporário, sob regime administrativo nos termos do artigo 5º da Lei Municipal nº 6.054/2011, junto\na Secretaria Municipal de Educação de Maceió/AL-SEMED, nos termos previsto neste Edital.\n1. DA ENTREGA DOS DOCUMENTOS\n1.1.  Os  candidatos  relacionados  no  ANEXO  I deste  edital  deverão  comparecer  no  dia  e  horário  apontado  no  mesmo  anexo,  junto  à\nCoordenação de Gestão de Gestão de Pessoas - CGGP, localizado na sede da Secretaria Municipal de Educação de Maceió-SEMED, situada à\nRua General Hermes, 1199 - Cambona, Maceió - AL, 57017-201, munidos do documento original de identificação com foto dentro do prazo\nde validade, objetivando a apresentação dos originais dos documentos declarados e anexados via Upload no ato da declaração dos títulos, para\nvalidação.\nI. O candidato que no ato da contratação deixar de apresentar o original do documento para validação, ou apresentar documento incompatível\ncom aquele anexado no formulário de título, será automaticamente ELIMINADO do processo seletivo;"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-27",
+          "pagina": 16,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf",
+          "trecho": "denominado “GRUPO AFRENTE”, situado na Rua Soraia da Silva \nMaciel, S/Nº. - Lote 0 – Bairro: Cidade Universitária - Maceió/AL, \nCEP Nº 57.073-630, - Foi solicitado o Plano de Gerenciamento de \nResíduos Sólidos (PGRS) e o Estudo de Cap acidade Ambiental – \n(ECA). \n \nPublicado por: \nEvandro José Cordeiro \nCódigo Identificador:25E031A1 \n \nSECRETARIA MUNICIPAL DE EDUCAÇÃO - SEMED \nEDITAL DE CONVOCAÇÃO PARA FORMALIZAÇÃO DE CONTRATO N°. 002/2026. \n \nDISPÕE SOBRE A CONVOCAÇÃO DE CANDIDATOS CLASSIFICADOS NO PROCESSO SELETIVO \nSIMPLIFICADO/PSS/2026 – SEMED MACEIÓ, PARA FINS DE APRESENTAÇÃO DA DOCUMENTAÇÃO PESSOAL E \nCREDENCIAMENTO DE LOTAÇÃO, VISANDO A FORMALIZAÇÃO DO CONTRATO. \n  \nO MUNICÍPIO DE MACEIÓ, ESTADO DE ALAGOAS, por intermédio da Comissão de Acompanhamento e Fiscalização do PSS/2026, no uso \nde suas atribuições legais, em especial o inciso IX do artigo 37 da Constituição Federal, e a Lei Municipal nº 6.054/2011, e, \n  \nCONSIDERANDO a homologação do resultado final do Processo Seletivo Simplificado nº 002/2026 pela COPEVE/FUNDEPES, para contratação \nde profissionais para atuarem no âmbito das unidades de ensino da Rede Municipal de Maceió. \n  \nCONSIDERANDO a necessidade de excepcional interesse público da Secretaria Municipal de Educação, de acordo com o juízo de conveniência e \noportunidade da Administração Pública, em plena conformidade com os termos legais, vem por meio deste: \n  \nTORNAR PÚBLICO: \n  \nA CONVOCAÇÃO dos candidatos relacionados no ANEXO I deste E dital, devidamente classificados no Processo Seletivo Simplificado nº \n002/2026, para formalização de contrato temporário, sob regime administrativo nos termos do artigo 5º da Lei Municipal nº 6.0 54/2011, junto a \nSecretaria Municipal de Educação de Maceió/AL-SEMED, nos termos previsto neste Edital."
+        }
+      ],
+      "tempo_ms": 929,
+      "custo": 0.000153,
+      "tokens_entrada": 2327,
+      "tokens_saida": 55,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-10-06",
+          8,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-06/9357b06c133acd8cfd3a84d3297490216eadf6d6.pdf"
+        ],
+        [
+          "2026-10-21",
+          51,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-21/e7c8ada44720377a919c2cf415d41cb93b1a3767.pdf"
+        ],
+        [
+          "2026-10-26",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf"
+        ],
+        [
+          "2026-10-27",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-27/0532f1c803581747e573bb2f805136ead627de9e.pdf"
+        ],
+        [
+          "2026-12-03",
+          113,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf"
+        ],
+        [
+          "2026-12-04",
+          17,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-04/9d49600e56d2a687f710043ea8c3e555078ead5a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p12",
+      "categoria": "processo_seletivo",
+      "pergunta": "Profissionais contratados pelo PSS na Secretaria de Educação de Maceió podem pedir troca de lotação entre si?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "Sim, profissionais contratados pelo PSS na Secretaria de Educação de Maceió podem pedir troca de lotação entre si, desde que atendam às condições estabelecidas no § 2º do Art. 11.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-09",
+          "pagina": 7,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-09/ee1691a50c2c33f867736f84ca7d4425e76912c8.pdf",
+          "trecho": "em  exercício  na  Unidade  Escolar  de  origem  até  a\nefetivação do ato administrativo.\nArt. 11º – Do Âmbito de Aplicação\nEsta  Portaria  aplica-se  exclusivamente  aos  servidores  públicos\nefetivos integrantes do quadro da Secretaria Municipal de Educação\nde  Maceió  –  SEMED,  não  abrangendo  servidores  contratados\ntemporariamente,  integrantes  de  Processo  Seletivo  Simplificado\n(PSS) ou Estagiários, EXCEPCIONALMENTE:.\n§  1º.  As  situações  que  envolvam  servidores  contratados\ntemporariamente,  integrantes  de  PSS,  serão  tratadas  conforme  a\nregulamentação  específica,  mediante  análise  dos  setores\ncompetentes,  observadas  as  diretrizes  da  Coordenação  Geral  de\nGestão de Pessoas (CGGP).\n§ 2º. Excepcionalmente, poderá ser autorizada a permuta de lotação\nentre  profissionais  contratados  pelo  PSS,  mediante  solicitação\nconjunta dos interessados, e anuência das chefias imediatas, desde\nque:\nI – ambos exerçam a mesma função;-\nII – possuam jornadas e horários de trabalho compatíveis;\nIII – a permuta não ocasione prejuízo à continuidade dos serviços\neducacionais nas unidades envolvidas;\nIV – haja manifestação favorável das unidades escolares envolvidas,\nconsiderando suas necessidades e especificidades.\nArt. 12º – Da Vedação à Remoção após o Início do Ano Letivo\nEm  regra,  não  serão  autorizadas  remoções  após  o  início  do  ano\nletivo, considerando a necessidade de assegurar:\nI – a continuidade e a regularidade das atividades pedagógicas;\nII – a organização e o cumprimento do planejamento curricular das\nturmas, etapas e modalidades;\nIII  –  a  estabilidade  das  equipes  escolares  e  a  continuidade  do\nacompanhamento  do  processo  de  ensino  e  aprendizagem  dos\nestudantes.\nParágrafo único. As unidades escolares cujo ano letivo de 2026 se"
+        }
+      ],
+      "tempo_ms": 944,
+      "custo": 9.3e-05,
+      "tokens_entrada": 1250,
+      "tokens_saida": 75,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-12-09",
+          7,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-09/ee1691a50c2c33f867736f84ca7d4425e76912c8.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p13",
+      "categoria": "processo_seletivo",
+      "pergunta": "Qual é o prazo da comissão da SEMED de Maceió para elaborar a minuta do edital do processo seletivo interno de coordenadores pedagógicos?",
+      "tem_resposta": true,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1043,
+      "custo": 0.000215,
+      "tokens_entrada": 3381,
+      "tokens_saida": 52,
+      "erro": null,
+      "acertou_fonte": false,
+      "esperado": [
+        [
+          "2026-11-25",
+          5,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-25/47058e3ca9630cc8158263a5fdf4ddb900baacd1.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p14",
+      "categoria": "residencia_juridica",
+      "pergunta": "Até quando foi prorrogada a validade do cadastro de reserva do programa de residência jurídica da Procuradoria-Geral do Município de Maceió?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "A validade do cadastro de reserva foi prorrogada até 25 de novembro de 2027.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-13",
+          "pagina": 6,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-13/676be04e455d4908afa8939e894a5416e75d64d8.pdf",
+          "trecho": "no  Processo  Administrativo  nº\n1100.133159.2026;\nRESOLVE:\nArt. 1º PRORROGAR,  por mais 12 (doze) meses, a validade do\ncadastro  de  reserva  do  II  Processo  Seletivo  Simplificado  para  o\nPrograma  de  Residência  Jurídica  da  Procuradoria-Geral  do\nMunicípio de Maceió, regido pelo Edital nº 001, de 28 de agosto de\n2025, a contar do término do prazo de validade atualmente vigente,\nem 25 de novembro de 2026, passando a vigorar até 25 de novembro\nde 2027, em observância ao disposto no item 6.1 do referido Edital.\nParágrafo único. A prorrogação de que trata o caput não gera direito\nsubjetivo à convocação dos candidatos classificados, permanecendo\nos chamamentos condicionados à conveniência, à oportunidade, à\nnecessidade do serviço e à disponibilidade orçamentária e financeira\nda Administração, observada a ordem de classificação e as demais\ndisposições editalícias.\nArt. 2º Esta Portaria entra em vigor na data de sua publicação.\nAlagoas, 13 de Novembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7526\nhttp://www.diariomunicipal.com.br/maceio 6"
+        }
+      ],
+      "tempo_ms": 1044,
+      "custo": 0.000172,
+      "tokens_entrada": 2658,
+      "tokens_saida": 53,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-11-13",
+          6,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-13/676be04e455d4908afa8939e894a5416e75d64d8.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p15",
+      "categoria": "processo_seletivo",
+      "pergunta": "Qual condição o Conselho Municipal de Assistência Social de Maceió exigiu para usar o dinheiro federal de contratação de pessoal dos Centros POP?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "O dinheiro federal só poderá ser utilizado após a conclusão de Processo Seletivo Simplificado - PSS aprovado pelo conselho.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-11-17",
+          "pagina": 64,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-11-17/205589c282a981e5adcfdffb17f57f279c0a052a.pdf",
+          "trecho": "oito mil e duzentos reais), só poderá ser utilizado após a conclusão de Processo Seletivo Simplificado - PSS\naprovado pelo conselho.\nMaceió – AL, 21 de outubro de 2026.\nKELY CRISTINA LOPES DOS SANTOS\nPresidente do Conselho Municipal de Assistência Social\n* Republicada por Incorreção\nPLANO DE TRABALHO/2026\n1.Identificação do serviço/programa: SERVIÇO ESPECIALIZADO PARA PESSOAS EM SITUAÇÃO DE RUA\n2.Referências pactuadas no Plano de Ação para Cofinanciamento do Governo Federal do SUAS/2025 110 USUÁRIOS / POR UNIDADE\n· CENTRO POP I\n· CENTRO POP II\n· CENTRO POP III\n3. Vinculação dos recursos PLANO DE EXECUÇÃO – CENTRO POP – Resolução CNAS/MDS nº 224, de 18 de fevereiro de 2026\n4. Fontes de financiamento Previsão de receitas\nCofinanciamento federal R$ 360.000,00\nFinanciamento estadual\n(residência inclusiva, centro dia, centro pop)\nCofinanciamento municipal\nTOTAL R$ 360.000,00\n5. Planejamento da execução do serviço/programa:\nObjetivos Atividades Metas Insumos Recursos previstos\nAlagoas, 17 de Novembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXI | Nº 7528\nhttp://www.diariomunicipal.com.br/maceio 64"
+        }
+      ],
+      "tempo_ms": 1066,
+      "custo": 8e-05,
+      "tokens_entrada": 1114,
+      "tokens_saida": 56,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-10-28",
+          40,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf"
+        ],
+        [
+          "2026-11-17",
+          64,
+          "https://data.queridodiario.ok.org.br/2704302/2026-11-17/205589c282a981e5adcfdffb17f57f279c0a052a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p16",
+      "categoria": "estagio",
+      "pergunta": "Em dezembro de 2026, o IPLAM de Maceió definiu quantos dias de recesso o estagiário tem direito e como fica o período proporcional?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "Em dezembro de 2026, o IPLAM de Maceió definiu que o estagiário tem direito a 30 dias de recesso, ou proporcional à duração do estágio, a ser gozado preferencialmente durante as férias escolares.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-02",
+          "pagina": 26,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "trecho": "INSTITUTO DE PESQUISA, PLANEJAMENTO E LICENCIAMENTO URBANO E AMBIENTAL DE MACEIÓ - IPLAM\nPORTARIA Nº. 089/2026/GABPRES/IPLAM MACEIÓ/AL, 01 DE DEZEMBRO DE 2026.\nDISPÕE  SOBRE  A  PROGRAMAÇÃO  E  O  GOZO  DAS  FÉRIAS  DOS  SERVIDORES  OCUPANTES  DE  CARGOS  DE\nPROVIMENTO EFETIVO E DE CARGOS EM COMISSÃO, BEM COMO DO RECESSO DOS ESTAGIÁRIOS, NO ÂMBITO DO\nINSTITUTO DE PESQUISA, PLANEJAMENTO E LICENCIAMENTO URBANO E AMBIENTAL - IPLAM, E DÁ OUTRAS\nPROVIDÊNCIAS.\nO  SECRETÁRIO-PRESIDENTE DO  INSTITUTO  DE  PESQUISA,  PLANEJAMENTO  E  LICENCIAMENTO  URBANO  E\nAMBIENTAL - IPLAM, no uso das atribuições que lhe são conferidas pelo art. 31, incisos II e XV , do Decreto Municipal nº 10.105/2025,\nCONSIDERANDO que o art. 7º, inciso XVII, combinado com o art. 39, § 3º, da Constituição Federal assegura aos servidores públicos o\ngozo de férias anuais remuneradas com, pelo menos, um terço a mais do que a remuneração normal;\nCONSIDERANDO que a Lei Municipal nº 4.973/2000, que institui o Estatuto dos Servidores Municipais de Maceió, disciplina, em seus arts.\n92 a 96, o direito às férias dos servidores municipais, inclusive quanto ao período de gozo e às hipóteses de prorrogação e de interrupção;\nCONSIDERANDO que o art. 13 da Lei Federal nº 11.788, de 25 de setembro de 2008, assegura ao estagiário recesso de 30 (trinta) dias, ou\nproporcional à duração do estágio, a ser gozado preferencialmente durante as suas férias escolares;\nCONSIDERANDO a conveniência de planejar os afastamentos de servidores e estagiários de modo a conciliar o exercício desses direitos\ncom a continuidade das atividades do Instituto;\nRESOLVE:\nCAPÍTULO I\nDISPOSIÇÕES PRELIMINARES\nArt. 1º  Esta Portaria estabelece procedimentos internos para a programação e o gozo das férias dos servidores ocupantes de cargos de"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-02",
+          "pagina": 27,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf",
+          "trecho": "gozado durante a vigência do Termo de Compromisso\nde Estágio.\nArt. 10.  O recesso poderá ser gozado de forma integral ou fracionada, conforme ajustado entre o estagiário e a chefia imediata, e será\nprogramado, preferencialmente, nas seguintes quinzenas de referência:\nI – segunda quinzena do mês de junho e primeira quinzena de julho de cada ano;\nII – segunda quinzena do mês de dezembro e primeira quinzena de janeiro de cada ano.\n§1º As quinzenas de referência servem à organização administrativa e não implicam a concessão automática de períodos de recesso, cuja\nduração total corresponderá ao saldo a que o estagiário fizer jus.\n§2º Quando o calendário acadêmico da instituição de ensino fixar as férias escolares em período diverso, o recesso poderá ser programado em\nperíodo com elas compatível, a critério exclusivo do IPLAM.\n§3º Na distribuição dos períodos, buscar-se-á evitar o afastamento simultâneo de todos os estagiários de uma mesma unidade administrativa,\norganizando-se preferencialmente a escala de modo a que metade dos estagiários usufrua em uma quinzena, e a outra metade na quinzena\nsubsequente.\nArt.  11. Para  gozo  de  férias  em  períodos  distintos  daqueles  indicados  no  art.  10,  o  estagiário  deverá  solicitar  à  chefia  imediata,\npreferencialmente com 30 (trinta) dias de antecedência, o período pretendido para o gozo do recesso, cabendo à chefia analisar o período\nalternativo e à unidade de gestão de pessoas verificar o saldo, registrar o afastamento e comunicá-lo ao agente de integração, quando houver,\nsempre sujeito à chancela do Secretário-Presidente.\nCAPÍTULO IV\nDISPOSIÇÕES FINAIS\nArt. 12. Compete às chefias imediatas acompanhar a programação das férias e do recesso dos servidores e estagiários sob sua subordinação,"
+        }
+      ],
+      "tempo_ms": 1256,
+      "custo": 0.000169,
+      "tokens_entrada": 2468,
+      "tokens_saida": 89,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-12-02",
+          27,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-02/a3beb78788e3be42c747e80c1812ff059499c62a.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p17",
+      "categoria": "estagio",
+      "pergunta": "No contrato de estagiários prorrogado pela SEMGE em Maceió, qual é o limite de vagas e o valor da taxa de administração por estagiário?",
+      "tem_resposta": true,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 951,
+      "custo": 0.000142,
+      "tokens_entrada": 2137,
+      "tokens_saida": 59,
+      "erro": null,
+      "acertou_fonte": false,
+      "esperado": [
+        [
+          "2026-12-03",
+          16,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-03/60458b2de276ee482bec107ba3dbf2a03bb24b51.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p18",
+      "categoria": "estagio",
+      "pergunta": "Qual foi o prazo dado pela SEMGE de Maceió para receber propostas de empresas interessadas em operar o programa de estágio da prefeitura?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "O prazo dado pela SEMGE de Maceió para receber propostas de empresas interessadas em operar o programa de estágio da prefeitura foi de 05 (cinco) dias úteis, contados a partir da publicação.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-28",
+          "pagina": 8,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf",
+          "trecho": "OBJETO: Contratação de empresa especializada para atuar como \nAgente de Integração de Estágio,  visando à prestação de serviços \ncontinuados de operacionalização do programa de estágio, \nincluindo o processo de seleção de estudantes, a contratação do \nseguro contra acidentes pessoais, e demais procedimentos \nrelacionados à concessão e ao auxílio na gest ão de bolsas de \nestágio não obrigatório. \n  \nPrazo para envio das propostas: 05(cinco) dias úteis, contados a partir \ndesta publicação. \n  \nMaiores informações e solicitação do Termo de Referência, por meio \ndo e-mail: cga@semge.maceio.al.gov.br ou pelo telefone : (82) 3312 -\n5009. \n  \nMaceió/AL, 27 de Outubro de 2026. \n  \nRITA DE CÁSSIA VERONESE \nAssessora Técnica /SEMGE \nPublicado por: \nEvandro José Cordeiro \nCódigo Identificador:E0CCD052 \n \nSECRETARIA MUNICIPAL DE GESTÃO DE PESSOAS E \nPATRIMÔNIO - SEMGE \nPORTARIA Nº. 0567/2026 MACEIÓ/AL, 27 DE OUTUBRO DE \n2026."
+        }
+      ],
+      "tempo_ms": 1828,
+      "custo": 0.000163,
+      "tokens_entrada": 2424,
+      "tokens_saida": 75,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-10-28",
+          8,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-28/bf227fbdcf305a5273b1e699f0a572da6f27e759.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p19",
+      "categoria": "processo_seletivo",
+      "pergunta": "A comissão de acompanhamento do PSS criada pela SEMDES de Maceió substitui a banca organizadora do processo seletivo?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "A comissão de acompanhamento do PSS criada pela SEMDES de Maceió não substitui a banca organizadora do processo seletivo.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-26",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "trecho": "ALIMENTAR - SEMDES \nPORTARIA SEMDES Nº. 037/2026 MACEIÓ/AL, 23 DE \nOUTUBRO DE 2026. \n \nInstitui a Comissão de Acompanhamento do Processo \nSeletivo Simplificado – PSS no âmbito da Secretaria \nMunicipal de Desenvolvimento Social, Primeira \nInfância e Segurança Alimentar – SEMDES e dá \noutras providências. \n  \nO SECRETÁRIO MUNICIPAL DE DESENVOLVIMENT O \nSOCIAL, PRIMEIRA INFÂNCIA E SEGURANÇA \nALIMENTAR – SEMDES, no uso das atribuições que lhe confere a \nLei Orgânica do Município de Maceió, e \n  \nCONSIDERANDO que a Administração Pública obedece aos \nprincípios constitucionais da legalidade, impessoalidade, mor alidade, \npublicidade e eficiência, nos termos do art. 37; \n  \nCONSIDERANDO a necessidade de acompanhar, com transparência \ne isonomia, todas as etapas do Processo Seletivo Simplificado, \nassegurando a continuidade dos serviços socioassistenciais; \n  \nCONSIDERANDO que as atividades da Comissão já vêm sendo \ndesenvolvidas desde 1º de outubro de 2026, sendo necessário dar ao \nato a segurança jurídica devida e ratificar, nos limites da lei, os \ntrabalhos realizados desde essa data; \n  \nCONSIDERANDO a necessidade de aprimo rar a gestão e a \norganização das ações desenvolvidas pela Secretaria Municipal de \nDesenvolvimento Social, Primeira Infância e Segurança Alimentar – \nSEMDES; \n  \nRESOLVE: \n  \nArt. 1º  Fica instituída, no âmbito da SEMDES, a Comissão de \nAcompanhamento do Processo Seletivo Simplificado – PSS, com a \nfinalidade de acompanhar a elaboração, a publicação, a execução e o \nresultado do PSS destinado à contratação por tempo determinado. \n  \nArt. 2º A Comissão será composta pelos seguintes membros efetivos, \ndesignados dentre servidores da SEMDES: \nPresidente: \nTarcilla Márcia da Silva Brandão – Matrícula: 944104-2 \n  \nMembros:"
+        },
+        {
+          "municipio": "Maceió",
+          "data": "2026-10-26",
+          "pagina": 2,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf",
+          "trecho": "Art. 2º A Comissão será composta pelos seguintes membros efetivos, \ndesignados dentre servidores da SEMDES: \nPresidente: \nTarcilla Márcia da Silva Brandão – Matrícula: 944104-2 \n  \nMembros: \nAndréia Lucy Costa Luciani – Matrícula: 983608 \nAdriana Gomes Leite – Matrícula: 932754-1 \nMagélia Patrícia Lima da Silva – Matrícula: 932900-5 \nMarcela Mendes Cavalcante Calaça – Matrícula: 979749-1 \nRicardo Rodrigues Andrade Junior – Matrícula: 932526-3 \n  \nArt. 3º Compete à Comissão: \nI – acompanhar a elaboração do edital e dos atos prep aratórios do \nPSS, verificando a observância da legislação e dos princípios da \npublicidade, isonomia e impessoalidade; \nII – acompanhar o cumprimento do cronograma, a publicação dos atos \noficiais e a divulgação das informações ao público; \nIII – acompanhar o recebimento e a análise das inscrições, das \navaliações e dos recursos, zelando pela observância dos critérios \nobjetivos fixados no edital; \nIV – acompanhar a homologação do resultado, a convocação dos \naprovados e a respectiva contratação, em observância à o rdem de \nclassificação; \nV – verificar a compatibilidade das contratações com a necessidade \ntemporária de excepcional interesse público e com a disponibilidade \norçamentária e financeira, em articulação com a área de gestão de \npessoas; \nVI – propor à autoridade competente medidas para correção de falhas \nou irregularidades identificadas; \nVII – elaborar relatório final sobre o PSS, a ser encaminhado ao \nSecretário(a). \n  \nArt. 4º A Comissão reunir -se-á semanalmente e extraordinariamente \nquando convocada por seu(sua)  Presidente, com quórum de maioria \nsimples de seus membros, lavrando -se ata de cada reunião, a ser \narquivada na SEMDES. \n  \nParágrafo Único. A Comissão de Acompanhamento não substitui a"
+        }
+      ],
+      "tempo_ms": 1163,
+      "custo": 0.000166,
+      "tokens_entrada": 2526,
+      "tokens_saida": 62,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-10-26",
+          2,
+          "https://data.queridodiario.ok.org.br/2704302/2026-10-26/8b47d06ecc702b76dbe2b847cf3d0659fa542787.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p20",
+      "categoria": "processo_seletivo",
+      "pergunta": "Como deve ser feita a escolha da entidade de previdência complementar para os servidores efetivos de Maceió?",
+      "tem_resposta": true,
+      "encontrou": true,
+      "resposta": "A escolha da entidade de previdência complementar para os servidores efetivos de Maceió deve ser precedida de um processo seletivo conduzido com observância dos princípios da impessoalidade, publicidade, transparência, eficiência e economicidade, mediante critérios objetivos de qualificação técnica e de capacidade econômico-financeira. A relação jurídica com a entidade selecionada será formalizada mediante convênio de adesão, observadas as disposições da legislação federal aplicável.",
+      "fontes": [
+        {
+          "municipio": "Maceió",
+          "data": "2026-12-28",
+          "pagina": 4,
+          "link": "https://data.queridodiario.ok.org.br/2704302/2026-12-28/a2fb6e6dafc79fe9bbffe8990dd0e89af3a33e86.pdf",
+          "trecho": "no regulamento e no plano de custeio, sem\nprejuízo das demais penalidades e responsabilidades estabelecidas na\nlegislação aplicável.\nArt. 15.  A entidade de previdência complementar responsável pela\nadministração  do  plano  de  benefícios  deverá  manter  controle\nindividualizado  das  reservas  constituídas  em  nome  de  cada\nparticipante, bem como registro das contribuições realizadas pelos\nparticipantes e pelos patrocinadores.\nSeção V\nDo Processo de Seleção da Entidade\nArt.  16. A  escolha  da  entidade  de  previdência  complementar\nresponsável pela administração do plano de benefícios será precedida\nde processo seletivo conduzido com observância dos princípios da\nimpessoalidade,  publicidade,  transparência,  eficiência  e\neconomicidade, mediante critérios objetivos de qualificação técnica e\nde capacidade econômico-financeira.\n§ 1º A relação jurídica com a entidade selecionada será formalizada\nmediante  convênio  de  adesão,  observadas  as  disposições  da\nlegislação federal aplicável.\n§ 2º  O processo seletivo poderá ser realizado em cooperação com\noutros  Municípios,  desde  que  demonstrado  o  cumprimento  dos\nrequisitos estabelecidos no caput deste artigo.\nAlagoas, 28 de Dezembro de 2026 • Diário Oficial Eletrônico do Município de Maceió • ANO XXXII | Nº 7551a - Edição Extraordinária\nhttp://www.diariomunicipal.com.br/maceio 4"
+        }
+      ],
+      "tempo_ms": 1755,
+      "custo": 0.000133,
+      "tokens_entrada": 1661,
+      "tokens_saida": 138,
+      "erro": null,
+      "acertou_fonte": true,
+      "esperado": [
+        [
+          "2026-12-09",
+          15,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-09/e36afdef7dd19ffc3bbe139246354c45e3e2f510.pdf"
+        ],
+        [
+          "2026-12-14",
+          5,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-14/63e7993c669e4da72b72021f8e700210ab155705.pdf"
+        ],
+        [
+          "2026-12-28",
+          4,
+          "https://data.queridodiario.ok.org.br/2704302/2026-12-28/a2fb6e6dafc79fe9bbffe8990dd0e89af3a33e86.pdf"
+        ]
+      ]
+    },
+    {
+      "id": "p21",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é o valor da taxa de inscrição do concurso público da Guarda Civil Municipal de Maceió em 2026?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 972,
+      "custo": 0.000187,
+      "tokens_entrada": 2904,
+      "tokens_saida": 52,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p22",
+      "categoria": "sem_resposta",
+      "pergunta": "Quantas vagas foram abertas no concurso público para médico cardiologista da Secretaria Municipal de Saúde de Maceió?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1197,
+      "custo": 5e-05,
+      "tokens_entrada": 673,
+      "tokens_saida": 41,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p23",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é o salário inicial oferecido no edital do processo seletivo para enfermeiro da prefeitura de Maceió em 2026?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 2091,
+      "custo": 0.000128,
+      "tokens_entrada": 1899,
+      "tokens_saida": 60,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p24",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual foi a data da prova objetiva do concurso da Câmara Municipal de Maceió para analista de sistemas?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 2736,
+      "custo": 0.000138,
+      "tokens_entrada": 1959,
+      "tokens_saida": 85,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p25",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é o valor da bolsa-auxílio mensal paga aos estagiários de ensino superior da prefeitura de Maceió?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1225,
+      "custo": 5.2e-05,
+      "tokens_entrada": 677,
+      "tokens_saida": 46,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p26",
+      "categoria": "sem_resposta",
+      "pergunta": "Houve abertura de processo seletivo para residência médica em pediatria em Maceió entre outubro e dezembro de 2026?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1877,
+      "custo": 9.6e-05,
+      "tokens_entrada": 1374,
+      "tokens_saida": 56,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p27",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual foi o local e a data da prova prática do concurso para motorista da DMTT em Maceió?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1234,
+      "custo": 4.9e-05,
+      "tokens_entrada": 672,
+      "tokens_saida": 35,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p28",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é a nota de corte da prova discursiva do concurso público para auditor fiscal da SEFAZ Maceió?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1883,
+      "custo": 5.1e-05,
+      "tokens_entrada": 675,
+      "tokens_saida": 44,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p29",
+      "categoria": "sem_resposta",
+      "pergunta": "Saiu edital de concurso público para agente de trânsito da DMTT em Maceió em novembro de 2026?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1797,
+      "custo": 0.000263,
+      "tokens_entrada": 4160,
+      "tokens_saida": 54,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    },
+    {
+      "id": "p30",
+      "categoria": "sem_resposta",
+      "pergunta": "Qual é o link ou prazo de inscrição para o concurso da Defesa Civil Municipal de Maceió em dezembro de 2026?",
+      "tem_resposta": false,
+      "encontrou": false,
+      "resposta": "Não encontrei essa informação nos diários consultados.",
+      "fontes": [],
+      "tempo_ms": 1328,
+      "custo": 0.000211,
+      "tokens_entrada": 3309,
+      "tokens_saida": 53,
+      "erro": null,
+      "acertou_nao_encontrei": true
+    }
+  ]
+}

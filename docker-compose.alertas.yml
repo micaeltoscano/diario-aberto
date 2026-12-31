@@ -1,0 +1,37 @@
+# Extensão opcional do Compose para a parte 2 (alertas com n8n).
+# Uso:
+#   docker compose -f docker-compose.yml -f docker-compose.alertas.yml up -d
+
+services:
+  api:
+    environment:
+      TOKEN_INTERNO: ${TOKEN_INTERNO:-}
+      ALERTAS_LIMIAR_SIMILARIDADE: ${ALERTAS_LIMIAR_SIMILARIDADE:-0.5}
+
+  n8n:
+    image: n8nio/n8n:3.7.8
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      GENERIC_TIMEZONE: America/Fortaleza
+      TZ: America/Fortaleza
+      N8N_HOST: 127.0.0.1
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # Permite ler DIARIO_API_URL, TOKEN_INTERNO e SMTP_REMETENTE via $env sem gravar segredos no JSON.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      DIARIO_API_URL: http://api:8000
+      TOKEN_INTERNO: ${TOKEN_INTERNO:-}
+      SMTP_REMETENTE: ${SMTP_REMETENTE:-diario-aberto@example.com}
+    ports:
+      - "127.0.0.1:${N8N_PORTA:-5678}:5678"
+    volumes:
+      - dados_n8n:/home/node/.n8n
+      - ./n8n:/fluxos:ro
+
+volumes:
+  dados_n8n:
