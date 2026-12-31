@@ -21,7 +21,7 @@ const EXEMPLOS = [
   'Teve convocação em Forquilhinha?',
 ];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-const AVISO_LEGAL = 'Esta resposta não substitui a leitura do diário oficial.';
+const AVISO_LEGAL = 'Versão em testes. As respostas podem conter erros, confira sempre a fonte.';
 const AVISO_VAZIO = 'Tente com outras palavras ou outro período.';
 const TITULO_RESERVA = 'A demonstração ao vivo está indisponível agora';
 

@@ -1,0 +1,42 @@
+# Publica a imagem da API no ECR e troca a imagem do Lambda, sem chave da AWS (OIDC,
+# função IAM diario-aberto-deploy). Só roda pelo botão "Run workflow", na main, com o ok
+# do Micael. Precisa do secret HF_TOKEN (Settings > Secrets and variables > Actions).
+
+name: Publicar API
+on:
+  workflow_dispatch:   # só quando alguém aperta o botão
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: publicar-api
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    env:
+      IMAGEM: 229521609508.dkr.ecr.us-east-1.amazonaws.com/diario-aberto:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::229521609508:role/diario-aberto-deploy
+          aws-region: us-east-1
+      - uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile.lambda
+          platforms: linux/arm64
+          provenance: false
+          push: true
+          tags: ${{ env.IMAGEM }}
+          secrets: |
+            hf_token=${{ secrets.HF_TOKEN }}
+      - name: Trocar a imagem do Lambda
+        run: |
+          aws lambda update-function-code --function-name diario-aberto-api --image-uri "$IMAGEM" --query LastUpdateStatus
+          aws lambda wait function-updated-v2 --function-name diario-aberto-api

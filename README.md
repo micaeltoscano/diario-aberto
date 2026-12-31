@@ -2,9 +2,39 @@
 
 O **Diário Aberto** responde perguntas sobre diários oficiais de municípios brasileiros e sempre mostra a data, a página e o link de onde tirou a resposta. Quando não encontra base nos diários coletados, responde que não encontrou.
 
+> **Versão em testes. As respostas podem conter erros, confira sempre a fonte.**
+>
 > **Avisos importantes:**
 > - **As respostas não substituem a leitura do diário oficial.**
 > - **As perguntas enviadas são registradas para monitoramento e apagadas após 30 dias.**
+
+## Estado atual: resultado real da avaliação (30/12/2026)
+
+Site: https://micaeltoscano.github.io/diario-aberto
+
+Avaliação com as 30 perguntas de `evals/perguntas.jsonl` (20 com resposta e 10 sem resposta, todas conferidas manualmente no PDF), busca híbrida com embeddings de 256 dimensões e o **Amazon Nova Lite** como modelo. Resultados brutos em `evals/resultados/20261230-225019_*`, `20261230-225319_*` e `20261230-225412_*`.
+
+| Meta | Modo simples | Modo grafo (LangGraph) | Meta | Bateu? |
+|---|---|---|---|---|
+| Página certa entre os 5 trechos da busca | 19/20 | 19/20 | 16/20 | Sim |
+| Resposta com a fonte certa | 13/20 | 14/20 | 16/20 | **Não** |
+| "Não encontrei" quando não há resposta | 10/10 | 10/10 | 9/10 | Sim |
+| Afirmações sem apoio no trecho (revisão manual) | 3 | 3 | 0 | **Não** |
+| Custo médio por pergunta | US$ 0,00015 | US$ 0,00016 | só registrar | — |
+| Tempo mediano por pergunta | 1,1 s | 1,2 s | só registrar | — |
+
+Onde errou (modo grafo):
+
+- **Busca (3):** em p02 e p09 a página certa veio, mas o trecho com a resposta ficou fora dos 5 enviados ao modelo; em p13 a página certa não veio.
+- **Resposta "não encontrei" indevida (2):** em p07 e p17 o trecho certo foi enviado e o modelo não respondeu.
+- **Resposta contrária ao diário (3):** em p03, p05 e p11 o modelo citou a página certa, mas afirmou o oposto do que o trecho diz. É o erro mais grave, e o motivo do aviso de versão em testes.
+
+### O que falta melhorar
+
+1. **Citação literal conferida no código:** o modelo passa a copiar a frase do diário que apoia cada afirmação, e o código descarta a afirmação se a frase não existir no trecho. Ataca as respostas contrárias ao diário.
+2. **Mais contexto para o modelo:** enviar 8 trechos, com os vizinhos da mesma página, em vez de 5. Ataca p02, p09 e p13.
+3. **Espaço no banco:** remover a coluna antiga de 768 dimensões e o texto duplicado das páginas, e criar o índice vetorial (HNSW), mantendo o tempo da busca.
+4. **Nova avaliação** depois dessas mudanças, sem alterar metas nem perguntas.
 
 ## Visão geral e arquitetura
 

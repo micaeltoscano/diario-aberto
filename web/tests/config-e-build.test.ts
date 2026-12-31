@@ -67,11 +67,11 @@ describe("configuração, CSP e exemplos", () => {
     expect(comUrlInsegura).not.toContain("frame-src");
   });
 
-  it("valida exemplos.json com 4 itens provisórios de Maceió e sem CPF", () => {
+  it("valida exemplos.json com 4 itens conferidos pela avaliação, de Maceió e sem CPF", () => {
     expect(Array.isArray(EXEMPLOS_JSON)).toBe(true);
     expect(EXEMPLOS_JSON).toHaveLength(4);
     for (const ex of EXEMPLOS_JSON) {
-      expect(ex.provisorio).toBe(true);
+      expect(ex.provisorio).toBe(false);
       expect(ex.pergunta.length).toBeGreaterThan(10);
       expect(ex.resposta.length).toBeGreaterThan(5);
       expect(ex.fontes.length).toBeGreaterThan(0);

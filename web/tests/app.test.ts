@@ -13,7 +13,7 @@ const RESPOSTA_1_FONTE = {
       trecho: "Fica convocado o candidato aprovado para professor.",
     },
   ],
-  aviso: "Esta resposta não substitui a leitura do diário oficial.",
+  aviso: "Versão em testes. As respostas podem conter erros, confira sempre a fonte.",
 };
 
 const RESPOSTA_5_FONTES = {
@@ -26,7 +26,7 @@ const RESPOSTA_5_FONTES = {
     link: `https://exemplo.org/diario-${10 + n}.pdf`,
     trecho: `Trecho oficial número ${n}.`,
   })),
-  aviso: "Esta resposta não substitui a leitura do diário oficial.",
+  aviso: "Versão em testes. As respostas podem conter erros, confira sempre a fonte.",
 };
 
 const EXEMPLOS_FIXTURE = [
@@ -181,6 +181,7 @@ describe("Diário Aberto — tela A página voa", () => {
     expect(placeholder).toBe("Teve convocação para professor em Patos?");
     expect(registro).toContain("30 dias");
     expect(registro).toContain("não substitui a leitura do diário oficial");
+    expect(registro).toContain("Versão em testes. As respostas podem conter erros, confira sempre a fonte.");
     expect(registro).toContain("Usa só dados públicos de diários oficiais.");
     expect(registro).not.toContain("Querido Diário");
     expect(botoesExemplos).toEqual([
