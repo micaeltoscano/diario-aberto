@@ -65,6 +65,9 @@ _PALAVRAS_DO_EDITAL = (
     (re.compile(r"sal[aá]rio|ganha|quanto paga", re.IGNORECASE), "remuneração inicial vencimento básico"),
     (re.compile(r"quantas vagas", re.IGNORECASE), "quadro de vagas ampla concorrência cadastro de reserva"),
     (re.compile(r"quanto custa|taxa|pagar", re.IGNORECASE), "valor da taxa de inscrição"),
+    (re.compile(r"outra pessoa|no (?:meu |seu )?lugar\b|representante", re.IGNORECASE),
+     "procurador legalmente habilitado procuração"),
+    (re.compile(r"\btroca", re.IGNORECASE), "permuta remanejamento"),
     (re.compile(r"documento|precisa|levar", re.IGNORECASE), "documentos exigidos requisitos"),
 )
 TENTATIVAS = 3
@@ -401,7 +404,7 @@ _INDISPENSAVEIS = (
     ("taxa", "taxas"),
     ("gabarito", "gabaritos"),
     ("cancelado", "cancelada", "cancelamento", "suspenso", "suspensa", "suspensao", "revogado", "revogada",
-     "extinta", "extinto", "anulado", "anulada"),
+     "anulado", "anulada"),
 )
 APOIO_MINIMO = 0.4
 
@@ -761,6 +764,8 @@ def _construir(
         # A exceção costuma estar no parágrafo seguinte: relê a página, não só a frase citada.
         paginas = {(t.link, t.pagina) for t in usados}
         lidos = [*usados, *(t for t in contexto if t not in usados and (t.link, t.pagina) in paginas)][:5]
+        if not _FECHADA.search(estado["pergunta"]):
+            lidos = usados
         try:
             leitura: ConferenciaLLM = chamar_llm(
                 PROMPT_CONFERIR, _prompt_usuario(estado["pergunta"], lidos, hoje), ConferenciaLLM

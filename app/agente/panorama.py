@@ -75,7 +75,7 @@ _E_OUTRA_COISA = re.compile(
 )
 # Seleção que não é emprego: feirante, entidade para conselho, remoção de quem já é servidor.
 _NAO_E_EMPREGO = re.compile(
-    r"\btendas?\b|ambulantes?\b|feirantes?\b|comerciantes?\b|quiosque|expositor|food truck|"
+    r"\btendas?\b|ambulantes?\b|feirantes?\b|comerciantes?\b|quiosque|expositor|food truck|movimentos sociais|"
     r"selecao de entidades|\bcpca\b|chamamento publico|(?:seletivo|edital|concurso) (?:interno )?de remocao"
 )
 _ABRE_INSCRICAO = re.compile(
@@ -371,7 +371,8 @@ def conferir_itens(
             ler_prazo(bruto.inscricoes_ate, texto) if ato == "inscricoes" else None,
             texto,
         )
-        if _NAO_E_EMPREGO.search(normalizar_nome(f"{item.selecao} {item.cargos}")):
+        nome = normalizar_nome(f"{item.selecao} {item.cargos}")
+        if _NAO_E_EMPREGO.search(nome) or normalizar_nome(item.cargos).startswith("curso"):
             continue
         chave = (trecho.municipio, ato, normalizar_nome(item.selecao) or str(trecho.id))
         if chave not in vistos:

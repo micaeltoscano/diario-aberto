@@ -196,7 +196,7 @@ def editais_recentes(
     data_fim: date | None = None,
     assunto: str = "",
     similaridade: float = 0.5,
-    limite: int = 8,
+    limite: int = 12,
 ) -> list[Trecho]:
     """Aberturas de concurso mais novas do lugar, só pelo índice textual.
 
@@ -207,8 +207,9 @@ def editais_recentes(
         """
         WITH q AS (
             SELECT to_tsquery('portuguese',
-                '((concurso & público) | (processo & seletivo)) & inscrições'
-                ' & (abertura | abertas | reabertas | prorrogadas | torna)') AS base,
+                '((concurso & público) | (processo & seletivo)) & ('
+                '(inscrições & (abertura | abertas | reabertas | prorrogadas))'
+                ' | (torna & pública & (abertura | realização)))') AS base,
                 NULLIF(replace(plainto_tsquery('portuguese', %(assunto)s)::text, ' & ', ' | '), '')::tsquery AS alvo
         )
         SELECT t.id, t.texto, d.municipio, d.data, p.numero, d.url, COALESCE(d.uf, '')
