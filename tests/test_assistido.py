@@ -532,3 +532,10 @@ def test_sem_resposta_sugere_inscricao_aberta(banco: psycopg.Connection) -> None
     r, _ = _perguntar(banco, "qual a taxa do concurso de joão pessoa?", _llm(), [])
     assert not r.encontrou and r.fontes == []
     assert "• 30/12/2026, João Pessoa/PB, página 4: inscrição até 20/01/2027. Edital nº 3/2026." in r.resposta
+
+
+def test_lista_vazia_do_modelo_usa_o_texto(banco: psycopg.Connection) -> None:
+    texto = "PROCESSO SELETIVO Nº 002/2026. A Secretaria convoca os candidatos classificados abaixo."
+    llm = _llm({"pergunta_geral": True})
+    r, _ = _perguntar(banco, "tem concurso?", llm, [_Trecho(texto=texto)], municipio="2704302")
+    assert "convocação de aprovados. Processo seletivo nº 002/2026." in r.resposta

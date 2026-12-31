@@ -32,6 +32,7 @@ from app.agente.panorama import (
     classificar,
     conferir_itens,
     escrever,
+    itens_pelo_texto,
     raiz,
     raizes_presentes,
     sugerir_abertos,
@@ -68,6 +69,7 @@ _PALAVRAS_DO_EDITAL = (
     (re.compile(r"quanto custa|taxa|pagar", re.IGNORECASE), "valor da taxa de inscrição"),
     (re.compile(r"outra pessoa|no (?:meu |seu )?lugar\b|representante", re.IGNORECASE),
      "procurador legalmente habilitado procuração"),
+    (re.compile(r"dura[cç][aã]o|quanto tempo|\bdura\b", re.IGNORECASE), "vigência prazo máximo de meses"),
     (re.compile(r"\btroca", re.IGNORECASE), "permuta remanejamento"),
     (re.compile(r"documento|precisa|levar", re.IGNORECASE), "documentos exigidos requisitos"),
 )
@@ -404,6 +406,11 @@ _INDISPENSAVEIS = (
     ("salario", "vencimento", "vencimentos", "remuneracao", "subsidio", "remuneratorio"),
     ("taxa", "taxas"),
     ("gabarito", "gabaritos"),
+    ("parecer", "pareceres"),
+    ("projeto", "projetos"),
+    ("resolucao", "resolucoes"),
+    ("portaria", "portarias"),
+    ("decreto", "decretos"),
     ("cancelado", "cancelada", "cancelamento", "suspenso", "suspensa", "suspensao", "revogado", "revogada",
      "anulado", "anulada"),
 )
@@ -757,6 +764,8 @@ def _construir(
             except ErroLLM:
                 dados = PanoramaLLM()
         itens = conferir_itens(dados, trechos, assunto, hoje, conexao, estado["pergunta"])
+        if not itens and not assunto:
+            itens = conferir_itens(itens_pelo_texto(trechos), trechos, [], hoje, conexao)
         _registrar_passo(passos, "listar", t0, f"{len(itens)} de {len(dados.itens)} itens conferidos")
         if not itens:
             return {} if assunto else nao_achei(estado)

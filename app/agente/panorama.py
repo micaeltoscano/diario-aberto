@@ -435,6 +435,27 @@ def _linha(item: Item, hoje: date, com_lugar: bool, com_pagina: bool = False) ->
     return f"• {cabeca}: {ato}{fim}."
 
 
+_ATO_PELO_TEXTO = (
+    ("convocacao", re.compile(r"[^\n.;]{0,60}\bconvoca(?:ção|r|m)?\b[^\n.;]{10,120}", re.IGNORECASE)),
+    ("resultado", re.compile(r"[^\n.;]{0,60}(?:resultado (?:final|preliminar)|homologa)[^\n.;]{10,120}", re.IGNORECASE)),
+    ("nomeacao", re.compile(r"[^\n.;]{0,40}\bnomear\b[^\n.;]{10,120}", re.IGNORECASE)),
+)
+
+
+def itens_pelo_texto(trechos: list[TrechoProtocol]) -> PanoramaLLM:
+    """Reserva para quando o modelo devolve lista vazia: acha o tipo de ato por palavras fixas."""
+    itens = []
+    for t in trechos:
+        if not re.search(r"concurso publico|processo seletivo", normalizar_nome(t.texto)):
+            continue
+        for ato, padrao in _ATO_PELO_TEXTO:
+            achado = padrao.search(t.texto)
+            if achado:
+                itens.append(ItemLLM(trecho_id=t.id, citacao=achado.group().strip(), ato=ato))
+                break
+    return PanoramaLLM(itens=itens)
+
+
 def sugerir_abertos(trechos: list[TrechoProtocol], hoje: date, conexao: psycopg.Connection) -> str:
     """Quando não há resposta: inscrições abertas no mesmo lugar, achadas só pelo código."""
     itens = [i for i in conferir_itens(PanoramaLLM(), trechos, [], hoje, conexao) if i.ate and i.aberto(hoje)]
