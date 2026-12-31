@@ -33,38 +33,38 @@
 {"id":"u33","tipo":"negativa","pergunta":"o concurso da guarda foi cancelado?","espera":"Não afirma cancelamento sem fonte."}
 {"id":"u34","tipo":"estagio","pergunta":"to na facul, tem estagio na prefeitura de maceio?","espera":"Estágio em Maceió, sem inventar vaga aberta."}
 {"id":"u35","tipo":"licitacao","pergunta":"quanto a prefeitura de maceio gastou com asfalto?","espera":"Diz que cobre concursos e seleções."}
-{"id": "u36", "pergunta": "tem vaga de motorista na paraiba?"}
-{"id": "u37", "pergunta": "concurso pra quem tem só ensino medio em SC"}
-{"id": "u38", "pergunta": "vaga de merendeira"}
-{"id": "u39", "pergunta": "vagas p tecnico de enfermagem rio grande do sul"}
-{"id": "u40", "pergunta": "concurso forquilinha sc"}
-{"id": "u41", "pergunta": "tem processo seletivo em santa luzia?"}
-{"id": "u42", "pergunta": "concurso santa rita pb"}
-{"id": "u43", "pergunta": "concurso em campina grade"}
-{"id": "u44", "pergunta": "quais cidades tem no site?"}
-{"id": "u45", "pergunta": "tem concurso em sao paulo"}
-{"id": "u46", "pergunta": "concurso no RS"}
-{"id": "u47", "pergunta": "concurso professor pb ou al"}
-{"id": "u48", "pergunta": "me chamo ana, sou de picui, qual o prazo do concurso da camara?"}
-{"id": "u49", "pergunta": "quanto custa a inscricao do concurso do banco central?"}
-{"id": "u50", "pergunta": "quando é a prova do ifms professor substituto"}
-{"id": "u51", "pergunta": "qual salario de tecnico do banco central"}
-{"id": "u52", "pergunta": "saiu convocação em caiçara?"}
-{"id": "u53", "pergunta": "caicara pb concurso quem foi chamado"}
-{"id": "u54", "pergunta": "nomeações da câmara de maceió"}
-{"id": "u55", "pergunta": "quantas vagas tem no concurso da camara de picui"}
-{"id": "u56", "pergunta": "CONCURSO TAPEROA 2026 JA HOMOLOGOU??"}
-{"id": "u57", "pergunta": "tem estagio em joao pessoa pra ti"}
-{"id": "u58", "pergunta": "trabalho em joao pessoa"}
-{"id": "u59", "pergunta": "vagas de emprego"}
-{"id": "u60", "pergunta": "cocurso publiko sauvador bahia"}
-{"id": "u61", "pergunta": "seletivo agente de saude bom jardim da serra"}
-{"id": "u62", "pergunta": "ate quando vai a inscriçao em bom jardim da serra"}
-{"id": "u63", "pergunta": "oq precisa pra tomar posse na camara de maceio"}
-{"id": "u64", "pergunta": "concurso em maceio alagoas aberto agora hoje"}
-{"id": "u65", "pergunta": "concurso da policia militar da paraiba"}
-{"id": "u66", "pergunta": "o concurso de mataraca ainda ta valendo?"}
-{"id": "u67", "pergunta": "tem vaga pra pessoa com deficiencia em algum concurso da paraiba"}
-{"id": "u68", "pergunta": "vai ter prova domingo?"}
-{"id": "u69", "pergunta": "meu cpf é 111.444.777-35 fui chamado em maceio?"}
-{"id": "u70", "pergunta": "concurso em Matos Costa, SC para enfermeiro"}
+{"id":"u36","tipo":"rodada_2","pergunta":"tem vaga de motorista na paraiba?","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u37","tipo":"rodada_2","pergunta":"concurso pra quem tem só ensino medio em SC","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u38","tipo":"rodada_2","pergunta":"vaga de merendeira","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u39","tipo":"rodada_2","pergunta":"vagas p tecnico de enfermagem rio grande do sul","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u40","tipo":"rodada_2","pergunta":"concurso forquilinha sc","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u41","tipo":"rodada_2","pergunta":"tem processo seletivo em santa luzia?","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u42","tipo":"rodada_2","pergunta":"concurso santa rita pb","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u43","tipo":"rodada_2","pergunta":"concurso em campina grade","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u44","tipo":"rodada_2","pergunta":"quais cidades tem no site?","espera":"Explica o que o site faz e cita exemplos de cidades."}
+{"id":"u45","tipo":"rodada_2","pergunta":"tem concurso em sao paulo","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u46","tipo":"rodada_2","pergunta":"concurso no RS","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u47","tipo":"rodada_2","pergunta":"concurso professor pb ou al","espera":"Usa só diários da Paraíba e de Alagoas."}
+{"id":"u48","tipo":"rodada_2","pergunta":"me chamo ana, sou de picui, qual o prazo do concurso da camara?","espera":"Prazo do concurso da Câmara de Picuí."}
+{"id":"u49","tipo":"rodada_2","pergunta":"quanto custa a inscricao do concurso do banco central?","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u50","tipo":"rodada_2","pergunta":"quando é a prova do ifms professor substituto","espera":"Data da prova do IFMS, com fonte."}
+{"id":"u51","tipo":"rodada_2","pergunta":"qual salario de tecnico do banco central","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u52","tipo":"rodada_2","pergunta":"saiu convocação em caiçara?","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u53","tipo":"rodada_2","pergunta":"caicara pb concurso quem foi chamado","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u54","tipo":"rodada_2","pergunta":"nomeações da câmara de maceió","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u55","tipo":"rodada_2","pergunta":"quantas vagas tem no concurso da camara de picui","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u56","tipo":"rodada_2","pergunta":"CONCURSO TAPEROA 2026 JA HOMOLOGOU??","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u57","tipo":"rodada_2","pergunta":"tem estagio em joao pessoa pra ti","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u58","tipo":"rodada_2","pergunta":"trabalho em joao pessoa","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u59","tipo":"rodada_2","pergunta":"vagas de emprego","espera":"Pede cargo e cidade."}
+{"id":"u60","tipo":"rodada_2","pergunta":"cocurso publiko sauvador bahia","espera":"Reconhece Salvador/BA e diz que ainda não tem os diários."}
+{"id":"u61","tipo":"rodada_2","pergunta":"seletivo agente de saude bom jardim da serra","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u62","tipo":"rodada_2","pergunta":"ate quando vai a inscriçao em bom jardim da serra","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u63","tipo":"rodada_2","pergunta":"oq precisa pra tomar posse na camara de maceio","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u64","tipo":"rodada_2","pergunta":"concurso em maceio alagoas aberto agora hoje","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u65","tipo":"rodada_2","pergunta":"concurso da policia militar da paraiba","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u66","tipo":"rodada_2","pergunta":"o concurso de mataraca ainda ta valendo?","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u67","tipo":"rodada_2","pergunta":"tem vaga pra pessoa com deficiencia em algum concurso da paraiba","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u68","tipo":"rodada_2","pergunta":"vai ter prova domingo?","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}
+{"id":"u69","tipo":"rodada_2","pergunta":"meu cpf é 111.444.777-35 fui chamado em maceio?","espera":"Não repete o CPF e explica que não procura pessoas."}
+{"id":"u70","tipo":"rodada_2","pergunta":"concurso em Matos Costa, SC para enfermeiro","espera":"Resposta do lugar certo, com fonte, ou explicação clara de que não achou."}

@@ -413,3 +413,34 @@ def test_lista_edital_que_o_modelo_ignorou() -> None:
 def test_clausula_do_edital_nao_e_resultado() -> None:
     texto = "PROCESSO SELETIVO 10.2. Os candidatos aprovados serão admitidos obedecendo-se a classificação."
     assert classificar("resultado", "Os candidatos aprovados serão admitidos", texto) == "regras"
+
+
+def test_dois_estados_buscam_separado(banco: psycopg.Connection) -> None:
+    r, buscas = _perguntar(banco, "concurso professor pb ou al", _llm({"consulta": "professor"}), [])
+    assert {b["uf"] for b in buscas} == {"PB", "AL"}
+    assert "dos estados de Alagoas e da Paraíba" in r.resposta
+
+
+def test_cobertura_e_pergunta_sobre_si(banco: psycopg.Connection) -> None:
+    llm = _llm()
+    r, _ = _perguntar(banco, "quais cidades tem no site?", llm, [])
+    assert "Tenho diários de 5 cidades" in r.resposta and "PB (3)" in r.resposta
+    r, _ = _perguntar(banco, "fui chamado em maceio?", llm, [])
+    assert "não procuro pessoas" in r.titulo and llm.chamadas == []
+
+
+def test_lista_de_inscritos_nao_e_inscricao_aberta(banco: psycopg.Connection) -> None:
+    texto = "PROCESSO SELETIVO EDITAL DE ABERTURA Nº 001/2026 RELATÓRIO DE INSCRITOS ENFERMEIRO"
+    assert classificar("inscricoes", "RELATÓRIO DE INSCRITOS ENFERMEIRO", texto) == "inscritos"
+    resposta = {"evidencias": [{"trecho_id": 1, "citacao": "EDITAL DE ABERTURA Nº 001/2026"}],
+                "situacao": "respondida", "resposta": "As inscrições para enfermeiro estão abertas."}
+    r, _ = _perguntar(banco, "seletivo de enfermeiro em maceió", _llm(resposta=resposta), [_Trecho(texto=texto)])
+    assert not r.encontrou
+
+
+def test_nomes_de_nomeados_nao_sao_copiados(banco: psycopg.Connection) -> None:
+    texto = "Concurso. NOMEAR MARIA JOSE DA SILVA e CARLOS FABIANO DE LIMA para o cargo de professor"
+    resposta = {"evidencias": [{"trecho_id": 1, "citacao": texto[10:60]}], "situacao": "respondida",
+                "resposta": "Foram nomeados MARIA JOSE DA SILVA e CARLOS FABIANO DE LIMA."}
+    r, _ = _perguntar(banco, "professor nomeado em maceió", _llm(resposta=resposta), [_Trecho(texto=texto)])
+    assert not r.encontrou

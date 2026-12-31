@@ -44,6 +44,18 @@ def pessoa() -> tuple[str, str]:
     )
 
 
+def cobertura(estados: list[tuple[str, int]], exemplos: list[MunicipioInfo]) -> tuple[str, str]:
+    """Responde "quais cidades tem no site?" com o que existe no banco agora."""
+    total = sum(n for _uf, n in estados)
+    por_estado = juntar([f"{uf} ({n})" for uf, n in estados])
+    return (
+        "Estas são as cidades que já tenho",
+        f"Tenho diários de {total} cidades e do governo federal. Por estado: {por_estado}. "
+        f"Por exemplo: {juntar([f'{m.nome}/{m.uf}' for m in exemplos])}. "
+        "Se a sua cidade não estiver aqui, pergunte por ela e eu a coloco na lista de pedidos.",
+    )
+
+
 def fora_do_tema() -> tuple[str, str]:
     return "Só respondo sobre concursos e seleções", f"{O_QUE_FACO} {COMO_PERGUNTAR}"
 

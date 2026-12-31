@@ -61,6 +61,10 @@ def _criar_cliente(regiao: str | None, timeout_segundos: int) -> Any:
     return boto3.client("bedrock-runtime", **kwargs)
 
 
+# Sem teto, o modelo às vezes repete itens sem parar e leva 20 segundos para falhar.
+MAXIMO_TOKENS_SAIDA = 1500
+
+
 class LLMBedrock:
     """Chama Amazon Nova Lite via boto3 Converse usando apenas a cadeia padrão da AWS."""
 
@@ -97,7 +101,7 @@ class LLMBedrock:
             "modelId": self.modelo,
             "system": [{"text": sistema}],
             "messages": [{"role": "user", "content": [{"text": usuario}]}],
-            "inferenceConfig": {"temperature": 0},
+            "inferenceConfig": {"temperature": 0, "maxTokens": MAXIMO_TOKENS_SAIDA},
             "toolConfig": {
                 "tools": [
                     {

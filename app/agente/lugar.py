@@ -100,6 +100,8 @@ class Lugar:
 
     territorio_ids: list[str] | None = None
     uf: str | None = None
+    # "professor na PB ou em AL": mais de um estado e nenhuma cidade.
+    ufs: list[str] = field(default_factory=list)
     com_dados: list[MunicipioInfo] = field(default_factory=list)
     sem_dados: list[MunicipioInfo] = field(default_factory=list)
     # Nome repetido em vários estados, sem diários de nenhum.
@@ -116,6 +118,7 @@ class Lugar:
             or self.ambigua_sem_dados
             or self.desconhecidas
             or self.uf
+            or self.ufs
             or self.federal
         )
 
@@ -131,6 +134,8 @@ class Lugar:
             return "de " + juntar([f"{m.nome}/{m.uf}" for m in self.com_dados])
         if self.federal:
             return "da União"
+        if self.ufs:
+            return "dos estados " + juntar([NOMES_COM_ARTIGO[u] for u in self.ufs])
         if self.uf:
             return f"do estado {NOMES_COM_ARTIGO[self.uf]}"
         return "que tenho"
@@ -148,8 +153,8 @@ class Lugar:
             partes.append(f"{len(self.desconhecidas)} cidade(s) desconhecida(s)")
         if self.federal:
             partes.append("União")
-        if self.uf:
-            partes.append(f"UF {self.uf}")
+        if self.uf or self.ufs:
+            partes.append("UF " + ", ".join(self.ufs or [str(self.uf)]))
         return "; ".join(partes) or "sem lugar na pergunta"
 
 
@@ -256,6 +261,12 @@ def _ufs_do_texto(texto: str, tokens: list, fins_cidade: dict[int, set[str]]) ->
         )
         if depois_cidade or depois_preposicao or tok.norm in _SIGLAS_SEGURAS:
             achados.append((i, i + 1, sigla))
+    # "pb ou al", "rs e sc": a segunda sigla vale por estar ligada a um estado.
+    for fim in {b for _a, b, _s in achados}:
+        if fim + 1 < len(tokens) and tokens[fim].norm in ("ou", "e"):
+            sigla = tokens[fim + 1].norm.upper()
+            if sigla in UFS_BRASIL and not any(x == fim + 1 for x, _b, _s in achados):
+                achados.append((fim + 1, fim + 2, sigla))
     if not achados:
         # Nome de estado com erro de digitação ("pernanbuco", "santa catarna").
         for sigla, nome in UFS_BRASIL.items():
@@ -475,6 +486,8 @@ def resolver_lugar(
     siglas = {s for _a, _b, s in ufs}
     if len(siglas) == 1:
         lugar.uf = siglas.pop()
+    elif siglas:
+        lugar.ufs = sorted(siglas)[:3]
     elif not siglas and uf_fixa:
         lugar.uf = uf_fixa
     elif not siglas and _PADRAO_FEDERAL.search(" ".join(norm)):

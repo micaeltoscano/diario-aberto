@@ -24,7 +24,15 @@ from app.agente.datas import entender_periodo, fala_do_futuro, hoje_fortaleza
 from app.agente.grafo import _eh_busca_por_pessoa
 from app.agente.lugar import NOMES_COM_ARTIGO, Lugar, juntar, resolver_lugar
 from app.agente.municipio import MunicipioInfo, normalizar_nome
-from app.agente.panorama import PROMPT_PANORAMA, PanoramaLLM, classificar, conferir_itens, escrever, raiz
+from app.agente.panorama import (
+    PROMPT_PANORAMA,
+    PanoramaLLM,
+    anuncia_inscricao_sem_prova,
+    classificar,
+    conferir_itens,
+    escrever,
+    raiz,
+)
 from app.agente.privacidade import ocultar_cpfs, remover_links
 from app.agente.responder import (
     ErroLLMComTrechos,
@@ -49,6 +57,13 @@ CONSULTAS_PANORAMA = (
     "convocação dos candidatos classificados no processo seletivo simplificado",
 )
 TRECHOS_PANORAMA = 16
+# A pessoa diz "salário"; o edital diz "remuneração inicial".
+_PALAVRAS_DO_EDITAL = (
+    (re.compile(r"sal[aá]rio|ganha|quanto paga", re.IGNORECASE), "remuneração inicial vencimento básico"),
+    (re.compile(r"quantas vagas", re.IGNORECASE), "quadro de vagas ampla concorrência cadastro de reserva"),
+    (re.compile(r"quanto custa|taxa|pagar", re.IGNORECASE), "valor da taxa de inscrição"),
+    (re.compile(r"documento|precisa|levar", re.IGNORECASE), "documentos exigidos requisitos"),
+)
 TENTATIVAS = 3
 # Folga sobre o limiar da busca: quem barra resposta sem base é a conferência da citação.
 FOLGA_LIMIAR = 0.13
@@ -139,7 +154,7 @@ _PALAVRAS_DE_EDITAL = frozenset(
     convocacao convocacoes nomeacao homologacao classificacao publicacao oportunidade oportunidades
     cargo cargos area funcao recente recentes ultimo ultimos ultima ultimas previsto previstos futuro
     janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro
-    hoje amanha quem todo aberto disponivel disponiveis disponibilidade diario oficial ano mes ontem semana nivel superior medio
+    hoje amanha domingo segunda terca quarta quinta sexta sabado feira quem todo aberto disponivel disponiveis disponibilidade diario oficial ano mes ontem semana nivel superior medio
     servidor servidores contratacao temporaria brasil todos todas lista proximo proximos""".split()
 )
 # Genéricas para saber se a pergunta está completa, mas que dizem algo na conferência do trecho.
@@ -242,9 +257,9 @@ def _cobertura(conexao: psycopg.Connection, lugar: Lugar) -> tuple[date, date] |
         """
         SELECT MIN(data), MAX(data) FROM diarios
         WHERE (%(ids)s::text[] IS NULL OR territorio_id = ANY(%(ids)s::text[]))
-          AND (%(uf)s::text IS NULL OR uf = %(uf)s::text)
+          AND (%(ufs)s::text[] IS NULL OR uf = ANY(%(ufs)s::text[]))
         """,
-        {"ids": lugar.territorio_ids, "uf": lugar.uf},
+        {"ids": lugar.territorio_ids, "ufs": lugar.ufs or ([lugar.uf] if lugar.uf else None)},
     ).fetchone()
     return (linha[0], linha[1]) if linha and linha[0] else None
 
@@ -313,6 +328,20 @@ _TEMA_PROXIMO = re.compile(
 _ATOS_FORA = frozenset({"curso", "servidor", "compra"})
 
 
+# "MARIA JOSE DA SILVA" na resposta: lista de nomeados não se copia.
+_NOME_EM_CAIXA_ALTA = re.compile(r"\b[A-ZÀ-Ý]{3,}(?: (?:D[AEO]S?|E|[A-ZÀ-Ý]{3,})){2,}\b")
+_SOBRE_SI = re.compile(
+    r"\b(?:fui|serei|vou ser|estou|to|tô) (?:\w+ )?(?:chamad|aprovad|convocad|classificad|nomead|reprovad)|"
+    r"\bmeu (?:nome|cpf)\b.*\b(?:lista|chamad|aprovad|convocad|passei)|\b(?:eu )?passei\b",
+    re.IGNORECASE,
+)
+_QUER_COBERTURA = re.compile(
+    r"\b(?:quais|que|quantas|quantos|lista)\b.{0,15}\b(?:cidades?|munic[ií]pios?|estados?|lugares)\b.{0,20}"
+    r"(?:\b(?:site|aqui|dispon|voc[eê]s?|cobre|atende|busca|procura)|\btem\b\s*\??$)",
+    re.IGNORECASE,
+)
+
+
 def _limpar_texto(texto: str) -> str:
     texto = remover_links(ocultar_cpfs(texto.strip()))
     texto = _LUGAR_DO_LINK.sub("no endereço que está na página do diário", texto)
@@ -320,11 +349,11 @@ def _limpar_texto(texto: str) -> str:
 
 
 _QUER_O_QUE_SAIU = re.compile(
-    r"\bsaiu\b|resultad|convoca|nomea|homolog|classifica|[uú]ltim|\bteve\b|\bhouve\b", re.IGNORECASE
+    r"\bsaiu\b|resultad|convoca|chamad|nomea|validade|valendo|em vigor|homolog|classifica|[uú]ltim|\bteve\b|\bhouve\b", re.IGNORECASE
 )
 _PEDE_DETALHE = re.compile(
-    r"\b(?:quando|prazo|valor|quanto|quantos|quantas|onde|horas?|dura[cç][aã]o|documentos?|motivo|"
-    r"link|taxa|sal[aá]rio|nota|limite|validade|data|local|cancelad|suspens|bolsa)",
+    r"\b(?:quando|valor|quanto|quantos|quantas|onde|horas?|dura[cç][aã]o|documentos?|motivo|"
+    r"link|taxa|sal[aá]rio|nota|limite|validade|data|local|provas?|custa|cancelad|suspens|bolsa)",
     re.IGNORECASE,
 )
 # Cada tipo de valor só responde à pergunta sobre ele: taxa não é bolsa.
@@ -408,7 +437,12 @@ def _e_geral(estado: Estado, lugar: Lugar) -> bool:
         return False
     assunto = _assunto(estado["consulta"] or pergunta, lugar)
     if not assunto:
-        return bool(_FALA_DE_CONCURSO.search(pergunta))
+        return bool(_FALA_DE_CONCURSO.search(pergunta) or re.search(r"empreg|trabalh", pergunta, re.IGNORECASE))
+    if re.search(r"prazo|at[eé] quando", pergunta, re.IGNORECASE):
+        # Prazo de inscrição sai melhor da lista, que o código confere; outros prazos, não.
+        return len(assunto) <= 3 and bool(re.search(r"inscri|concurs|seletiv", pergunta, re.IGNORECASE)) and not (
+            re.search(r"recurso|posse|contrato|comiss|proposta|validade|minuta", pergunta, re.IGNORECASE)
+        )
     if _QUER_O_QUE_SAIU.search(pergunta) and len(assunto) <= 2:
         return True
     return estado["geral"] and len(assunto) <= 3
@@ -439,6 +473,8 @@ def conferir_resposta(
         # Pergunta sobre concurso respondida com curso, férias de servidor ou licitação.
         if not (atos == {"compra"} and re.search(r"contrat|empresa|taxa", pergunta, re.IGNORECASE)):
             return "", [], ""
+    if len(_NOME_EM_CAIXA_ALTA.findall(dados.resposta)) >= 2:
+        return "", [], "não escreva nomes de pessoas, só os cargos"
     por_id = {t.id: t for t in contexto}
     usados: list[TrechoProtocol] = []
     for ev in dados.evidencias:
@@ -495,6 +531,18 @@ def _construir(
         if not palavras or _eh_conversa(palavras):
             _registrar_passo(passos, "entender", t0, "conversa, sem usar o LLM")
             return encerrar(mensagens.conversa())
+        if _SOBRE_SI.search(pergunta):
+            _registrar_passo(passos, "entender", t0, "sobre a própria pessoa, sem usar o LLM")
+            return encerrar(mensagens.pessoa())
+        if _QUER_COBERTURA.search(pergunta):
+            _registrar_passo(passos, "entender", t0, "cobertura, sem usar o LLM")
+            estados = conexao.execute(
+                "SELECT uf, COUNT(DISTINCT territorio_id) FROM diarios WHERE uf <> 'BR' GROUP BY uf ORDER BY 2 DESC, 1"
+            ).fetchall()
+            if estados:
+                return encerrar(
+                    mensagens.cobertura([(str(u), int(n)) for u, n in estados], _cidades_com_diarios(conexao, None))
+                )
         filtro = estado.get("municipio_codigo") or estado.get("uf_informada")
         if _sem_assunto(palavras) and not filtro:
             _registrar_passo(passos, "entender", t0, "incompleta, sem usar o LLM")
@@ -551,6 +599,11 @@ def _construir(
             return {**base, **encerrar(mensagens.conversa())}
         if not lugar.informado and tipo == "incompleta":
             return {**base, **encerrar(mensagens.incompleta(lugar))}
+        if (
+            not lugar.informado and _PEDE_DETALHE.search(estado["pergunta"])
+            and not _assunto(estado["consulta"] or estado["pergunta"], lugar)
+        ):
+            return {**base, **encerrar(mensagens.incompleta(lugar))}
         if inicio and fim and cobertura and (fim < cobertura[0] or inicio > cobertura[1]):
             return {**base, **encerrar(mensagens.fora_do_periodo(lugar, cobertura, (inicio, fim)))}
         return {**base, "geral": _e_geral(estado, lugar)}
@@ -563,12 +616,21 @@ def _construir(
         if corrigida and normalizar_nome(corrigida) != normalizar_nome(estado["pergunta"]):
             consultas.append(corrigida)
         geral = estado["geral"]
-        if geral:
+        if not geral:
+            alvo = " ".join(_assunto(corrigida or estado["pergunta"], lugar))
+            consultas += [
+                f"{termos} {alvo}".strip()
+                for padrao, termos in _PALAVRAS_DO_EDITAL if padrao.search(estado["pergunta"])
+            ][:1]
+        else:
             alvo = " ".join(_assunto(corrigida or estado["pergunta"], lugar))
             consultas += [f"{c} {alvo}".strip() for c in CONSULTAS_PANORAMA]
         # Uma busca por cidade, para uma não esconder a outra.
         ids = lugar.territorio_ids
-        grupos = [[i] for i in ids] if ids and 1 < len(ids) <= 3 else [ids]
+        grupos: list[tuple[list[str] | None, str | None]] = (
+            [([i], None) for i in ids] if ids and 1 < len(ids) <= 3
+            else [(None, u) for u in lugar.ufs] or [(ids, lugar.uf)]
+        )
 
         def rodar(ini: date | None, ate: date | None) -> list[TrechoProtocol]:
             listas = [
@@ -579,10 +641,10 @@ def _construir(
                     data_fim=ate,
                     limite=TRECHOS_PARA_LLM * 2,
                     territorio_ids=grupo,
-                    uf=lugar.uf,
+                    uf=uf,
                 )
                 for c in consultas
-                for grupo in grupos
+                for grupo, uf in grupos
             ]
             return juntar_buscas(listas, TRECHOS_PANORAMA if geral else TRECHOS_PARA_LLM)
 
@@ -652,8 +714,16 @@ def _construir(
                 PROMPT_PANORAMA, _prompt_usuario(estado["pergunta"], trechos, hoje), PanoramaLLM
             )
         except ErroLLM as erro:
+            # Resposta longa demais: tenta com metade dos trechos e, por fim, só com os editais.
             _registrar_passo(passos, "listar", t0, f"erro no LLM: {erro.__class__.__name__}")
-            return {}
+            try:
+                dados = chamar_llm(
+                    PROMPT_PANORAMA,
+                    _prompt_usuario(estado["pergunta"], trechos[: len(trechos) // 3 + 1], hoje),
+                    PanoramaLLM,
+                )
+            except ErroLLM:
+                dados = PanoramaLLM()
         itens = conferir_itens(dados, trechos, assunto, hoje, conexao, estado["pergunta"])
         _registrar_passo(passos, "listar", t0, f"{len(itens)} de {len(dados.itens)} itens conferidos")
         if not itens:
@@ -706,6 +776,9 @@ def _construir(
                 )
             except ErroLLM as erro:
                 _registrar_passo(passos, "responder", t0, f"erro no LLM: {erro.__class__.__name__}")
+                if tentativa == 1 and len(contexto) > 3:
+                    contexto = contexto[:3]
+                    continue
                 if tentativa == 1:
                     raise ErroLLMComTrechos(str(erro), _montar_fontes(estado["trechos"])) from erro
                 break
@@ -724,7 +797,10 @@ def _construir(
             if not texto:
                 break
             t0 = time.monotonic()
-            texto, motivo = segunda_leitura(estado, texto, usados)
+            if anuncia_inscricao_sem_prova(texto, usados):
+                texto, motivo = "", "diz que há inscrição aberta sem prova"
+            else:
+                texto, motivo = segunda_leitura(estado, texto, usados)
             _registrar_passo(passos, "reler", t0, motivo or "confirmado")
             t0 = time.monotonic()
             if texto:
