@@ -230,7 +230,9 @@ def classificar(ato: str, citacao: str, texto: str) -> str:
     """Confere pelo próprio texto se é concurso e se abre inscrição; '' descarta o item."""
     perto = _ao_redor(citacao, texto)
     inteiro = normalizar_nome(texto)
-    if _NAO_E_EMPREGO.search(_ao_redor(citacao, texto, 250)):
+    if _NAO_E_EMPREGO.search(_ao_redor(citacao, texto, 250)) or (
+        _NAO_E_EMPREGO.search(inteiro) and not _E_CONCURSO.search(inteiro)
+    ):
         return ""
     if not _E_CONCURSO.search(perto) and (_E_OUTRA_COISA.search(perto) or not (
         _E_CONCURSO.search(inteiro) or _CHAMA_APROVADO.search(inteiro)
@@ -323,18 +325,24 @@ def editais_esquecidos(trechos: list[TrechoProtocol], palavras: list[str], itens
     return novos
 
 
+def _numeros_de_edital(texto: str) -> set[str]:
+    """ "nº 002/2026" vira "2/2026": o ano sozinho não diz que é o mesmo edital."""
+    return {f"{int(n)}/{ano[-2:]}" for n, ano in re.findall(r"(\d+)\s?[/.-]\s?((?:20)?\d\d)\b", texto)}
+
+
 def _sem_repetidos(itens: list[Item]) -> list[Item]:
     """O mesmo edital sai em vários trechos: fica o mais completo, depois o mais novo."""
     melhores: dict[tuple[str, str, str], Item] = {}
     ordem = sorted(itens, key=lambda i: (not i.ate, not i.selecao, -i.trecho.data.toordinal()))
     for item in ordem:
         cargo = raiz(normalizar_nome(item.cargos))
-        chave = (item.trecho.municipio, item.ato, cargo)
+        orgao = _orgao_federal(item.ato_texto) if getattr(item.trecho, "uf", "") == "BR" else ""
+        chave = (item.trecho.municipio + orgao, item.ato, cargo)
         anterior = melhores.get(chave)
-        numeros = set(re.findall(r"\d+", item.selecao))
+        numeros = _numeros_de_edital(item.selecao)
         if anterior is None:
             melhores[chave] = item
-        elif numeros and not numeros & set(re.findall(r"\d+", anterior.selecao)):
+        elif numeros and not numeros & _numeros_de_edital(anterior.selecao):
             melhores[(*chave[:2], cargo + item.selecao)] = item
     return list(melhores.values())
 

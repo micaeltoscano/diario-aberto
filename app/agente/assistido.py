@@ -363,7 +363,7 @@ _QUER_O_QUE_SAIU = re.compile(
 )
 _PEDE_DETALHE = re.compile(
     r"\b(?:quando|valor|quanto|quantos|quantas|onde|horas?|dura[cç][aã]o|documentos?|motivo|"
-    r"link|taxa|sal[aá]rio|nota|limite|validade|data|local|provas?|custa|cancelad|suspens|bolsa)",
+    r"link|taxa|sal[aá]rio|nota|limite|validade|data|local|precis[ao]|provas?|custa|cancelad|suspens|bolsa)",
     re.IGNORECASE,
 )
 # Cada tipo de valor só responde à pergunta sobre ele: taxa não é bolsa.
@@ -779,6 +779,9 @@ def _construir(
             return texto, ""
         dito = polaridade(texto)
         if decide in ("sim", "nao") and not dito:
+            comeco = normalizar_nome(re.split(r"[.!?]\s", texto)[0]).split()
+            if ("nao" in comeco) == (decide == "nao"):
+                return f"{'Sim' if decide == 'sim' else 'Não'}. {texto}", ""
             # Resposta sem "sim" nem "não": usa a leitura que partiu da frase do diário.
             fala = _limpar_texto(leitura.significado)
             existe = any(citacao_confere(leitura.frase, ocultar_cpfs(t.texto)) for t in lidos)

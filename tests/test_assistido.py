@@ -496,3 +496,19 @@ def test_tenda_de_evento_e_remocao_nao_sao_vaga() -> None:
                   "Torna pública a abertura do processo seletivo de remoção nº 16/2026"):
         assert conferir_itens(PanoramaLLM(), [_Trecho(texto=texto)], [], HOJE) == []
     assert combina_com_assunto(["prof"], EDITAL)
+
+
+def test_editais_diferentes_do_mesmo_ano_nao_se_confundem() -> None:
+    trechos = [
+        _Trecho(id=i, municipio="União", uf="BR",
+                texto=f"Órgão: {orgao}\nEDITAL Nº {i}/2026 torna pública a abertura de concurso público")
+        for i, orgao in ((2, "Banco Central do Brasil"), (10, "Ministério da Educação / Instituto X"))
+    ]
+    assert len(conferir_itens(PanoramaLLM(), trechos, [], HOJE)) == 2
+
+
+def test_resposta_certa_ganha_o_nao_na_frente(banco: psycopg.Connection) -> None:
+    llm = _llm(resposta={**BOA, "resposta": "O professor não paga taxa para se inscrever."},
+               conferencia={"sim_ou_nao": "nao", "significado": "o texto discute a inscrição."})
+    r, _ = _perguntar(banco, "professor tem de se inscrever em maceio?", llm, [_Trecho()])
+    assert r.resposta == "Não. O professor não paga taxa para se inscrever."
