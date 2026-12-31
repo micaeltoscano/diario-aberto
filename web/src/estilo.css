@@ -168,7 +168,7 @@ h1:focus { outline: none; }
 .folha:not([data-atras="0"]) .abrir-pdf { visibility: hidden; }
 
 .vazio { display: flex; flex-direction: column; gap: 20px; max-width: 760px; }
-.vazio p { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.vazio p { margin: 0; white-space: pre-line; font-size: 20px; overflow-wrap: anywhere; }
 .vazio .feita { color: var(--claro); }
 .vazio h1 { margin: 0; font-weight: 900; font-size: clamp(40px, 6vw, 80px); line-height: 1; letter-spacing: -.03em; }
 

@@ -108,6 +108,8 @@ class Lugar:
     ambigua_sem_dados: list[MunicipioInfo] = field(default_factory=list)
     desconhecidas: list[str] = field(default_factory=list)
     federal: bool = False
+    # "concurso no nordeste": vira a lista de cidades com diários na região.
+    regiao: str = ""
     notas: list[str] = field(default_factory=list)
 
     @property
@@ -120,6 +122,7 @@ class Lugar:
             or self.uf
             or self.ufs
             or self.federal
+            or self.regiao
         )
 
     @property
@@ -132,6 +135,8 @@ class Lugar:
         """Nome do lugar pesquisado para as mensagens (ex.: "de Maceió/AL")."""
         if self.com_dados:
             return "de " + juntar([f"{m.nome}/{m.uf}" for m in self.com_dados])
+        if self.regiao:
+            return f"da região {self.regiao}"
         if self.federal:
             return "da União"
         if self.ufs:
@@ -165,6 +170,28 @@ _ARTIGO = {
 NOMES_COM_ARTIGO: dict[str, str] = {
     sigla: f"{_ARTIGO.get(sigla, 'do')} {nome}" for sigla, nome in UFS_BRASIL.items()
 }
+
+
+_REGIOES = {
+    "norte": ("Norte", "AC AM AP PA RO RR TO"),
+    "nordeste": ("Nordeste", "AL BA CE MA PB PE PI RN SE"),
+    "sudeste": ("Sudeste", "ES MG RJ SP"),
+    "sul": ("Sul", "PR RS SC"),
+    "centro oeste": ("Centro-Oeste", "DF GO MS MT"),
+    "centroeste": ("Centro-Oeste", "DF GO MS MT"),
+}
+_PADRAO_REGIAO = re.compile(r"\b(?:no|do|regiao|pelo) (norte|nordeste|sudeste|sul|centro oeste|centroeste)\b")
+
+
+def _regiao_citada(conexao: psycopg.Connection, norm: list[str]) -> Lugar | None:
+    achado = _PADRAO_REGIAO.search(" ".join(norm))
+    if not achado:
+        return None
+    nome, ufs = _REGIOES[achado.group(1)]
+    linhas = conexao.execute(
+        "SELECT DISTINCT territorio_id FROM diarios WHERE uf = ANY(%s)", (ufs.split(),)
+    ).fetchall()
+    return Lugar(regiao=nome, territorio_ids=[str(i) for (i,) in linhas]) if linhas else None
 
 
 def juntar(itens: list[str]) -> str:
@@ -355,6 +382,10 @@ def resolver_lugar(
         i += passo
 
     ufs = _ufs_do_texto(texto, tokens, fins) if indice else ufs_exatas
+    if not ufs and not any(nome not in _PALAVRAS_COMUNS for _i, _f, nome, _c in ocorrencias):
+        regiao = _regiao_citada(conexao, norm)
+        if regiao:
+            return regiao
     sugeridas = {normalizar_nome(c) for c in cidades_llm or []}
     siglas_por_nome = {normalizar_nome(n): s for s, n in UFS_BRASIL.items()}
 
@@ -453,7 +484,7 @@ def resolver_lugar(
             lugar.com_dados.extend(com)
             if len(candidatos) > 1 and uf_ref is None and len(escolhidos) > 1:
                 lugar.notas.append(
-                    f"Existe mais de uma cidade chamada {candidatos[0].nome}. Procurei em "
+                    f"Existe mais de uma cidade chamada {candidatos[0].nome}. Usei "
                     f"{juntar([f'{c.nome}/{c.uf}' for c in com[:4]])}."
                 )
         elif len(escolhidos) == 1:

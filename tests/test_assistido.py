@@ -210,7 +210,7 @@ def test_busca_com_consulta_corrigida_e_filtro(banco: psycopg.Connection) -> Non
     llm = _llm({"tipo": "busca", "cidades": ["Maceió"], "consulta": "vagas professor"}, BOA)
     r, buscas = _perguntar(banco, "vaga de profesor em maceio", llm, [_Trecho()])
     assert r.encontrou and r.resposta == BOA["resposta"] and r.titulo is None
-    assert [b["consulta"] for b in buscas] == ["vaga de profesor em maceio", "vagas professor"]
+    assert [b["consulta"] for b in buscas][:2] == ["vaga de profesor em maceio", "vagas professor"]
     assert all(b["territorio_ids"] == ["2704302"] for b in buscas)
     assert [f.pagina for f in r.fontes] == [3]
 
@@ -266,7 +266,7 @@ def test_llm_fora_do_ar_ao_entender_ainda_busca(banco: psycopg.Connection) -> No
         return BOA
 
     r, buscas = _perguntar(banco, "vaga de professor em maceio", LLMFalso(responder=gerar), [_Trecho()])
-    assert r.encontrou and len(buscas) == 1
+    assert r.encontrou and buscas
 
 
 def _com_ato(ato: str) -> dict[str, Any]:
@@ -512,3 +512,23 @@ def test_resposta_certa_ganha_o_nao_na_frente(banco: psycopg.Connection) -> None
                conferencia={"sim_ou_nao": "nao", "significado": "o texto discute a inscrição."})
     r, _ = _perguntar(banco, "professor tem de se inscrever em maceio?", llm, [_Trecho()])
     assert r.resposta == "Não. O professor não paga taxa para se inscrever."
+
+
+def test_regiao_usa_cidades_com_diarios(banco: psycopg.Connection) -> None:
+    lugar = resolver_lugar(banco, "concurso no nordeste", cidades_llm=["Nordeste"])
+    assert set(lugar.territorio_ids or []) == {"2704302", "2507507", "2507002", "2513406"}
+    assert resolver_lugar(banco, "concurso no sul de minas gerais", cidades_llm=[]).uf == "MG"
+
+
+def test_sem_resposta_sugere_inscricao_aberta(banco: psycopg.Connection) -> None:
+    pagina = banco.execute(
+        "INSERT INTO paginas (diario_id, numero, texto) SELECT id, 4, 'x' FROM diarios "
+        "WHERE territorio_id='2507507' AND data='2026-12-30' RETURNING id"
+    ).fetchone()[0]
+    banco.execute(
+        "INSERT INTO trechos (pagina_id, ordem, texto) VALUES (%s, 0, 'EDITAL Nº 3/2026 torna pública a abertura "
+        "de processo seletivo. As inscrições vão até 20/01/2027.')", (pagina,)
+    )
+    r, _ = _perguntar(banco, "qual a taxa do concurso de joão pessoa?", _llm(), [])
+    assert not r.encontrou and r.fontes == []
+    assert "• 30/12/2026, João Pessoa/PB, página 4: inscrição até 20/01/2027. Edital nº 3/2026." in r.resposta

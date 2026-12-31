@@ -414,11 +414,13 @@ def _diz_algo(cargos: str) -> bool:
     return bool(set(normalizar_nome(cargos).split()) - genericos - {"os", "as", "de", "do", "da", "para", "e"})
 
 
-def _linha(item: Item, hoje: date, com_lugar: bool) -> str:
+def _linha(item: Item, hoje: date, com_lugar: bool, com_pagina: bool = False) -> str:
     t = item.trecho
     uf = getattr(t, "uf", "")
     onde = ("governo federal" if uf == "BR" else f"{t.municipio}/{uf}" if uf else t.municipio)
     cabeca = f"{t.data.strftime('%d/%m/%Y')}, {onde}" if com_lugar else t.data.strftime("%d/%m/%Y")
+    if com_pagina:
+        cabeca += f", página {t.pagina}"
     ato = _NOMES_DOS_ATOS[item.ato]
     if item.ato == "inscricoes":
         if item.ate:
@@ -431,6 +433,15 @@ def _linha(item: Item, hoje: date, com_lugar: bool) -> str:
         item.selecao, f"para {item.cargos}" if _diz_algo(item.cargos) else "") if d]
     fim = f". {detalhes[0][0].upper()}{", ".join(detalhes)[1:]}" if detalhes else ""
     return f"• {cabeca}: {ato}{fim}."
+
+
+def sugerir_abertos(trechos: list[TrechoProtocol], hoje: date, conexao: psycopg.Connection) -> str:
+    """Quando não há resposta: inscrições abertas no mesmo lugar, achadas só pelo código."""
+    itens = [i for i in conferir_itens(PanoramaLLM(), trechos, [], hoje, conexao) if i.ate and i.aberto(hoje)]
+    if not itens:
+        return ""
+    linhas = [_linha(i, hoje, com_lugar=True, com_pagina=True) for i in itens[:3]]
+    return "\n".join(["Inscrições abertas nesse lugar, caso ajude:", *linhas])
 
 
 def escrever(itens: list[Item], lugar: Lugar, hoje: date, *, quer_vaga: bool = True) -> str:

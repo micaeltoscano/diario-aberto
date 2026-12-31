@@ -34,6 +34,7 @@ from app.agente.panorama import (
     escrever,
     raiz,
     raizes_presentes,
+    sugerir_abertos,
 )
 from app.agente.privacidade import ocultar_cpfs, remover_links
 from app.agente.responder import (
@@ -455,6 +456,8 @@ def _e_geral(estado: Estado, lugar: Lugar) -> bool:
         )
     if _QUER_O_QUE_SAIU.search(pergunta) and len(assunto) <= 2:
         return True
+    if len(assunto) <= 2 and _FALA_DE_CONCURSO.search(estado["consulta"] or pergunta):
+        return True
     return estado["geral"] and len(assunto) <= 3
 
 
@@ -688,14 +691,20 @@ def _construir(
         tudo = f"{estado['pergunta']} {estado['consulta']}"
         if not _FALA_DE_CONCURSO.search(tudo) and not _TEMA_PROXIMO.search(tudo):
             return encerrar(mensagens.fora_do_tema())
-        return encerrar(
-            mensagens.nao_encontrei(
-                estado["lugar"],
-                estado["cobertura"],
-                estado["periodo"],
-                futuro=fala_do_futuro(estado["pergunta"], referencia=hoje),
-            )
+        lugar = estado["lugar"]
+        titulo, texto = mensagens.nao_encontrei(
+            lugar,
+            estado["cobertura"],
+            estado["periodo"],
+            futuro=fala_do_futuro(estado["pergunta"], referencia=hoje),
         )
+        if lugar.informado and not lugar.ufs:
+            sugestao = sugerir_abertos(
+                editais_recentes(conexao, territorio_ids=lugar.territorio_ids, uf=lugar.uf), hoje, conexao
+            )
+            if sugestao:
+                texto = f"{texto}\n{sugestao}"
+        return encerrar((titulo, texto))
 
     def montar(estado: Estado, texto: str, usados: list[TrechoProtocol], com_onde: bool) -> dict[str, Any]:
         lugar = estado["lugar"]
@@ -727,9 +736,14 @@ def _construir(
         t0 = time.monotonic()
         trechos = estado["trechos"]
         assunto = _assunto(estado["consulta"] or estado["pergunta"], estado["lugar"])
+        pedido = estado["pergunta"]
+        if estado["lugar"].informado:
+            pedido += f"\nLugar já filtrado: diários {estado['lugar'].descrever()}."
+        if not assunto:
+            pedido += "\nA pessoa não disse cargo nem órgão: liste todos os concursos e seleções."
         try:
             dados = chamar_llm(
-                PROMPT_PANORAMA, _prompt_usuario(estado["pergunta"], trechos[:TRECHOS_PARA_O_MODELO], hoje), PanoramaLLM
+                PROMPT_PANORAMA, _prompt_usuario(pedido, trechos[:TRECHOS_PARA_O_MODELO], hoje), PanoramaLLM
             )
         except ErroLLM as erro:
             # Resposta longa demais: tenta com metade dos trechos e, por fim, só com os editais.
@@ -737,7 +751,7 @@ def _construir(
             try:
                 dados = chamar_llm(
                     PROMPT_PANORAMA,
-                    _prompt_usuario(estado["pergunta"], trechos[:4], hoje),
+                    _prompt_usuario(pedido, trechos[:4], hoje),
                     PanoramaLLM,
                 )
             except ErroLLM:
