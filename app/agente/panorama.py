@@ -408,7 +408,10 @@ def _variar_cidades(itens: list[Item], hoje: date) -> list[Item]:
     """Na lista de um estado, uma cidade só não ocupa todas as linhas: o excesso vai para o fim."""
     cabem, sobram = [], []
     por_cidade: dict[str, int] = {}
+    com_aberta = {i.trecho.municipio for i in itens if i.aberto(hoje) and i.ato == "inscricoes"}
     for i in itens:
+        if i.ato == "regras" and i.trecho.municipio in com_aberta:
+            continue  # É outra página do edital que já está na lista.
         if not i.aberto(hoje):
             por_cidade[i.trecho.municipio] = por_cidade.get(i.trecho.municipio, 0) + 1
             if por_cidade[i.trecho.municipio] > 1:
