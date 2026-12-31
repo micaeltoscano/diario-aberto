@@ -1,0 +1,31 @@
+# Mantém o servidor acordado chamando GET /aquecer a cada 5 minutos. A rota não abre o banco
+# (o Neon continua podendo dormir) nem usa o LLM. O GitHub pode atrasar os horários: quando o
+# agendamento da AWS (EventBridge) existir, este fluxo pode ser apagado.
+name: Aquecer servidor
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aquecer
+  cancel-in-progress: true
+
+jobs:
+  aquecer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: web/.env.production
+          sparse-checkout-cone-mode: false
+      - name: Chamar /aquecer
+        env:
+          VAR_API_URL: ${{ vars.VITE_API_URL }}
+        run: |
+          API="${VAR_API_URL:-$(sed -n 's/^VITE_API_URL=//p' web/.env.production)}"
+          curl -fsS --retry 2 --max-time 90 -o /dev/null -w 'status %{http_code} em %{time_total}s\n' "${API%/}/aquecer"

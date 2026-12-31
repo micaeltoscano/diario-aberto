@@ -74,6 +74,18 @@ def _validar_dados(bruto: BaseModel | dict[str, Any], esquema: type[T]) -> T:
 
 def _resposta_padrao(usuario: str, esquema: type[T]) -> T:
     campos = esquema.model_fields
+    if "evidencias" in campos:
+        achado = re.search(r"\[id=(\d+)[^\]]*\]\n([^\n]{12,160})", usuario)
+        if achado is None:
+            return esquema.model_validate({})
+        return esquema.model_validate(
+            {
+                "evidencias": [{"trecho_id": int(achado.group(1)), "citacao": achado.group(2)}],
+                "situacao": "respondida",
+                "resposta": "[Resposta simulada pelo LLM falso] Encontrei informações no diário.",
+            }
+        )
+
     if "resposta" in campos and "trechos_ids" in campos:
         correspondencia = _PADRAO_ID_TRECHO.search(usuario)
         if correspondencia:

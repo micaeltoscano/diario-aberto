@@ -3,7 +3,7 @@ import './estilo.css';
 import { CONFIG, normalizarUrlHttp } from './config';
 
 interface Fonte { municipio: string; data: string; pagina: number; link: string; trecho: string }
-interface Resposta { encontrou: boolean; resposta: string; fontes: Fonte[]; aviso: string }
+interface Resposta { encontrou: boolean; titulo?: string | null; resposta: string; fontes: Fonte[]; aviso: string }
 interface ExemploGravado { pergunta: string; resposta: string; fontes: Fonte[]; provisorio?: boolean }
 interface OpcoesResposta { ehExemplo?: boolean; provisorio?: boolean }
 
@@ -161,9 +161,9 @@ function abrirResultado(estado: string, ...nos: HTMLElement[]): void {
   conteudo.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
 }
 
-function mostrarVazio(pergunta: string, textoResposta = ''): void {
+function mostrarVazio(pergunta: string, textoResposta = '', tituloResposta = ''): void {
   const caixa = el('div', 'vazio');
-  const h1 = el('h1', '', 'Não encontrei isso nos diários');
+  const h1 = el('h1', '', tituloResposta || 'Não encontrei isso nos diários');
   h1.tabIndex = -1;
   const detalhe = typeof textoResposta === 'string' && textoResposta.trim()
     ? textoResposta.trim()
@@ -441,7 +441,7 @@ async function perguntar(bruta: string): Promise<void> {
     await minimo;
     if (dados) {
       if (dados.encontrou && dados.fontes.length > 0) mostrarResposta(pergunta, dados);
-      else mostrarVazio(pergunta, dados.encontrou ? '' : dados.resposta);
+      else mostrarVazio(pergunta, dados.encontrou ? '' : dados.resposta, dados.titulo ?? '');
     } else if (res.status === 422) {
       mostrarErro('Não entendi essa pergunta', 'Ela pode estar vazia ou passar de 1.000 caracteres. Ajuste e envie de novo.', pergunta);
     } else if (res.status === 429) {

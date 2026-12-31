@@ -51,7 +51,7 @@ def _instalar_responder_delegado(
         *,
         llm: Any,
         limiar_similaridade: float = 0.5,
-        modo: str = "grafo",
+        modo: str = "assistido",
         funcao_busca: Any = None,
     ) -> ResultadoPergunta:
         if chamadas is not None:
@@ -73,7 +73,7 @@ def _instalar_responder_delegado(
     monkeypatch.setattr(modulo_agente, "responder", _responder_falso, raising=False)
 
 
-def test_post_perguntas_retorna_fontes_verificadas_aviso_e_usa_modo_padrao_grafo(
+def test_post_perguntas_retorna_fontes_verificadas_aviso_e_usa_modo_padrao(
     url_banco_teste: str,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
@@ -114,7 +114,7 @@ def test_post_perguntas_retorna_fontes_verificadas_aviso_e_usa_modo_padrao_grafo
 
     assert resposta.status_code == 200
     assert len(chamadas) == 1
-    assert chamadas[0]["modo"] == "grafo"
+    assert chamadas[0]["modo"] == "assistido"
 
     dados = resposta.json()
     assert dados["encontrou"] is True
@@ -132,7 +132,7 @@ def test_post_perguntas_retorna_fontes_verificadas_aviso_e_usa_modo_padrao_grafo
     assert "enfermagem" not in caplog.text.lower()
     assert "999.888.777-66" not in caplog.text
     assert "123.456.789-00" not in caplog.text
-    assert "modo=grafo" in caplog.text
+    assert "modo=assistido" in caplog.text
 
     with obter_conexao(url_banco_teste) as conexao:
         registro = conexao.execute(

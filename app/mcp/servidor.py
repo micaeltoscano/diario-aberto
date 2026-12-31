@@ -194,7 +194,7 @@ def criar_servidor_mcp(
             logger.warning("Configuração inválida de LLM_PROVEDOR: %s", erro.__class__.__name__)
             raise ToolError("Provedor de LLM configurado de forma inválida.") from erro
 
-        modo = getattr(config, "agente_modo", None) or os.environ.get("AGENTE_MODO", "grafo")
+        modo = getattr(config, "agente_modo", None) or os.environ.get("AGENTE_MODO", "assistido")
 
         try:
             with fabrica_conexao(config.DATABASE_URL) as conexao:

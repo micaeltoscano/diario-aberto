@@ -146,7 +146,10 @@ def _dados_tool(resultado: Any) -> dict[str, Any]:
     return json.loads(resultado.content[0].text)
 
 
-def test_mcp_em_memoria_lista_e_chama_duas_ferramentas(url_banco_teste: str) -> None:
+def test_mcp_em_memoria_lista_e_chama_duas_ferramentas(
+    url_banco_teste: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("AGENTE_MODO", "grafo")
     _popular_banco_teste(url_banco_teste)
     busca_injetada = partial(
         buscar_real,
@@ -225,7 +228,10 @@ def test_mcp_em_memoria_lista_e_chama_duas_ferramentas(url_banco_teste: str) -> 
     assert linha[2] is True
 
 
-def test_mcp_perguntar_nao_encontrei_e_llm_indisponivel(url_banco_teste: str) -> None:
+def test_mcp_perguntar_nao_encontrei_e_llm_indisponivel(
+    url_banco_teste: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("AGENTE_MODO", "grafo")
     _popular_banco_teste(url_banco_teste)
     busca_sem_aderencia = partial(
         buscar_real,
@@ -385,7 +391,7 @@ servidor.run(transport="stdio")
         command=sys.executable,
         args=["-c", codigo_stdio],
         cwd=RAIZ_PROJETO,
-        env=env_padrao,
+        env={**env_padrao, "AGENTE_MODO": "grafo"},
     )
 
     async def executar() -> None:
@@ -444,11 +450,11 @@ def test_mcp_repassa_agente_modo_para_responder(
         }
     )
 
-    # 1) Padrão (sem agente_modo e sem AGENTE_MODO): usa "grafo".
+    # 1) Padrão (sem agente_modo e sem AGENTE_MODO): usa "assistido".
     monkeypatch.delenv("AGENTE_MODO", raising=False)
     servidor_padrao = criar_servidor_mcp(
         obter_config=lambda: _config_teste(url_banco_teste),
-        obter_llm_fn=lambda _cfg: llm,
+        obter_llm_fn=lambda _cfg: LLMFalso(),
         funcao_busca=busca_injetada,
     )
 
@@ -510,7 +516,7 @@ def test_mcp_repassa_agente_modo_para_responder(
             "SELECT pergunta, modo FROM consultas ORDER BY id"
         ).fetchall()
     assert modos == [
-        ("enfermagem padrão", "grafo"),
+        ("enfermagem padrão", "assistido"),
         ("enfermagem env simples", "simples"),
         ("enfermagem cfg simples", "simples"),
     ]

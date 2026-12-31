@@ -43,8 +43,8 @@ class Configuracoes(BaseSettings):
     TAMANHO_MAX_PERGUNTA: int = 1000
     DIAS_RETENCAO_CONSULTAS: int = 30
     JANELA_DIAS: int = Field(default=90, ge=1)
-    # Roteiro do agente em POST /perguntas: "grafo" (padrão) ou "simples".
-    AGENTE_MODO: Literal["grafo", "simples"] = "grafo"
+    # Roteiro do agente em POST /perguntas: "assistido" (padrão), "grafo" ou "simples".
+    AGENTE_MODO: Literal["assistido", "grafo", "simples"] = "assistido"
     # Modo de busca no banco: "hibrida" (padrão, vetorial + textual com RRF) ou "vetorial".
     BUSCA_MODO: Literal["vetorial", "hibrida"] = "hibrida"
     # Dimensão dos embeddings: 256 em halfvec(256) (Matryoshka, padrão; empatou 19/20 com 768d

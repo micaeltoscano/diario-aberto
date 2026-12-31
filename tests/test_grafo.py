@@ -92,6 +92,7 @@ def test_grafo_responde_na_primeira_busca_sem_reescrever(url_banco_teste: str) -
             conexao,
             "Há vagas para enfermagem?",
             llm=llm,
+            modo="grafo",
             funcao_busca=buscar_falso,
         )
         linha = conexao.execute(
@@ -169,6 +170,7 @@ def test_grafo_reescreve_uma_vez_preserva_periodo_e_soma_custo(url_banco_teste: 
             "concursos desta semana para enfermagem",
             llm=llm,
             limiar_similaridade=0.5,
+            modo="grafo",
             funcao_busca=buscar_falso,
             data_referencia=date(2026, 1, 14),
         )
@@ -259,6 +261,7 @@ def test_grafo_reescreve_uma_vez_e_nao_acha_nunca_duas(url_banco_teste: str) -> 
             "concurso inexistente",
             llm=llm,
             limiar_similaridade=0.5,
+            modo="grafo",
             funcao_busca=buscar_falso,
         )
         linha = conexao.execute(
@@ -310,6 +313,7 @@ def test_grafo_descarta_id_inventado(url_banco_teste: str) -> None:
             conexao,
             "Existe concurso para astronauta?",
             llm=llm,
+            modo="grafo",
             funcao_busca=lambda *args, **kwargs: [_trecho_exemplo(trecho_id=10, similaridade=0.8)],
         )
         linha = conexao.execute(
@@ -361,6 +365,7 @@ def test_grafo_llm_falhando_no_responder_preserva_custo_da_reescrita(
                 "saiu edital?",
                 llm=llm,
                 limiar_similaridade=0.5,
+                modo="grafo",
                 funcao_busca=buscar_falso,
             )
         linha = conexao.execute(
@@ -402,6 +407,7 @@ def test_grafo_llm_falhando_no_reescrever(url_banco_teste: str) -> None:
                 conexao,
                 "concurso de professor",
                 llm=llm,
+                modo="grafo",
                 limiar_similaridade=0.8,
                 funcao_busca=lambda *args, **kwargs: [
                     _trecho_exemplo(
@@ -465,6 +471,7 @@ def test_grafo_descarta_reescrita_que_vira_busca_por_pessoa(url_banco_teste: str
             "resultado de concurso",
             llm=llm,
             limiar_similaridade=0.5,
+            modo="grafo",
             funcao_busca=buscar_falso,
         )
         linha = conexao.execute(
@@ -507,6 +514,7 @@ def test_grafo_custo_desconhecido_preserva_tokens(url_banco_teste: str) -> None:
             conexao,
             "algo novo?",
             llm=llm,
+            modo="grafo",
             funcao_busca=lambda *args, **kwargs: [_trecho_exemplo(trecho_id=10, similaridade=0.9)],
         )
         linha = conexao.execute(

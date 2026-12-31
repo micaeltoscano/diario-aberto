@@ -609,7 +609,7 @@ def _ler_argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--modo",
-        choices=("simples", "grafo"),
+        choices=("simples", "grafo", "assistido"),
         default="simples",
         help="Modo do agente na etapa completa (padrão: simples).",
     )

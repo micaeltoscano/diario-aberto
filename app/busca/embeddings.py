@@ -11,6 +11,9 @@ Cuidados importantes do modelo google/embeddinggemma-300m:
 from __future__ import annotations
 
 import math
+import os
+import threading
+from pathlib import Path
 from typing import Any
 
 from app.config import carregar_configuracoes
@@ -20,6 +23,15 @@ DIMENSOES = 768
 DIMENSOES_SUPORTADAS = (768, 256)
 
 _modelo_carregado: Any | None = None
+
+# Na API publicada, a pergunta usa a versão ONNX de 8 bits do mesmo modelo: 309 MB em vez de
+# 1,2 GB de pesos mais o PyTorch, para o servidor acordar rápido. Os trechos do diário continuam
+# indexados com o modelo original; os vetores são quase iguais (cosseno médio 0,994, ver
+# ferramentas/comparar_onnx.py).
+VARIAVEL_PASTA_ONNX = "EMBEDDINGS_ONNX_DIR"
+PREFIXO_PERGUNTA = "task: search result | query: "
+_onnx_carregado: tuple[Any, Any] | None = None
+_trava_onnx = threading.Lock()
 
 _INSTRUCOES_ACESSO = (
     f"Não foi possível acessar o modelo '{MODELO}' no Hugging Face.\n"
@@ -210,6 +222,41 @@ def gerar_documentos(
     return [_validar_dimensao(linha.tolist(), alvo) for linha in matriz]
 
 
+def _pasta_onnx() -> Path | None:
+    valor = os.environ.get(VARIAVEL_PASTA_ONNX, "").strip()
+    return Path(valor) if valor else None
+
+
+def _obter_onnx(pasta: Path) -> tuple[Any, Any]:
+    """Carrega a sessão ONNX uma vez só, mesmo com pedidos ao mesmo tempo."""
+    global _onnx_carregado
+    with _trava_onnx:
+        if _onnx_carregado is None:
+            import onnxruntime
+            from tokenizers import Tokenizer
+
+            opcoes = onnxruntime.SessionOptions()
+            opcoes.intra_op_num_threads = min(4, os.cpu_count() or 1)
+            sessao = onnxruntime.InferenceSession(
+                str(pasta / "onnx" / "model_quantized.onnx"),
+                opcoes,
+                providers=["CPUExecutionProvider"],
+            )
+            _onnx_carregado = (sessao, Tokenizer.from_file(str(pasta / "tokenizer.json")))
+        return _onnx_carregado
+
+
+def _gerar_pergunta_onnx(texto: str, pasta: Path, dimensoes: int) -> list[float]:
+    import numpy as np
+
+    sessao, tokenizador = _obter_onnx(pasta)
+    ids = np.array([tokenizador.encode(PREFIXO_PERGUNTA + texto).ids], dtype=np.int64)
+    saida = sessao.run(
+        ["sentence_embedding"], {"input_ids": ids, "attention_mask": np.ones_like(ids)}
+    )
+    return truncar_e_normalizar([float(x) for x in saida[0][0]], dimensoes)
+
+
 def gerar_pergunta(
     texto: str,
     *,
@@ -224,6 +271,10 @@ def gerar_pergunta(
     pergunta = texto.strip()
     if not pergunta:
         raise ValueError("A pergunta não pode ser vazia.")
+
+    pasta = _pasta_onnx()
+    if pasta is not None:
+        return _validar_dimensao(_gerar_pergunta_onnx(pergunta, pasta, alvo), alvo)
 
     modelo = _obter_modelo()
     opcoes: dict[str, Any] = {

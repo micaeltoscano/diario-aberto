@@ -4,6 +4,7 @@ from datetime import date
 
 import psycopg
 
+from app.agente.assistido import responder_assistido
 from app.agente.datas import FUSO_FORTALEZA, hoje_fortaleza, interpretar_periodo
 from app.agente.grafo import ReescritaConsultaLLM, responder_com_grafo
 from app.agente.municipio import (
@@ -34,13 +35,24 @@ def responder(
     *,
     llm: LLM,
     limiar_similaridade: float = 0.5,
-    modo: str = "grafo",
+    modo: str = "assistido",
     funcao_busca: FuncaoBusca | None = None,
     data_referencia: date | None = None,
     municipio: str | None = None,
     uf: str | None = None,
 ) -> ResultadoPergunta:
-    """Responde uma pergunta usando o modo 'grafo' (etapa 6) ou 'simples' (etapa 5)."""
+    """Responde uma pergunta no modo 'assistido' (padrão), 'grafo' (etapa 6) ou 'simples' (etapa 5)."""
+    if modo == "assistido":
+        return responder_assistido(
+            conexao,
+            pergunta,
+            llm=llm,
+            limiar_similaridade=limiar_similaridade,
+            funcao_busca=funcao_busca,
+            data_referencia=data_referencia,
+            municipio=municipio,
+            uf=uf,
+        )
     if modo == "simples":
         return responder_pergunta(
             conexao,
@@ -63,7 +75,7 @@ def responder(
             municipio=municipio,
             uf=uf,
         )
-    raise ValueError(f"Modo inválido para o agente: {modo!r}. Use 'grafo' ou 'simples'.")
+    raise ValueError(f"Modo inválido para o agente: {modo!r}. Use 'assistido', 'grafo' ou 'simples'.")
 
 
 __all__ = [
@@ -84,6 +96,7 @@ __all__ = [
     "ocultar_cpfs",
     "remover_links",
     "responder",
+    "responder_assistido",
     "responder_com_grafo",
     "responder_pergunta",
     "validar_codigo_ibge",

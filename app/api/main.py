@@ -1,6 +1,8 @@
 """API HTTP do Diário Aberto."""
 
 import logging
+import os
+import threading
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -186,7 +188,17 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     except ValueError as erro:
         logger.error("Configuração inválida do LLM na subida da API: %s", erro)
         raise
+    if os.environ.get("EMBEDDINGS_ONNX_DIR"):
+        # Começa a carregar o modelo já na subida, sem atrasar a abertura da porta.
+        threading.Thread(target=_carregar_na_subida, daemon=True).start()
     yield
+
+
+def _carregar_na_subida() -> None:
+    try:
+        _aquecer_modelo_embeddings()
+    except Exception as erro:  # noqa: BLE001 — a primeira pergunta tenta de novo
+        logger.warning("Carga do modelo na subida falhou (%s)", erro.__class__.__name__)
 
 
 app = FastAPI(
@@ -270,19 +282,12 @@ def _aquecer_modelo_embeddings() -> None:
 
 @app.get("/aquecer")
 def aquecer() -> JSONResponse:
-    """Acorda o servidor: abre o banco e carrega o modelo de embeddings.
+    """Acorda o servidor carregando o modelo de embeddings.
 
-    A tela chama esta rota ao abrir, para a primeira pergunta não pagar o carregamento
-    do modelo. Não chama o LLM, não grava nada e não conta no limite por IP.
+    A tela chama esta rota ao abrir e um agendamento chama a cada poucos minutos. Não abre o
+    banco (para o Neon poder dormir), não chama o LLM, não grava nada e não conta no limite por IP.
     """
     inicio = time.monotonic()
-    try:
-        with obter_conexao(registrar_vetor=False, timeout_segundos=10) as conexao:
-            conexao.execute("SELECT 1").fetchone()
-    except (psycopg.Error, OSError) as erro:
-        logger.warning("Aquecimento: banco indisponível (%s)", erro.__class__.__name__)
-        return JSONResponse(status_code=503, content={"status": "erro", "banco": "indisponivel"})
-
     try:
         _aquecer_modelo_embeddings()
     except Exception as erro:  # noqa: BLE001 — o aquecimento nunca derruba a API
@@ -293,7 +298,6 @@ def aquecer() -> JSONResponse:
         status_code=200,
         content={
             "status": "ok",
-            "banco": "ok",
             "modelo": "carregado",
             "tempo_ms": int((time.monotonic() - inicio) * 1000),
         },

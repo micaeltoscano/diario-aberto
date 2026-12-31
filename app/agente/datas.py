@@ -130,3 +130,52 @@ def interpretar_periodo(
         return (date(hoje.year, 1, 1), hoje)
 
     return (None, None)
+
+
+_PADRAO_DIA_MES = re.compile(
+    r"\b(?:dia\s+|em\s+|de\s+)(\d{1,2})(?:/(\d{1,2})(?!/?\d)|\s+de\s+("
+    + "|".join(_MESES)
+    + r")\b(?:\s+de\s+(\d{4}))?)"
+)
+_PADRAO_ANO_SOLTO = re.compile(r"\b(?:em|no ano de|ano de)\s+((?:19|20)\d{2})\b(?!\s*/)")
+_PADRAO_MES_SOLTO = re.compile(r"\b(?:em|no m[eê]s de|desde)\s+(" + "|".join(_MESES) + r")\b")
+
+
+def entender_periodo(pergunta: str, *, referencia: date | None = None) -> tuple[date | None, date | None]:
+    """Como `interpretar_periodo`, com mais jeitos de falar: "15 de dezembro", "em 2015", "em novembro".
+
+    Só serve de filtro de publicação, então data futura não entra: "a prova de 18 de janeiro"
+    fala do dia do evento, e o diário que anunciou é de antes.
+    """
+    hoje = referencia if referencia is not None else hoje_fortaleza()
+    texto = pergunta.lower()
+    # "tem concurso aberto hoje?" quer dizer "agora", não "publicado hoje".
+    if re.search(r"\b(?:abert[oa]s?|inscri[cç])", texto) and "hoje" in texto:
+        texto = texto.replace("hoje", " ")
+    if "anteontem" in texto:
+        dia = hoje - timedelta(days=2)
+        return (dia, dia)
+    inicio, fim = interpretar_periodo(texto, referencia=hoje)
+    if inicio is None and fim is None:
+        dia_mes = _PADRAO_DIA_MES.search(texto)
+        mes_solto = _PADRAO_MES_SOLTO.search(texto)
+        ano_solto = _PADRAO_ANO_SOLTO.search(texto)
+        if dia_mes:
+            mes = int(dia_mes.group(2)) if dia_mes.group(2) else _MESES[dia_mes.group(3)]
+            ano = int(dia_mes.group(4)) if dia_mes.group(4) else hoje.year
+            try:
+                inicio = fim = date(ano, mes, int(dia_mes.group(1)))
+            except ValueError:
+                return (None, None)
+        elif ano_solto:
+            ano = int(ano_solto.group(1))
+            inicio, fim = date(ano, 1, 1), date(ano, 12, 31)
+        elif mes_solto:
+            mes = _MESES[mes_solto.group(1)]
+            # Sem ano, vale a última vez que esse mês aconteceu.
+            ano = hoje.year if mes <= hoje.month else hoje.year - 1
+            inicio = date(ano, mes, 1)
+            fim = date(ano, mes, calendar.monthrange(ano, mes)[1])
+    if inicio is not None and inicio > hoje:
+        return (None, None)
+    return (inicio, fim)

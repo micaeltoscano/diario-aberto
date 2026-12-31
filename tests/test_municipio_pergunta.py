@@ -399,6 +399,7 @@ def test_post_perguntas_com_municipio_e_uf_validos_filtra_busca(
 ) -> None:
     aplicar_migracoes(url_banco_teste)
     monkeypatch.setenv("DATABASE_URL", url_banco_teste)
+    monkeypatch.setenv("AGENTE_MODO", "grafo")
     monkeypatch.setenv("SAL_IP", "sal-teste-valido")
 
     with obter_conexao(url_banco_teste, registrar_vetor=False) as conexao:

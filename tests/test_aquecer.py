@@ -17,6 +17,7 @@ def test_aquecer_carrega_modelo_sem_llm_nem_limite(url_banco_teste: str, monkeyp
         raise AssertionError("o aquecimento não pode usar o LLM nem o limite por IP")
 
     monkeypatch.setattr(api, "criar_llm", proibido)
+    monkeypatch.setattr(api, "obter_conexao", proibido)  # o Neon precisa poder dormir
     monkeypatch.setattr(api, "verificar_limite_ip", proibido)
     cliente = TestClient(api.app)
 
@@ -25,7 +26,7 @@ def test_aquecer_carrega_modelo_sem_llm_nem_limite(url_banco_teste: str, monkeyp
         assert resposta.status_code == 200
 
     corpo = resposta.json()
-    assert corpo["status"] == "ok" and corpo["modelo"] == "carregado" and corpo["banco"] == "ok"
+    assert corpo["status"] == "ok" and corpo["modelo"] == "carregado"
     assert chamadas == ["modelo"] * 15
 
 

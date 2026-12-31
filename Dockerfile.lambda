@@ -20,33 +20,50 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 COPY pyproject.toml uv.lock ./
 
-# --mount=type=cache evita gravar os ~1,2 GB de cache do uv na camada da imagem.
-# No Linux (arm64), pyproject.toml já aponta torch para o índice pytorch-cpu.
+# --mount=type=cache evita gravar o cache do uv na camada da imagem.
+# A API só gera o vetor da pergunta, e faz isso com ONNX: PyTorch e companhia ficam de fora,
+# para a imagem ficar pequena e o servidor acordar rápido.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --no-install-project && \
-    uv pip uninstall --python /app/.venv/bin/python anthropic mcp
+    uv sync --frozen --no-dev --no-install-project \
+        --no-install-package torch --no-install-package sentence-transformers \
+        --no-install-package transformers --no-install-package scikit-learn \
+        --no-install-package scipy --no-install-package sympy \
+        --no-install-package networkx --no-install-package anthropic --no-install-package mcp && \
+    uv pip install --python /app/.venv/bin/python onnxruntime==1.32.0
 
-# Baixa o EmbeddingGemma 300M apenas durante a montagem usando o segredo montado em tmpfs.
-# O token nunca é definido como ARG/ENV nem gravado no disco ou nas camadas.
+# Baixa a versão ONNX de 8 bits do EmbeddingGemma usando o segredo montado em tmpfs e confere
+# que ela gera um vetor. O token nunca é definido como ARG/ENV nem gravado nas camadas.
+COPY app/__init__.py app/config.py ./app/
+COPY app/busca ./app/busca
 RUN --mount=type=secret,id=hf_token \
-    mkdir -p /cache/huggingface && \
     /app/.venv/bin/python <<'PY'
+import os
+import shutil
 from pathlib import Path
-import torch
-from sentence_transformers import SentenceTransformer
 
-caminho_segredo = Path("/run/secrets/hf_token")
-token = caminho_segredo.read_text(encoding="utf-8").strip() if caminho_segredo.exists() else ""
-if not token:
-    raise SystemExit("Segredo hf_token ausente ou vazio. Passe --secret id=hf_token,env=HF_TOKEN.")
+from huggingface_hub import snapshot_download
 
+segredo = Path("/run/secrets/hf_token")
+token = segredo.read_text(encoding="utf-8").strip() if segredo.exists() else ""
 try:
-    SentenceTransformer("google/embeddinggemma-300m", token=token, model_kwargs={"dtype": torch.float32})
+    pasta = snapshot_download(
+        "onnx-community/embeddinggemma-300m-ONNX",
+        allow_patterns=["tokenizer.json", "onnx/model_quantized.onnx*"],
+        token=token or None,
+    )
 except Exception as erro:
-    mensagem = str(erro).replace(token, "***")
-    raise SystemExit(f"Falha ao baixar EmbeddingGemma: {mensagem}")
+    mensagem = str(erro).replace(token, "***") if token else str(erro)
+    raise SystemExit(f"Falha ao baixar o EmbeddingGemma ONNX: {mensagem}")
 
-print("EmbeddingGemma gravado no cache da imagem.")
+print("Revisão do modelo:", Path(pasta).name)
+shutil.copytree(pasta, "/modelo", symlinks=False)
+
+os.environ["EMBEDDINGS_ONNX_DIR"] = "/modelo"
+from app.busca import embeddings
+
+vetor = embeddings.gerar_pergunta("concurso para professor", dimensoes=256)
+assert len(vetor) == 256 and abs(sum(x * x for x in vetor) - 1) < 1e-3
+print("Modelo ONNX conferido.")
 PY
 
 FROM python:3.12-slim AS runtime
@@ -59,9 +76,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH" \
-    HF_HOME=/cache/huggingface \
-    HF_HUB_OFFLINE=1 \
-    TRANSFORMERS_OFFLINE=1 \
+    EMBEDDINGS_ONNX_DIR=/modelo \
     AMBIENTE=producao \
     LLM_PROVEDOR=bedrock \
     PORT=8000 \
@@ -69,7 +84,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     AWS_LWA_READINESS_CHECK_PROTOCOL=tcp
 
 COPY --from=builder /app/.venv /app/.venv
-COPY --from=builder /cache/huggingface /cache/huggingface
+COPY --from=builder /modelo /modelo
 
 # Copia apenas o código necessário para subir a API (sem migrações, MCP, monitoramento, n8n, tela, evals ou testes).
 # app/alertas e app/coleta entram porque app/api/main.py importa app/api/interno.py no carregamento do módulo;
@@ -81,6 +96,9 @@ COPY app/busca ./app/busca
 COPY app/llm ./app/llm
 COPY app/alertas ./app/alertas
 COPY app/coleta ./app/coleta
+
+# Falha aqui, e não no ar, se a API precisar de algum pacote que ficou de fora.
+RUN ["python", "-c", "import app.api.main, app.agente"]
 
 EXPOSE 8000
 

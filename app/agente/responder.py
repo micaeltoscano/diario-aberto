@@ -77,6 +77,8 @@ class ResultadoPergunta(BaseModel):
 
     encontrou: bool
     resposta: str
+    # Título curto para a tela quando não há resposta (ex.: "Só respondo sobre concursos").
+    titulo: str | None = None
     fontes: list[Fonte] = Field(default_factory=list)
     aviso: str = AVISO_NAO_SUBSTITUI
 
