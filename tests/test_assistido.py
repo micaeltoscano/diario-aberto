@@ -15,7 +15,7 @@ from app.agente.assistido import ConferenciaLLM, EntendimentoLLM, RespostaAssist
 from app.agente.citacoes import citacao_confere, numeros_sem_apoio
 from app.agente.datas import entender_periodo
 from app.agente.lugar import resolver_lugar
-from app.agente.panorama import PanoramaLLM, classificar, combina_com_assunto, ler_prazo
+from app.agente.panorama import PanoramaLLM, classificar, combina_com_assunto, conferir_itens, ler_prazo
 from app.db import obter_conexao
 from app.llm import ErroLLM, LLMFalso
 from app.migrar import aplicar_migracoes
@@ -379,3 +379,20 @@ def test_resposta_tirada_do_assunto_errado_e_recusada(banco: psycopg.Connection)
 )
 def test_classificar_confere_o_texto(texto: str, citacao: str, ato: str, esperado: str) -> None:
     assert classificar(ato, citacao, texto) == esperado
+
+
+def test_prazo_vem_das_paginas_seguintes(banco: psycopg.Connection) -> None:
+    diario = banco.execute("SELECT id FROM diarios WHERE territorio_id='2507002' LIMIT 1").fetchone()[0]
+    ids = []
+    for numero, texto in ((5, "EDITAL Nº 01/2026 torna pública a realização do PROCESSO SELETIVO"),
+                          (7, "3.1. As inscrições vão das 8h do dia 21/12/2026 até as 17h do dia 08/01/2027.")):
+        pagina = banco.execute(
+            "INSERT INTO paginas (diario_id, numero, texto) VALUES (%s, %s, 'x') RETURNING id", (diario, numero)
+        ).fetchone()[0]
+        ids.append(banco.execute(
+            "INSERT INTO trechos (pagina_id, ordem, texto) VALUES (%s, 0, %s) RETURNING id", (pagina, texto)
+        ).fetchone()[0])
+    trecho = _Trecho(id=ids[0], texto="EDITAL Nº 01/2026 torna pública a realização do PROCESSO SELETIVO")
+    item = {"trecho_id": ids[0], "citacao": "torna pública a realização do PROCESSO SELETIVO", "ato": "preparacao"}
+    itens = conferir_itens(PanoramaLLM(itens=[item]), [trecho], [], HOJE, banco)
+    assert itens[0].ato == "inscricoes" and itens[0].ate == date(2027, 1, 8)

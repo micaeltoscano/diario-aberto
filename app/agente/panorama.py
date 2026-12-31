@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
+import psycopg
 from pydantic import BaseModel, Field
 
 from app.agente.citacoes import citacao_confere, numeros_sem_apoio
@@ -50,6 +51,10 @@ _NOMES_DOS_ATOS = {
     "preparacao": "preparação do concurso, ainda sem inscrição",
     "validade": "prorrogação da validade",
 }
+_RAIZES_DOS_ATOS = (
+    ("resultado", r"resultad|homolog|classifica"), ("convocacao", r"convoca|chama"),
+    ("nomeacao", r"nomea|posse"), ("cancelamento", r"cancela|suspen"),
+)
 _MESES = (
     "janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro".split()
 )
@@ -64,10 +69,14 @@ _E_OUTRA_COISA = re.compile(
     r"convidados institucionais|curso de|capacitacao|cotacao|termo de colaboracao|agricultura familiar"
 )
 _ABRE_INSCRICAO = re.compile(
-    r"inscric(?:ao|oes) (?:ficam |ficarao |estao |estarao |serao |poderao |deverao |gratuitas |presenciais |"
-    r"on ?line |para |do |no |de |a |sao )|(?:abertura|reabertura|prorrogacao|periodo|prazo)(?: \w+){0,4} "
+    r"inscricoes (?!homologad|deferid|indeferid|nao |confirmad)|(?:abertura|reabertura|prorrogacao|periodo|prazo)(?: \w+){0,4} "
     r"inscric|abertas (?:as )?inscric|prorrog\w+(?: \w+){0,4} inscric|abertura d[eo] (?:\w+ )?(?:processo|concurso|"
     r"selecao|seletivo)|torna public\w+(?: \w+){0,6} (?:realizacao|abertura)"
+)
+# O próprio edital, e não a portaria que cria a comissão ou autoriza o concurso.
+_E_O_EDITAL = re.compile(
+    r"torna(?:m|r)? public\w+(?: \w+){0,8} (?:realizacao|abertura)|periodo de inscric|"
+    r"inscricoes (?:serao|estarao|ficam|abertas)"
 )
 _CHAMA_APROVADO = re.compile(r"convoca|entrega (?:de |dos )?documentos|comparecer")
 
@@ -83,6 +92,35 @@ class ItemLLM(BaseModel):
 
 class PanoramaLLM(BaseModel):
     itens: list[ItemLLM] = Field(default_factory=list)
+
+
+def completar_prazos(conexao: psycopg.Connection, itens: list[Item]) -> list[Item]:
+    """O prazo costuma vir páginas depois da abertura: procura nas quatro seguintes do diário."""
+    prontos = []
+    for item in itens:
+        if item.ato == "inscricoes" and item.ate is None:
+            linhas = conexao.execute(
+                """
+                SELECT t.texto FROM trechos v
+                JOIN paginas pv ON pv.id = v.pagina_id
+                JOIN paginas p ON p.diario_id = pv.diario_id AND p.numero BETWEEN pv.numero AND pv.numero + 4
+                JOIN trechos t ON t.pagina_id = p.id
+                WHERE v.id = %s AND (p.numero, t.ordem) > (pv.numero, v.ordem) AND t.texto ILIKE '%%inscri%%'
+                ORDER BY p.numero, t.ordem LIMIT 12
+                """,
+                (item.trecho.id,),
+            ).fetchall()
+            for (texto,) in linhas:
+                if item.selecao and re.search(r"EDITAL\s+(?:DE ABERTURA\s+)?N", texto) and not (
+                    set(re.findall(r"\d+", item.selecao)) & set(re.findall(r"\d+", texto))
+                ):
+                    break  # já é outro edital
+                prazo = ler_prazo("", texto)
+                if prazo:
+                    item = replace(item, ate=prazo)
+                    break
+        prontos.append(item)
+    return prontos
 
 
 @dataclass(frozen=True)
@@ -165,8 +203,11 @@ def classificar(ato: str, citacao: str, texto: str) -> str:
         return ""
     if ato == "inscricoes" and not _ABRE_INSCRICAO.search(perto):
         return "convocacao" if _CHAMA_APROVADO.search(perto) else ""
-    if ato == "preparacao" and not _E_CONCURSO.search(perto):
-        return ""
+    if ato == "preparacao":
+        if not _E_CONCURSO.search(perto):
+            return ""
+        if _E_O_EDITAL.search(perto):
+            return "inscricoes"
     return ato
 
 
@@ -183,9 +224,11 @@ def _campo(valor: str, texto: str, limite: int) -> str:
     presentes = sum(raiz(p) in no_texto for p in palavras)
     if presentes < 0.75 * len(palavras) or numeros_sem_apoio(valor, [texto]):
         return ""
+    valor = re.sub(r"\b[ÉEN] ?(?=\d)", "nº ", valor)
     letras = [c for c in valor if c.isalpha()]
     if sum(c.isupper() for c in letras) > 0.6 * len(letras):
         valor = valor.capitalize()
+        valor = re.sub(r"\b[a-z]{2,4}(?=/[a-z]{2}\b)", lambda m: m.group().upper(), valor)
         valor = re.sub(r"(?<=[/-])[a-z]{2,4}\b|\b(?:i{1,3}|iv|v|vi)\b", lambda m: m.group().upper(), valor)
     return valor
 
@@ -207,7 +250,12 @@ def _sem_repetidos(itens: list[Item]) -> list[Item]:
 
 
 def conferir_itens(
-    dados: PanoramaLLM, trechos: list[TrechoProtocol], assunto: Iterable[str], hoje: date
+    dados: PanoramaLLM,
+    trechos: list[TrechoProtocol],
+    assunto: Iterable[str],
+    hoje: date,
+    conexao: psycopg.Connection | None = None,
+    pergunta: str = "",
 ) -> list[Item]:
     """Fica com itens de concurso, com citação que existe e do assunto pedido; abertos primeiro."""
     palavras = list(assunto)
@@ -236,6 +284,13 @@ def conferir_itens(
             vistos.add(chave)
             itens.append(item)
     itens = _sem_repetidos(itens)
+    if conexao is not None:
+        itens = completar_prazos(conexao, itens)
+    pedidos = {ato for ato, raiz_ato in _RAIZES_DOS_ATOS if re.search(raiz_ato, normalizar_nome(pergunta))}
+    if pedidos:
+        # Quem pediu resultado ou convocação vê isso primeiro.
+        itens.sort(key=lambda i: (i.ato not in pedidos, -i.trecho.data.toordinal()))
+        return itens[:MAXIMO_ITENS]
     itens.sort(key=lambda i: (not i.aberto(hoje), i.ato != "inscricoes", -i.trecho.data.toordinal()))
     return itens[:MAXIMO_ITENS]
 

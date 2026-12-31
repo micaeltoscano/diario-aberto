@@ -24,7 +24,7 @@ from app.agente.datas import entender_periodo, fala_do_futuro, hoje_fortaleza
 from app.agente.grafo import _eh_busca_por_pessoa
 from app.agente.lugar import NOMES_COM_ARTIGO, Lugar, juntar, resolver_lugar
 from app.agente.municipio import MunicipioInfo, normalizar_nome
-from app.agente.panorama import PROMPT_PANORAMA, PanoramaLLM, conferir_itens, escrever, raiz
+from app.agente.panorama import PROMPT_PANORAMA, PanoramaLLM, classificar, conferir_itens, escrever, raiz
 from app.agente.privacidade import ocultar_cpfs, remover_links
 from app.agente.responder import (
     ErroLLMComTrechos,
@@ -46,8 +46,9 @@ MAXIMO_FONTES = 4
 CONSULTAS_PANORAMA = (
     "abertura de inscrições concurso público processo seletivo simplificado edital",
     "concurso público homologação resultado convocação dos aprovados",
+    "convocação dos candidatos classificados no processo seletivo simplificado",
 )
-TRECHOS_PANORAMA = 12
+TRECHOS_PANORAMA = 16
 TENTATIVAS = 3
 # Folga sobre o limiar da busca: quem barra resposta sem base é a conferência da citação.
 FOLGA_LIMIAR = 0.13
@@ -137,7 +138,8 @@ _PALAVRAS_DE_EDITAL = frozenset(
     """abertura prefeitura municipal municipio cidade estado federal governo uniao simplificado
     convocacao convocacoes nomeacao homologacao classificacao publicacao oportunidade oportunidades
     cargo cargos area funcao recente recentes ultimo ultimos ultima ultimas previsto previstos futuro
-    disponivel disponiveis disponibilidade diario oficial ano mes ontem semana nivel superior medio
+    janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro
+    hoje amanha quem todo aberto disponivel disponiveis disponibilidade diario oficial ano mes ontem semana nivel superior medio
     servidor servidores contratacao temporaria brasil todos todas lista proximo proximos""".split()
 )
 # Genéricas para saber se a pergunta está completa, mas que dizem algo na conferência do trecho.
@@ -407,6 +409,8 @@ def _e_geral(estado: Estado, lugar: Lugar) -> bool:
     assunto = _assunto(estado["consulta"] or pergunta, lugar)
     if not assunto:
         return bool(_FALA_DE_CONCURSO.search(pergunta))
+    if _QUER_O_QUE_SAIU.search(pergunta) and len(assunto) <= 2:
+        return True
     return estado["geral"] and len(assunto) <= 3
 
 
@@ -442,6 +446,10 @@ def conferir_resposta(
         indicado = por_id.get(ev.trecho_id)
         candidatos = ([indicado] if indicado else []) + [t for t in contexto if t is not indicado]
         achado = next((t for t in candidatos if citacao_confere(ev.citacao, ocultar_cpfs(t.texto))), None)
+        if achado is not None and re.search(r"concurs|seletiv", pergunta, re.IGNORECASE):
+            # Pergunta de concurso não se responde com curso, chamamento de feirante ou licitação.
+            if not classificar("outro", ev.citacao, achado.texto):
+                continue
         if achado is not None and achado not in usados:
             usados.append(achado)
     if not usados:
@@ -597,7 +605,8 @@ def _construir(
             return encerrar(mensagens.fora_do_tema())
         if estado["tipo"] == "conversa":
             return encerrar(mensagens.conversa())
-        if not _FALA_DE_CONCURSO.search(estado["pergunta"]) and not _TEMA_PROXIMO.search(estado["pergunta"]):
+        tudo = f"{estado['pergunta']} {estado['consulta']}"
+        if not _FALA_DE_CONCURSO.search(tudo) and not _TEMA_PROXIMO.search(tudo):
             return encerrar(mensagens.fora_do_tema())
         return encerrar(
             mensagens.nao_encontrei(
@@ -645,7 +654,7 @@ def _construir(
         except ErroLLM as erro:
             _registrar_passo(passos, "listar", t0, f"erro no LLM: {erro.__class__.__name__}")
             return {}
-        itens = conferir_itens(dados, trechos, assunto, hoje)
+        itens = conferir_itens(dados, trechos, assunto, hoje, conexao, estado["pergunta"])
         _registrar_passo(passos, "listar", t0, f"{len(itens)} de {len(dados.itens)} itens conferidos")
         if not itens:
             return {} if assunto else nao_achei(estado)
