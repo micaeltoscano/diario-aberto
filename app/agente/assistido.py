@@ -424,7 +424,8 @@ def apoio_no_trecho(perguntas: list[str], trechos: list[TrechoProtocol], lugar: 
     verdadeira sobre outro assunto.
     """
     texto = set(normalizar_nome(" ".join(t.texto for t in trechos)).split())
-    for grupo in _INDISPENSAVEIS:
+    # Várias perguntas juntas: o trecho não precisa falar de todas.
+    for grupo in _INDISPENSAVEIS if perguntas[0].count("?") < 2 else ():
         if set(grupo) & set(normalizar_nome(perguntas[0]).split()) and not set(grupo) & texto:
             return 0.0
     raizes_texto = {raiz(p) for p in texto}
@@ -825,7 +826,7 @@ def _construir(
             return nao_achei(estado)
         t0 = time.monotonic()
         contexto = montar_contexto_com_vizinhos(conexao, estado["trechos"])
-        aviso = ""
+        aviso, focado = "", False
         for tentativa in range(1, TENTATIVAS + 1):
             try:
                 dados = chamar_llm(
@@ -855,6 +856,12 @@ def _construir(
                 )
                 continue
             if not texto:
+                if tentativa == 1 and not focado:
+                    # Com muitos trechos o modelo às vezes não vê a resposta: relê só o melhor
+                    # trecho e o que vem antes e depois dele.
+                    focado = True
+                    contexto = montar_contexto_com_vizinhos(conexao, estado["trechos"][:1])
+                    continue
                 break
             t0 = time.monotonic()
             if anuncia_inscricao_sem_prova(texto, usados):

@@ -62,7 +62,7 @@ def _criar_cliente(regiao: str | None, timeout_segundos: int) -> Any:
 
 
 # Sem teto, o modelo às vezes repete itens sem parar e leva 20 segundos para falhar.
-MAXIMO_TOKENS_SAIDA = 1000
+MAXIMO_TOKENS_SAIDA = 800
 
 
 class LLMBedrock:
