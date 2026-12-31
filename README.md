@@ -8,33 +8,35 @@ O **Diário Aberto** responde perguntas sobre diários oficiais de municípios b
 > - **As respostas não substituem a leitura do diário oficial.**
 > - **As perguntas enviadas são registradas para monitoramento e apagadas após 30 dias.**
 
-## Estado atual: resultado real da avaliação (30/12/2026)
+## Estado atual: resultado real da avaliação (31/12/2026)
 
 Site: https://micaeltoscano.github.io/diario-aberto
 
-Avaliação com as 30 perguntas de `evals/perguntas.jsonl` (20 com resposta e 10 sem resposta, todas conferidas manualmente no PDF), busca híbrida com embeddings de 256 dimensões e o **Amazon Nova Lite** como modelo. Resultados brutos em `evals/resultados/20261230-225019_*`, `20261230-225319_*` e `20261230-225412_*`.
+As 30 perguntas de `evals/perguntas.jsonl` (20 com resposta e 10 sem resposta, conferidas no PDF) foram feitas à API publicada, com o **Amazon Nova Lite**. As respostas e a contagem saem de `python -m evals.avaliar_api --conjunto avaliacao`.
 
-| Meta | Modo simples | Modo grafo (LangGraph) | Meta | Bateu? |
+| Meta | 30/12, modo grafo | 31/12, modo assistido | Meta | Bateu? |
 |---|---|---|---|---|
-| Página certa entre os 5 trechos da busca | 19/20 | 19/20 | 16/20 | Sim |
-| Resposta com a fonte certa | 13/20 | 14/20 | 16/20 | **Não** |
+| Resposta com a fonte certa | 14/20 | 18/20 e 19/20 (duas rodadas seguidas) | 16/20 | Sim |
 | "Não encontrei" quando não há resposta | 10/10 | 10/10 | 9/10 | Sim |
-| Afirmações sem apoio no trecho (revisão manual) | 3 | 3 | 0 | **Não** |
-| Custo médio por pergunta | US$ 0,00015 | US$ 0,00016 | só registrar | — |
-| Tempo mediano por pergunta | 1,1 s | 1,2 s | só registrar | — |
+| Afirmações sem apoio no trecho (revisão manual) | 3 | não refeita por completo | 0 | **Não** |
 
-Onde errou (modo grafo):
+**Como ler estes números:** as melhorias de 31/12 foram feitas olhando os erros destas mesmas 30 perguntas. O gabarito e os textos enviados ao modelo não contêm as respostas, mas o resultado em perguntas novas tende a ser menor. Falta medir com um conjunto novo.
 
-- **Busca (3):** em p02 e p09 a página certa veio, mas o trecho com a resposta ficou fora dos 5 enviados ao modelo; em p13 a página certa não veio.
-- **Resposta "não encontrei" indevida (2):** em p07 e p17 o trecho certo foi enviado e o modelo não respondeu.
-- **Resposta contrária ao diário (3):** em p03, p05 e p11 o modelo citou a página certa, mas afirmou o oposto do que o trecho diz. É o erro mais grave, e o motivo do aviso de versão em testes.
+Além delas, `evals/bateria_usuario.jsonl` guarda 70 mensagens escritas como gente de verdade escreve: com erro de digitação, sem cidade, com várias perguntas juntas ou fora do assunto. Elas não têm gabarito: a leitura é manual.
 
-### O que falta melhorar
+Erros conhecidos:
 
-1. **Citação literal conferida no código:** o modelo passa a copiar a frase do diário que apoia cada afirmação, e o código descarta a afirmação se a frase não existir no trecho. Ataca as respostas contrárias ao diário.
-2. **Mais contexto para o modelo:** enviar 8 trechos, com os vizinhos da mesma página, em vez de 5. Ataca p02, p09 e p13.
-3. **Espaço no banco:** remover a coluna antiga de 768 dimensões e o texto duplicado das páginas, e criar o índice vetorial (HNSW), mantendo o tempo da busca.
-4. **Nova avaliação** depois dessas mudanças, sem alterar metas nem perguntas.
+- **p13:** a resposta está na página seguinte à que a busca encontra, e o modelo ainda não a vê.
+- **p04:** às vezes responde certo, às vezes diz que não encontrou.
+- **p05:** cita a página certa, mas a resposta muda entre rodadas e pode sair sem o "Não" que o parecer afirma.
+
+### Como o modo assistido evita respostas erradas
+
+1. O lugar é resolvido pelo código: cidade com erro de digitação, estado, região, apelido e cidades de mesmo nome.
+2. O modelo precisa copiar a frase do diário que apoia a resposta, e o código confere se ela existe no trecho.
+3. Uma segunda leitura, sem ver a primeira resposta, confirma se o trecho traz o dado pedido.
+4. Listas de concursos são montadas pelo código, com o prazo lido do próprio edital.
+5. Quando o teto diário de gasto com o modelo acaba, o site responde só com a lista feita pelo código, avisa a pessoa e não faz nenhuma chamada paga.
 
 ## Visão geral e arquitetura
 
@@ -135,7 +137,7 @@ uv sync
 
 ## Cobertura e coleta
 
-O Diário Aberto deixou de coletar apenas Maceió e passou a cobrir municípios de todo o Brasil a partir de quatro fontes municipais oficiais/abertas, sempre rodando **no computador local (IP brasileiro)** — nunca no AWS Lambda.
+O Diário Aberto deixou de coletar apenas Maceió e passou a cobrir municípios de todo o Brasil a partir de quatro fontes municipais oficiais/abertas, além do Diário Oficial da União. A coleta diária roda no **GitHub Actions** (`.github/workflows/coleta-diaria.yml`, às 6h17 de Fortaleza), nunca no AWS Lambda. Os sites da Prefeitura de João Pessoa e da Imprensa Nacional recusam acessos do GitHub, então essas duas fontes ficam desativadas ali (`FONTES_DESATIVADAS`): o que existe delas no banco veio de coletas locais.
 
 ### Fontes integradas e cobertura medida (30/12/2026)
 
@@ -336,7 +338,7 @@ LLM_PROVEDOR=anthropic \
   uv run --no-sync python -m app.agente.limpar --dias 30
   ```
 
-- **Proteções ativas em `POST /perguntas`:** limite de perguntas por IP/hora (`LIMITE_PERGUNTAS_POR_IP_HORA`, salvando apenas hash HMAC com `SAL_IP`) e teto diário de gasto com o LLM (`TETO_DIARIO_LLM_USD`).
+- **Proteções ativas em `POST /perguntas`:** limite de perguntas por IP/hora (`LIMITE_PERGUNTAS_POR_IP_HORA`, salvando apenas hash HMAC com `SAL_IP`) e teto diário de gasto com o LLM (`TETO_DIARIO_LLM_USD`). Com o teto atingido, o modo assistido segue sem o modelo e os outros modos respondem 503.
 
 ## Alertas, MCP, tela e publicação
 
@@ -374,10 +376,10 @@ A tela estática fica fixa no **GitHub Pages** (`https://micaeltoscano.github.io
 
 ## Próximos passos
 
-- Concluir a revisão manual das 30 perguntas em `evals/perguntas.jsonl` nos PDFs oficiais e recalibrar `LIMIAR_SIMILARIDADE` com perguntas novas.
+- Refazer a revisão manual das afirmações sem apoio no trecho, agora no modo assistido.
 - Rodar a comparação real entre Amazon Nova Lite e Claude Haiku 5.5 após aprovação de custo e atualizar a tabela acima.
 - Validar a busca híbrida e o limiar de similaridade em um conjunto novo de perguntas (fora das 30 usadas na calibração).
 - Adicionar OCR para diários marcados como `sem_texto`.
 - Ampliar a cobertura para mais municípios e **outros estados** brasileiros.
 - Incluir confirmação de cadastro e link de cancelamento antes de abrir alertas por e-mail para terceiros.
-- Avaliar a publicação na AWS apenas após cumprir as metas da parte 1 e confirmar créditos e AWS Budgets.
+- Agendar na AWS a chamada de aquecimento a cada 5 minutos, porque o agendamento do GitHub não é pontual.
