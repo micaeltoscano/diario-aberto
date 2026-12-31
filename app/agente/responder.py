@@ -81,6 +81,8 @@ class ResultadoPergunta(BaseModel):
     titulo: str | None = None
     fontes: list[Fonte] = Field(default_factory=list)
     aviso: str = AVISO_NAO_SUBSTITUI
+    # Como a resposta foi montada. A API só mostra se o pedido trouxer "passos": true.
+    passos: list[dict[str, Any]] | None = None
 
 
 class ErroLLMComTrechos(Exception):

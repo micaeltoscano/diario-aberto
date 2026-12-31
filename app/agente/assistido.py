@@ -841,7 +841,8 @@ def _construir(
                     raise ErroLLMComTrechos(str(erro), _montar_fontes(estado["trechos"])) from erro
                 break
             _registrar_passo(
-                passos, "responder", t0, f"{len(contexto)} trecho(s), situação: {dados.situacao}"
+                passos, "responder", t0,
+                f"trechos {[f'{t.data:%d/%m}p{t.pagina}' for t in contexto]}, situação: {dados.situacao}"
             )
             t0 = time.monotonic()
             texto, usados, problema = conferir_resposta(dados, contexto, estado["pergunta"], hoje)
@@ -945,4 +946,5 @@ def responder_assistido(
         titulo=estado["titulo"],
         resposta=estado["resposta"],
         fontes=estado["fontes"],
+        passos=passos,
     )

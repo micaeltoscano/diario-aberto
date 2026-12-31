@@ -223,6 +223,7 @@ class PedidoPergunta(BaseModel):
     pergunta: str
     municipio: str | None = None
     uf: str | None = None
+    passos: bool = False
 
 
 class _ErroConfiguracaoLLM(ValueError):
@@ -476,4 +477,5 @@ def fazer_pergunta(
         len(resultado.fontes),
         tempo_ms,
     )
-    return resultado
+    conteudo = resultado.model_dump(mode="json", exclude=None if pedido.passos else {"passos"})
+    return JSONResponse(content=conteudo)
