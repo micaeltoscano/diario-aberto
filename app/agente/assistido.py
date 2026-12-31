@@ -679,15 +679,19 @@ def _construir(
                 for c in consultas
                 for grupo, uf in grupos
             ]
+            recentes: list[list[TrechoProtocol]] = []
             if geral:
-                listas += [
+                recentes = [
                     editais_recentes(
                         conexao, territorio_ids=grupo, uf=uf, data_inicio=ini, data_fim=ate,
                         assunto=alvo, similaridade=limiar,
                     )
                     for grupo, uf in grupos
                 ]
-            return juntar_buscas(listas, TRECHOS_PANORAMA if geral else TRECHOS_PARA_LLM)
+            juntos = juntar_buscas(listas + recentes, TRECHOS_PANORAMA if geral else TRECHOS_PARA_LLM)
+            # Edital de abertura nunca fica de fora por falta de espaço: o código lê o prazo dele.
+            vistos = {t.id for t in juntos}
+            return juntos + [t for lista in recentes for t in lista if t.id not in vistos]
 
         trechos = rodar(inicio, fim)
         if not trechos and inicio is not None and inicio == fim and inicio < hoje:

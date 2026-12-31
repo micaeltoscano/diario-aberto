@@ -581,3 +581,13 @@ def test_sem_ia_lista_pelo_codigo_e_avisa(banco: psycopg.Connection) -> None:
     assert not r.encontrou and "não quer dizer que não saiu" in r.resposta
     r, _ = _perguntar(banco, "receita de bolo em maceio", SemIA(), [saiu])
     assert not r.encontrou and "Só respondo" in (r.titulo or "")
+
+
+def test_lista_do_estado_varia_as_cidades(banco: psycopg.Connection) -> None:
+    from app.llm.base import SemIA
+
+    texto = "A Secretaria convoca os aprovados no processo seletivo nº 00{} para professor da rede municipal."
+    trechos = [_Trecho(id=n, texto=texto.format(n), link=f"https://exemplo.org/{n}.pdf") for n in (1, 2, 3)]
+    trechos.append(_Trecho(id=4, texto=texto.format(4), municipio="Viçosa", data=date(2026, 12, 1)))
+    r, _ = _perguntar(banco, "concurso em alagoas", SemIA(), trechos)
+    assert [f.municipio for f in r.fontes][:2] == ["Maceió", "Viçosa"]

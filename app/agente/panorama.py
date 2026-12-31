@@ -401,7 +401,21 @@ def conferir_itens(
         itens.sort(key=lambda i: (i.ato not in pedidos, -i.trecho.data.toordinal()))
         return itens[:MAXIMO_ITENS]
     itens.sort(key=lambda i: (not i.aberto(hoje), i.ate is None, i.ato != "inscricoes", -i.trecho.data.toordinal()))
-    return itens[:MAXIMO_ITENS]
+    return _variar_cidades(itens, hoje)[:MAXIMO_ITENS]
+
+
+def _variar_cidades(itens: list[Item], hoje: date) -> list[Item]:
+    """Na lista de um estado, uma cidade só não ocupa todas as linhas: o excesso vai para o fim."""
+    cabem, sobram = [], []
+    por_cidade: dict[str, int] = {}
+    for i in itens:
+        if not i.aberto(hoje):
+            por_cidade[i.trecho.municipio] = por_cidade.get(i.trecho.municipio, 0) + 1
+            if por_cidade[i.trecho.municipio] > 1:
+                sobram.append(i)
+                continue
+        cabem.append(i)
+    return cabem + sobram
 
 
 def _orgao_federal(texto: str) -> str:
