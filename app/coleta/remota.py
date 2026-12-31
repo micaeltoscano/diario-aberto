@@ -42,6 +42,9 @@ FONTES = ("querido_diario", "maceio_historico", "rotacao", "sigpub", "famup_retr
           "dom_sc", "joao_pessoa", "dou")
 MACEIO = "2704302"
 MINIMO_DIAS = 3
+DIAS_POR_FATIA = 10
+# Completam o banco aos poucos: se falharem hoje, aparecem na tabela e amanhã tentam de novo.
+FONTES_DE_REFORCO = frozenset({"maceio_historico", "rotacao", "famup_retroativo"})
 JANELA_DIAS = 90
 # Lotes grandes deixam o modelo juntar textos de tamanho parecido, o que é bem mais rápido.
 LOTE_EMBEDDINGS = 256
@@ -323,9 +326,14 @@ def coletar_fonte(fonte: str, inicio: date, fim: date, url_local: str) -> Result
             from app.coleta.diaria import ResultadoFonte, _coletar_qd_por_territorios
 
             r = ResultadoFonte(fonte=fonte)
-            _coletar_qd_por_territorios(
-                [MACEIO], inicio, fim, database_url=url_local, simular=False, resultado=r
-            )
+            # Em fatias: com 90 dias de uma vez o Querido Diário costuma responder 503 ou 520.
+            comeco = inicio
+            while comeco <= fim:
+                final = min(comeco + timedelta(days=DIAS_POR_FATIA - 1), fim)
+                _coletar_qd_por_territorios(
+                    [MACEIO], comeco, final, database_url=url_local, simular=False, resultado=r
+                )
+                comeco = final + timedelta(days=1)
             res.novos_coletados, res.falhas = r.novos, r.falhas
             if r.falhas and not r.novos:
                 res.ok, res.erro = False, f"{r.falhas} falha(s) e nenhum diário novo"
@@ -654,7 +662,9 @@ def main(argv: list[str] | None = None) -> int:
             if desativadas:
                 saida.write(f"\nFontes desativadas: {', '.join(sorted(desativadas))}\n")
 
-    falhou = erro_geral is not None or any(not r.ok for r in resultados.values())
+    falhou = erro_geral is not None or any(
+        not r.ok for fonte, r in resultados.items() if fonte not in FONTES_DE_REFORCO or len(resultados) == 1
+    )
     return 1 if falhou else 0
 
 
