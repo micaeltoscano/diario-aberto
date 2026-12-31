@@ -93,7 +93,7 @@ PROMPT_ENTENDER = (
     "- pergunta_geral: true se ela quer saber de forma geral se existe ou o que saiu de concurso, "
     "seleção, vaga ou estágio; false se pede um dado específico, como data, valor, regra, prazo, "
     "local, documento, motivo ou resultado de uma etapa.\n"
-    "- consulta: o assunto da pergunta em português correto e com palavras de edital, sem a "
+    "- consulta: o assunto da pergunta, sempre em português (traduza se vier em outra língua), correto e com palavras de edital, sem a "
     "cidade e sem conversa. Mantenha cargo, órgão, etapa, assunto e número de edital que a pessoa "
     "citou, e não acrescente assunto que ela não citou."
 )
@@ -332,7 +332,7 @@ _FALA_DE_CONCURSO = re.compile(r"\b(?:concurs|seletiv|sele[cç]|vaga|prova|est[a
 _TEMA_PROXIMO = re.compile(
     r"\b(?:edita|edital|resultad|convoca|nomea|posse|inscri|cargo|contrat|servidor|gabarito|aprovad|"
     r"professor|m[eé]dic|enferm|guarda|agente|t[eé]cnic|motorista|analista|psic[oó]log|advogad|emprego|"
-    r"trabalh|di[aá]rio|portaria|decreto|lei\b)",
+    r"trabalh|\bjobs?\b|teacher|empleo|di[aá]rio|portaria|decreto|lei\b)",
     re.IGNORECASE,
 )
 _ATOS_FORA = frozenset({"curso", "servidor", "compra"})
