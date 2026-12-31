@@ -11,7 +11,7 @@ import psycopg
 import pytest
 
 from app.agente import responder
-from app.agente.assistido import ConferenciaLLM, EntendimentoLLM, RespostaAssistidaLLM
+from app.agente.assistido import ConferenciaLLM, EntendimentoLLM, RespostaAssistidaLLM, so_datas_passadas
 from app.agente.citacoes import citacao_confere, numeros_sem_apoio
 from app.agente.datas import entender_periodo
 from app.agente.lugar import Lugar, resolver_lugar
@@ -557,3 +557,15 @@ def test_vizinho_atravessa_a_pagina_e_vem_antes_dos_ultimos(banco: psycopg.Conne
     assert [(v.pagina, v.uf) for v in vizinhos[ids[1]]] == [(5, "AL"), (4, "AL")] and ids[3] not in vizinhos
     escolhidos = [_Trecho(id=i) for i in (ids[1], 901, 902, 903)]
     assert [t.id for t in montar_contexto(escolhidos, vizinhos)] == [ids[1], 901, 902, ids[2], ids[0], 903]
+
+
+def test_data_que_ja_passou_e_avisada() -> None:
+    assert so_datas_passadas("A prova será no dia 01/11/2026, às 9h.", HOJE)
+    assert not so_datas_passadas("A prova será no dia 30 de janeiro de 2027.", HOJE)
+    assert not so_datas_passadas("O prazo foi prorrogado até 01/11/2026.", HOJE)
+
+
+def test_muitas_perguntas_juntas_viram_lista(banco: psycopg.Connection) -> None:
+    llm = _llm(itens=[_item("inscricoes")])
+    r, _ = _perguntar(banco, "quando é a prova de professor em maceio? quanto paga?", llm, [_Trecho()])
+    assert r.encontrou and "inscrição até 15/01/2027" in r.resposta

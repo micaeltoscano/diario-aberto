@@ -31,6 +31,7 @@ from app.agente.panorama import (
     anuncia_inscricao_sem_prova,
     classificar,
     conferir_itens,
+    datas_escritas,
     escrever,
     itens_pelo_texto,
     raiz,
@@ -441,6 +442,14 @@ def apoio_no_trecho(perguntas: list[str], trechos: list[TrechoProtocol], lugar: 
         elif pergunta is perguntas[0]:
             return 1.0
     return melhor
+
+
+def so_datas_passadas(texto: str, hoje: date) -> bool:
+    """O diário antigo diz "será no dia 01/11": quem lê hoje precisa saber que já foi."""
+    if not re.search(r"\b(?:ser[aá]|ser[aã]o|acontece\w*|ocorre\w*|est[aá] marcad\w+|deve\w*)\b", texto, re.IGNORECASE):
+        return False
+    datas = datas_escritas(texto)
+    return bool(datas) and max(datas) < hoje
 
 
 def polaridade(texto: str) -> str:
@@ -871,12 +880,19 @@ def _construir(
             _registrar_passo(passos, "reler", t0, motivo or "confirmado")
             t0 = time.monotonic()
             if texto:
+                if so_datas_passadas(texto, hoje):
+                    texto += " Essa data já passou."
                 return montar(estado, texto, usados, com_onde=True)
             # A prova estava no lugar errado: tenta de novo sem esses trechos.
             aviso = ""
             contexto = [t for t in contexto if t not in usados]
             if not contexto:
                 break
+        if estado["pergunta"].count("?") >= 2 and not estado["geral"]:
+            # Muitas perguntas numa mensagem só: mostra ao menos o que saiu daquele concurso.
+            lista = listar({**estado, "geral": True})
+            if lista:
+                return lista
         return nao_achei(estado)
 
     def seguir(proximo: str) -> Any:

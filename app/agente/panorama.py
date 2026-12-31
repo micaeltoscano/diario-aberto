@@ -195,6 +195,10 @@ def _data_escrita(texto: str) -> list[tuple[int, date]]:
     return datas
 
 
+def datas_escritas(texto: str) -> list[date]:
+    return [d for _pos, d in _data_escrita(normalizar_nome(texto))]
+
+
 def _pedaco(trecho: TrechoProtocol, frase: str) -> str:
     """O DOU junta atos de órgãos diferentes com "---": fica só o ato da frase."""
     partes = trecho.texto.split("\n---\n")
