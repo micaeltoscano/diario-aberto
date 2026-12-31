@@ -55,6 +55,23 @@ _MESES = (
 )
 
 
+_E_CONCURSO = re.compile(
+    r"concurso publico|concurso|processos? seletivos?|selecao (?:publica|simplificada)|seletivo simplificado|"
+    r"\bpss\b|estagiari|programa de estagio|residencia (?:juridica|medica|multiprofissional)"
+)
+_E_OUTRA_COISA = re.compile(
+    r"chamamento publico|pregao|concorrencia|licitante|licitacao|dispensa|proponente|credenciamento|"
+    r"convidados institucionais|curso de|capacitacao|cotacao|termo de colaboracao|agricultura familiar"
+)
+_ABRE_INSCRICAO = re.compile(
+    r"inscric(?:ao|oes) (?:ficam |ficarao |estao |estarao |serao |poderao |deverao |gratuitas |presenciais |"
+    r"on ?line |para |do |no |de |a |sao )|(?:abertura|reabertura|prorrogacao|periodo|prazo)(?: \w+){0,4} "
+    r"inscric|abertas (?:as )?inscric|prorrog\w+(?: \w+){0,4} inscric|abertura d[eo] (?:\w+ )?(?:processo|concurso|"
+    r"selecao|seletivo)|torna public\w+(?: \w+){0,6} (?:realizacao|abertura)"
+)
+_CHAMA_APROVADO = re.compile(r"convoca|entrega (?:de |dos )?documentos|comparecer")
+
+
 class ItemLLM(BaseModel):
     trecho_id: int
     citacao: str
@@ -83,47 +100,110 @@ class Item:
         return self.ate >= hoje if self.ate else (hoje - self.trecho.data).days <= 30
 
 
-def _raiz(palavra: str) -> str:
-    return palavra[:5]
+def raiz(palavra: str) -> str:
+    """Começo da palavra, sem plural: "vaga" e "vagas" são a mesma."""
+    return palavra.rstrip("s")[:5]
 
 
 def combina_com_assunto(palavras: Iterable[str], texto: str) -> bool:
     """Metade ou mais das palavras do assunto precisa estar no trecho (comparadas pela raiz)."""
-    raizes = {_raiz(p) for p in palavras}
+    raizes = {raiz(p) for p in palavras}
     if not raizes:
         return True
-    no_texto = {_raiz(p) for p in normalizar_nome(texto).split()}
+    no_texto = {raiz(p) for p in normalizar_nome(texto).split()}
     return 2 * len(raizes & no_texto) >= len(raizes)
 
 
+def _data_escrita(texto: str) -> list[tuple[int, date]]:
+    """Datas no texto normalizado, com a posição: "15 01 2027" ou "15 de janeiro de 2027"."""
+    datas = []
+    for m in re.finditer(rf"\b(\d{{1,2}}) (?:de )?(\d{{1,2}}|{'|'.join(_MESES)}) (?:de )?(20\d\d)\b", texto):
+        dia, mes, ano = m.groups()
+        numero = int(mes) if mes.isdigit() else _MESES.index(mes) + 1
+        try:
+            datas.append((m.start(), date(int(ano), numero, int(dia))))
+        except ValueError:
+            continue
+    return datas
+
+
 def ler_prazo(valor: str, texto: str) -> date | None:
-    """Aceita o prazo do modelo só se dia, mês e ano estiverem juntos no trecho."""
-    achado = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", valor)
-    if not achado:
-        return None
-    dia, mes, ano = map(int, achado.groups())
-    try:
-        prazo = date(ano, mes, dia)
-    except ValueError:
-        return None
+    """Fim da inscrição: o prazo do modelo se estiver perto de "inscrição", ou o que o trecho diz."""
     limpo = normalizar_nome(texto)
-    escrito = rf"\b0?{dia}(?:o|º)? (?:de )?(?:0?{mes}|{_MESES[mes - 1]}) (?:de )?(?:{ano}|{ano % 100})\b"
-    return prazo if re.search(escrito, limpo) else None
+    inscricoes = [m.start() for m in re.finditer(r"\binscric", limpo)]
+    perto = [
+        (pos, dia) for pos, dia in _data_escrita(limpo) if any(-60 <= pos - i <= 260 for i in inscricoes)
+    ]
+    achado = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", valor)
+    if achado:
+        dia, mes, ano = map(int, achado.groups())
+        for _pos, data_escrita in perto:
+            if (data_escrita.day, data_escrita.month, data_escrita.year) == (dia, mes, ano):
+                return data_escrita
+    ate = re.compile(r"\bate(?: \w+){0,5} $|\ba $")
+    fins = [dia for pos, dia in perto if ate.search(limpo[max(0, pos - 45) : pos])]
+    return max(fins) if fins else None
+
+
+def _ao_redor(citacao: str, texto: str, margem: int = 600) -> str:
+    """Pedaço do trecho em volta da citação, já normalizado."""
+    limpo, inicio = normalizar_nome(texto), normalizar_nome(citacao)[:40]
+    pos = limpo.find(inicio)
+    return limpo if pos < 0 else limpo[max(0, pos - margem) : pos + margem]
+
+
+def classificar(ato: str, citacao: str, texto: str) -> str:
+    """Confere pelo próprio texto se é concurso e se abre inscrição; '' descarta o item."""
+    perto = _ao_redor(citacao, texto)
+    inteiro = normalizar_nome(texto)
+    if not _E_CONCURSO.search(perto) and (_E_OUTRA_COISA.search(perto) or not (
+        _E_CONCURSO.search(inteiro) or _CHAMA_APROVADO.search(inteiro)
+        or re.search(r"classificacao|candidat|\bvagas\b", inteiro)
+    )):
+        return ""
+    if _E_OUTRA_COISA.search(normalizar_nome(citacao)) and not _E_CONCURSO.search(normalizar_nome(citacao)):
+        return ""
+    if ato == "inscricoes" and not _ABRE_INSCRICAO.search(perto):
+        return "convocacao" if _CHAMA_APROVADO.search(perto) else ""
+    if ato == "preparacao" and not _E_CONCURSO.search(perto):
+        return ""
+    return ato
 
 
 def _campo(valor: str, texto: str, limite: int) -> str:
     """Descarta o que o modelo inventou: palavras e números precisam estar no trecho."""
-    valor = re.sub(r"\s+", " ", ocultar_cpfs(valor)).strip(" .;,-")[:limite]
+    valor = re.sub(r"\s+", " ", ocultar_cpfs(valor)).strip(" .;,-")
+    if len(valor) > limite:
+        # Corta em vírgula ou espaço, nunca no meio da palavra.
+        valor = re.split(r"[,;]?\s\S*$", valor[:limite])[0].strip(" .;,-")
     palavras = [p for p in normalizar_nome(valor).split() if len(p) > 3]
     if not palavras:
         return ""
-    no_texto = {_raiz(p) for p in normalizar_nome(texto).split()}
-    presentes = sum(_raiz(p) in no_texto for p in palavras)
+    no_texto = {raiz(p) for p in normalizar_nome(texto).split()}
+    presentes = sum(raiz(p) in no_texto for p in palavras)
     if presentes < 0.75 * len(palavras) or numeros_sem_apoio(valor, [texto]):
         return ""
-    if valor.isupper():
+    letras = [c for c in valor if c.isalpha()]
+    if sum(c.isupper() for c in letras) > 0.6 * len(letras):
         valor = valor.capitalize()
+        valor = re.sub(r"(?<=[/-])[a-z]{2,4}\b|\b(?:i{1,3}|iv|v|vi)\b", lambda m: m.group().upper(), valor)
     return valor
+
+
+def _sem_repetidos(itens: list[Item]) -> list[Item]:
+    """O mesmo edital sai em vários trechos: fica o mais completo, depois o mais novo."""
+    melhores: dict[tuple[str, str, str], Item] = {}
+    ordem = sorted(itens, key=lambda i: (not i.ate, not i.selecao, -i.trecho.data.toordinal()))
+    for item in ordem:
+        cargo = raiz(normalizar_nome(item.cargos))
+        chave = (item.trecho.municipio, item.ato, cargo)
+        anterior = melhores.get(chave)
+        numeros = set(re.findall(r"\d+", item.selecao))
+        if anterior is None:
+            melhores[chave] = item
+        elif numeros and not numeros & set(re.findall(r"\d+", anterior.selecao)):
+            melhores[(*chave[:2], cargo + item.selecao)] = item
+    return list(melhores.values())
 
 
 def conferir_itens(
@@ -141,17 +221,21 @@ def conferir_itens(
         trecho = next((t for t in candidatos if citacao_confere(bruto.citacao, ocultar_cpfs(t.texto))), None)
         if trecho is None or not combina_com_assunto(palavras, trecho.texto):
             continue
+        ato = classificar(ato, bruto.citacao, trecho.texto)
+        if not ato:
+            continue
         item = Item(
             trecho,
             ato,
             _campo(bruto.selecao, trecho.texto, 140),
             _campo(bruto.cargos, trecho.texto, 120),
-            ler_prazo(bruto.inscricoes_ate, trecho.texto),
+            ler_prazo(bruto.inscricoes_ate, trecho.texto) if ato == "inscricoes" else None,
         )
         chave = (trecho.municipio, ato, normalizar_nome(item.selecao) or str(trecho.id))
         if chave not in vistos:
             vistos.add(chave)
             itens.append(item)
+    itens = _sem_repetidos(itens)
     itens.sort(key=lambda i: (not i.aberto(hoje), i.ato != "inscricoes", -i.trecho.data.toordinal()))
     return itens[:MAXIMO_ITENS]
 
@@ -173,18 +257,17 @@ def _linha(item: Item, hoje: date, com_lugar: bool) -> str:
     return f"• {cabeca}: {ato}{fim}."
 
 
-def escrever(itens: list[Item], lugar: Lugar, hoje: date) -> str:
+def escrever(itens: list[Item], lugar: Lugar, hoje: date, *, quer_vaga: bool = True) -> str:
+    """Monta a lista. Quem perguntou "o que saiu" não precisa ler que não há inscrição aberta."""
     abertos = [i for i in itens if i.aberto(hoje)]
     onde = f" nos diários {lugar.descrever()}" if lugar.informado else ""
-    com_lugar = len({(i.trecho.municipio, getattr(i.trecho, "uf", "")) for i in itens}) > 1 or not (
-        lugar.informado and lugar.territorio_ids
-    )
-    if abertos:
+    com_lugar = not (lugar.informado and lugar.territorio_ids and len(lugar.territorio_ids) == 1)
+    com_lugar = com_lugar and not lugar.federal
+    if abertos and quer_vaga:
         outros = [i for i in itens if i not in abertos]
         linhas = [f"Achei inscrição aberta{onde}:", *(_linha(i, hoje, com_lugar) for i in abertos)]
         if outros:
             linhas += ["Também saiu:", *(_linha(i, hoje, com_lugar) for i in outros)]
         return "\n".join(linhas)
-    return "\n".join(
-        [f"Não achei inscrição aberta{onde}. O que saiu foi:", *(_linha(i, hoje, com_lugar) for i in itens)]
-    )
+    inicio = f"Não achei inscrição aberta{onde}. O que saiu foi:" if quer_vaga else f"Saiu isto{onde}:"
+    return "\n".join([inicio, *(_linha(i, hoje, com_lugar) for i in itens)])

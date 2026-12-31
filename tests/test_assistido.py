@@ -15,7 +15,7 @@ from app.agente.assistido import ConferenciaLLM, EntendimentoLLM, RespostaAssist
 from app.agente.citacoes import citacao_confere, numeros_sem_apoio
 from app.agente.datas import entender_periodo
 from app.agente.lugar import resolver_lugar
-from app.agente.panorama import PanoramaLLM, combina_com_assunto, ler_prazo
+from app.agente.panorama import PanoramaLLM, classificar, combina_com_assunto, ler_prazo
 from app.db import obter_conexao
 from app.llm import ErroLLM, LLMFalso
 from app.migrar import aplicar_migracoes
@@ -200,7 +200,8 @@ def test_tipos_que_nao_viram_busca(banco: psycopg.Connection) -> None:
     r, _ = _perguntar(banco, "receita de bolo", _llm({"tipo": "fora_do_tema"}), [_Trecho(similaridade=0.55)])
     assert not r.encontrou and "Só respondo" in r.titulo
     # Se a busca achar algo muito parecido, o rótulo do LLM não impede a resposta.
-    r, _ = _perguntar(banco, "previdência em maceió", _llm({"tipo": "fora_do_tema"}, BOA), [_Trecho()])
+    r, _ = _perguntar(banco, "previdência em maceió", _llm({"tipo": "fora_do_tema"}, BOA),
+                      [_Trecho(texto=EDITAL + " Previdência.")])
     assert r.encontrou
 
 
@@ -289,7 +290,8 @@ def _item(ato: str, **extra: Any) -> dict[str, Any]:
 )
 def test_pergunta_geral_lista_o_que_saiu(banco: psycopg.Connection, item: Any, resposta: str) -> None:
     llm = _llm({"pergunta_geral": True, "cidades": ["Maceió"], "consulta": "concurso professor"}, itens=[item])
-    r, buscas = _perguntar(banco, "tem concurso de professor em maceio?", llm, [_Trecho()])
+    texto = EDITAL if item["ato"] == "inscricoes" else EDITAL + " Convoca os candidatos."
+    r, buscas = _perguntar(banco, "tem concurso de professor em maceio?", llm, [_Trecho(texto=texto)])
     assert r.encontrou and r.resposta == resposta
     assert any(b["consulta"].startswith("abertura de inscrições") for b in buscas)
 
@@ -303,8 +305,8 @@ def test_lista_so_aceita_o_cargo_pedido_e_ato_de_concurso(banco: psycopg.Connect
 
 def test_prazo_e_assunto_precisam_estar_no_trecho() -> None:
     assert ler_prazo("15/01/2027", EDITAL) == date(2027, 1, 15)
-    assert ler_prazo("03/01/2027", "até 03 de janeiro de 2027") == date(2027, 1, 3)
-    assert ler_prazo("16/01/2027", EDITAL) is None and ler_prazo("", EDITAL) is None
+    assert ler_prazo("", "inscrições prorrogadas até as 23h59 do dia 03 de janeiro de 2027") == date(2027, 1, 3)
+    assert ler_prazo("16/01/2027", "sem data de inscrição") is None
     assert combina_com_assunto(["professores"], EDITAL) and combina_com_assunto([], EDITAL)
     assert not combina_com_assunto(["agente", "transito", "dmtt"], EDITAL)
 
@@ -353,3 +355,27 @@ def test_duas_cidades_buscam_separado_e_futuro_e_explicado(banco: psycopg.Connec
     assert [b["territorio_ids"] for b in buscas] == [["2507507"], ["2704302"]]
     r, _ = _perguntar(banco, "que concursos vão sair em maceió em março de 2027?", _llm(), [])
     assert "já foi publicado" in r.resposta
+
+
+def test_resposta_tirada_do_assunto_errado_e_recusada(banco: psycopg.Connection) -> None:
+    pergunta = "qual o prazo de inscrição da defesa civil em maceió?"
+    r, _ = _perguntar(banco, pergunta, _llm(resposta=BOA), [_Trecho(texto=EDITAL)])
+    assert not r.encontrou  # só "inscrição" bate
+    r, _ = _perguntar(banco, "quando é a prova de professor em maceió?", _llm(resposta=BOA), [_Trecho()])
+    assert not r.encontrou  # o trecho não fala de prova
+
+
+@pytest.mark.parametrize(
+    ("texto", "citacao", "ato", "esperado"),
+    [
+        (EDITAL, "inscrições para 12 vagas de professor", "inscricoes", "inscricoes"),
+        ("CLASS. INSCRIÇÃO NOME DO CANDIDATO Data entrega documentos no dia 15/12/2026",
+         "Data entrega documentos no dia 15/12/2026", "inscricoes", "convocacao"),
+        ("Edital de Chamamento Público. Inscrições presenciais 15 a 18/12/2026 para feirantes",
+         "Inscrições presenciais 15 a 18/12/2026", "inscricoes", ""),
+        ("Instituir o Curso de Atualização de Agentes de Trânsito", "Curso de Atualização de Agentes",
+         "preparacao", ""),
+    ],
+)
+def test_classificar_confere_o_texto(texto: str, citacao: str, ato: str, esperado: str) -> None:
+    assert classificar(ato, citacao, texto) == esperado

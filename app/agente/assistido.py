@@ -24,7 +24,7 @@ from app.agente.datas import entender_periodo, fala_do_futuro, hoje_fortaleza
 from app.agente.grafo import _eh_busca_por_pessoa
 from app.agente.lugar import NOMES_COM_ARTIGO, Lugar, juntar, resolver_lugar
 from app.agente.municipio import MunicipioInfo, normalizar_nome
-from app.agente.panorama import PROMPT_PANORAMA, PanoramaLLM, conferir_itens, escrever
+from app.agente.panorama import PROMPT_PANORAMA, PanoramaLLM, conferir_itens, escrever, raiz
 from app.agente.privacidade import ocultar_cpfs, remover_links
 from app.agente.responder import (
     ErroLLMComTrechos,
@@ -139,6 +139,11 @@ _PALAVRAS_DE_EDITAL = frozenset(
     cargo cargos area funcao recente recentes ultimo ultimos ultima ultimas previsto previstos futuro
     disponivel disponiveis disponibilidade diario oficial ano mes ontem semana nivel superior medio
     servidor servidores contratacao temporaria brasil todos todas lista proximo proximos""".split()
+)
+# Genéricas para saber se a pergunta está completa, mas que dizem algo na conferência do trecho.
+_DIZEM_ALGO = frozenset(
+    """concurso vaga vagas selecao seletivo processo edital inscricao inscricoes prova provas resultado
+    valor taxa prazo salario""".split()
 )
 _CONVERSA = frozenset(
     """oi oie oii oiii ola opa eai e ai eae iae bom boa dia tarde noite tudo bem td blz beleza salve fala
@@ -297,6 +302,12 @@ _LUGAR_DO_LINK = re.compile(
 )
 _PEDE_OPINIAO = re.compile(r"\b(?:acha|vale a pena|opini|compensa|recomenda|devo|melhor)", re.IGNORECASE)
 _FALA_DE_CONCURSO = re.compile(r"\b(?:concurs|seletiv|sele[cç]|vaga|prova|est[aá]gi)", re.IGNORECASE)
+_TEMA_PROXIMO = re.compile(
+    r"\b(?:edita|edital|resultad|convoca|nomea|posse|inscri|cargo|contrat|servidor|gabarito|aprovad|"
+    r"professor|m[eé]dic|enferm|guarda|agente|t[eé]cnic|motorista|analista|psic[oó]log|advogad|emprego|"
+    r"trabalh|di[aá]rio|portaria|decreto|lei\b)",
+    re.IGNORECASE,
+)
 _ATOS_FORA = frozenset({"curso", "servidor", "compra"})
 
 
@@ -306,6 +317,9 @@ def _limpar_texto(texto: str) -> str:
     return texto.replace("[link removido]", "o endereço que está na página do diário")
 
 
+_QUER_O_QUE_SAIU = re.compile(
+    r"\bsaiu\b|resultad|convoca|nomea|homolog|classifica|[uú]ltim|\bteve\b|\bhouve\b", re.IGNORECASE
+)
 _PEDE_DETALHE = re.compile(
     r"\b(?:quando|prazo|valor|quanto|quantos|quantas|onde|horas?|dura[cç][aã]o|documentos?|motivo|"
     r"link|taxa|sal[aá]rio|nota|limite|validade|data|local|cancelad|suspens|bolsa)",
@@ -336,10 +350,64 @@ def valor_e_de_outra_coisa(pergunta: str, texto: str, trechos: list[TrechoProtoc
     return True
 
 
+_PALAVRAS_VAZIAS = frozenset(
+    """seu sua mais menos entre si fica depois segundo sobre ano mes janeiro fevereiro marco abril maio
+    junho julho agosto setembro outubro novembro dezembro oi tudo bem mano cara gente anos moro sou
+    tenho sabe acha vale pena fazer precisa preciso levar""".split()
+)
+# Se a pergunta é sobre uma destas coisas, o trecho citado tem de falar dela.
+_INDISPENSAVEIS = (
+    ("prova", "provas"),
+    ("bolsa", "auxilio"),
+    ("salario", "vencimento", "vencimentos", "remuneracao", "subsidio", "remuneratorio"),
+    ("taxa", "taxas"),
+    ("gabarito", "gabaritos"),
+    ("cancelado", "cancelada", "cancelamento", "suspenso", "suspensa", "suspensao", "revogado", "revogada",
+     "extinta", "extinto", "anulado", "anulada"),
+)
+APOIO_MINIMO = 0.4
+
+
+def apoio_no_trecho(perguntas: list[str], trechos: list[TrechoProtocol], lugar: Lugar) -> float:
+    """Parte das palavras da pergunta que aparece no trecho citado, comparadas pela raiz.
+
+    Pega a resposta tirada do contrato, do cargo ou da secretaria errada, que copia uma frase
+    verdadeira sobre outro assunto.
+    """
+    texto = set(normalizar_nome(" ".join(t.texto for t in trechos)).split())
+    for grupo in _INDISPENSAVEIS:
+        if set(grupo) & set(normalizar_nome(perguntas[0]).split()) and not set(grupo) & texto:
+            return 0.0
+    raizes_texto = {raiz(p) for p in texto}
+    do_lugar = set(normalizar_nome(lugar.descrever()).split())
+    fora = (_GENERICAS - _DIZEM_ALGO) | _PALAVRAS_VAZIAS | do_lugar | {"municipal", "municipio", "prefeitura"}
+    melhor = 0.0
+    for pergunta in perguntas:
+        raizes = {
+            raiz(p) for p in normalizar_nome(pergunta).split() if p not in fora and not p.isdigit() and len(p) > 1
+        }
+        if raizes:
+            melhor = max(melhor, len(raizes & raizes_texto) / len(raizes))
+        elif pergunta is perguntas[0]:
+            return 1.0
+    return melhor
+
+
 def polaridade(texto: str) -> str:
     """'sim', 'nao' ou '' pelo começo da resposta."""
     achado = re.match(r"\s*(sim|n[aã]o)\b(?=\s*[,.;:!]|\s*$)", texto, re.IGNORECASE)
     return normalizar_nome(achado.group(1)) if achado else ""
+
+
+def _e_geral(estado: Estado, lugar: Lugar) -> bool:
+    """O modelo decide se a pergunta é geral; o código corrige os dois erros comuns dele."""
+    pergunta = estado["pergunta"]
+    if _PEDE_DETALHE.search(pergunta) or estado["tipo"] == "fora_do_tema":
+        return False
+    assunto = _assunto(estado["consulta"] or pergunta, lugar)
+    if not assunto:
+        return bool(_FALA_DE_CONCURSO.search(pergunta))
+    return estado["geral"] and len(assunto) <= 3
 
 
 def _assunto(consulta: str, lugar: Lugar) -> list[str]:
@@ -438,7 +506,7 @@ def _construir(
             "tipo": dados.tipo,
             "consulta": consulta,
             "cidades_llm": dados.cidades,
-            "geral": dados.pergunta_geral and not _PEDE_DETALHE.search(pergunta),
+            "geral": dados.pergunta_geral,
         }
 
     def localizar(estado: Estado) -> dict[str, Any]:
@@ -477,7 +545,7 @@ def _construir(
             return {**base, **encerrar(mensagens.incompleta(lugar))}
         if inicio and fim and cobertura and (fim < cobertura[0] or inicio > cobertura[1]):
             return {**base, **encerrar(mensagens.fora_do_periodo(lugar, cobertura, (inicio, fim)))}
-        return base
+        return {**base, "geral": _e_geral(estado, lugar)}
 
     def buscar(estado: Estado) -> dict[str, Any]:
         t0 = time.monotonic()
@@ -529,6 +597,8 @@ def _construir(
             return encerrar(mensagens.fora_do_tema())
         if estado["tipo"] == "conversa":
             return encerrar(mensagens.conversa())
+        if not _FALA_DE_CONCURSO.search(estado["pergunta"]) and not _TEMA_PROXIMO.search(estado["pergunta"]):
+            return encerrar(mensagens.fora_do_tema())
         return encerrar(
             mensagens.nao_encontrei(
                 estado["lugar"],
@@ -549,6 +619,8 @@ def _construir(
             )
         if estado["tipo"] == "opiniao" and _PEDE_OPINIAO.search(estado["pergunta"]):
             notas.append("Eu não dou opinião, só mostro o que saiu no diário.")
+        if fala_do_futuro(estado["pergunta"], referencia=hoje):
+            notas.append("O diário só traz o que já foi publicado, então não sei o que ainda vai sair.")
         if lugar.sem_dados:
             nomes = ", ".join(f"{m.nome}/{m.uf}" for m in lugar.sem_dados[:3])
             notas.append(f"Ainda não tenho os diários de {nomes}.")
@@ -578,12 +650,18 @@ def _construir(
         if not itens:
             return {} if assunto else nao_achei(estado)
         usados = list({i.trecho.id: i.trecho for i in itens}.values())
-        return montar(estado, escrever(itens, estado["lugar"], hoje), usados, com_onde=False)
+        texto = escrever(
+            itens, estado["lugar"], hoje, quer_vaga=not _QUER_O_QUE_SAIU.search(estado["pergunta"])
+        )
+        return montar(estado, texto, usados, com_onde=False)
 
     def segunda_leitura(
         estado: Estado, texto: str, usados: list[TrechoProtocol]
     ) -> tuple[str, str]:
         """Devolve (texto final, motivo da recusa). O modelo relê os trechos sem ver a resposta."""
+        apoio = apoio_no_trecho([estado["pergunta"], estado["consulta"]], usados, estado["lugar"])
+        if apoio < APOIO_MINIMO:
+            return "", f"o trecho fala de outro assunto (apoio {apoio:.2f})"
         if valor_e_de_outra_coisa(estado["pergunta"], texto, usados):
             return "", "o valor é de outra coisa"
         try:
